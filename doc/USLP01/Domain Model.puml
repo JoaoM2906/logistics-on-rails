@@ -1,0 +1,119 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide circle
+hide methods
+
+
+'title Domain Model
+
+class RailLine {
+
+}
+
+class LineSegment {
+    maximum weight
+    track type
+    speed limit
+    electrified
+    gauge
+
+
+}
+
+class SupportingFacilities {
+    Stations
+    Terminals
+    Freight yards
+}
+
+class Owner {
+
+}
+
+class OperatingCompanies{
+
+}
+
+class Locomotives{
+    make
+    model
+    year of entry into service
+    type
+    power
+    acceleration
+    dimensions
+    maximum weight
+    fuel capacity
+    gauge
+}
+
+class Wagons{
+    payload
+    volume capacity
+    dimensions
+    tare
+}
+
+class Route {
+    complexity
+}
+
+class Path{
+    ordered list
+}
+
+class Train{
+
+}
+
+class WagonType{
+
+}
+
+class Freight{
+    start station
+    end station
+}
+
+class TankCars{
+    type
+}
+
+class BoxCars{
+
+}
+
+class FlatCars{
+
+}
+
+class HopperCars{
+
+}
+
+class RefrigeratedCars{
+
+}
+
+OperatingCompanies "1" - "*" Train : drives >
+RailLine "1" - "*" Train : can be used by >
+RailLine "1" - "*" LineSegment : contains >
+Owner "1" - "*" RailLine : owns >
+Train "1" - "2..*" Locomotives : composed by >
+Freight "1" - "*" Wagons : is a set of >
+Freight "*" - "1" Route : follows >
+Path "1" - "1" Route : defines >
+Path "1" - "2..*" SupportingFacilities : is a set of
+
+Wagons <|-- WagonType
+WagonType <|-- BoxCars
+WagonType <|-- FlatCars
+WagonType <|-- TankCars
+WagonType <|-- HopperCars
+WagonType <|-- RefrigeratedCars
+
+
+
+@enduml
