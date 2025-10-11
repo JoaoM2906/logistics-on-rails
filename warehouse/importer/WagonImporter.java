@@ -20,9 +20,21 @@ public class WagonImporter extends AbstractCsvImporter<Wagon> {
     protected void addToData(Wagon wagon, WarehouseData data) {
         data.addWagon(wagon);
     }
+
+    @Override
+    protected String normalizeDateTime(String dateTimeStr) {
+        return dateTimeStr; // Pass through for Instant parsing
+    }
 }
 
-class WagonValidator implements Validator<Wagon> {
+class WagonValidator implements Validator<Wagon>, AbstractCsvImporterValidator<Wagon> {
+    private AbstractCsvImporter<Wagon> importer;
+
+    @Override
+    public void setImporter(AbstractCsvImporter<Wagon> importer) {
+        this.importer = importer;
+    }
+
     @Override
     public Wagon validateAndCreate(String[] fields, int lineNum, String filePath, List<String> errors) {
         if (!ValidationUtils.validateFieldCount(fields, 6, lineNum, filePath, errors)) return null;
@@ -31,8 +43,8 @@ class WagonValidator implements Validator<Wagon> {
         String sku = fields[2].trim();
         Integer quantity = ValidationUtils.parsePositiveInteger(fields[3].trim(), "qty", lineNum, filePath, errors);
         if (quantity == null) return null;
-        LocalDate expiryDate = ValidationUtils.parseOptionalDate(fields[4].trim(), "expiryDate", lineNum, filePath, errors);
-        Instant receivedAt = ValidationUtils.parseTimestamp(fields[5].trim(), "receivedAt", lineNum, filePath, errors);
+        LocalDate expiryDate = ValidationUtils.parseOptionalDate(importer.normalizeDateTime(fields[4].trim()), "expiryDate", lineNum, filePath, errors);
+        Instant receivedAt = ValidationUtils.parseTimestamp(importer.normalizeDateTime(fields[5].trim()), "receivedAt", lineNum, filePath, errors);
         if (receivedAt == null) return null;
         if (!ValidationUtils.validateSku(sku, "wagonId " + wagonId + " boxId " + boxId, lineNum, filePath, errors)) return null;
         return new Wagon(wagonId, boxId, sku, quantity, expiryDate, receivedAt);

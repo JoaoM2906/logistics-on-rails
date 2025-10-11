@@ -19,6 +19,9 @@ public abstract class AbstractCsvImporter<T> {
     protected AbstractCsvImporter(String fileName, Validator<T> validator) {
         this.fileName = fileName;
         this.validator = validator;
+        if (validator instanceof AbstractCsvImporterValidator) {
+            ((AbstractCsvImporterValidator<T>) validator).setImporter(this);
+        }
     }
 
     public String getFileName() {
@@ -32,7 +35,7 @@ public abstract class AbstractCsvImporter<T> {
             int lineNum = 0;
             while ((line = reader.readLine()) != null) {
                 lineNum++;
-                String[] fields = line.split(",");
+                String[] fields = splitLine(line);
                 T validatedObject = validator.validateAndCreate(fields, lineNum, filePath, errors);
                 if (validatedObject != null) {
                     addToData(validatedObject, data);
@@ -42,4 +45,16 @@ public abstract class AbstractCsvImporter<T> {
     }
 
     protected abstract void addToData(T validatedObject, WarehouseData data);
+
+    protected String[] splitLine(String line) {
+        return line.split(","); // Default delimiter
+    }
+
+    protected String normalizeDateTime(String dateTimeStr) {
+        return dateTimeStr; // Default: return unchanged
+    }
+}
+
+interface AbstractCsvImporterValidator<T> {
+    void setImporter(AbstractCsvImporter<T> importer);
 }

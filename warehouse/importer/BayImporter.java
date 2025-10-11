@@ -7,7 +7,7 @@ import warehouse.util.WarehouseData;
 import java.util.List;
 
 /**
- * Imports bays from bays.csv.
+ * Imports bays from bays.csv using semicolon
  */
 public class BayImporter extends AbstractCsvImporter<Bay> {
     public BayImporter() {
@@ -17,6 +17,11 @@ public class BayImporter extends AbstractCsvImporter<Bay> {
     @Override
     protected void addToData(Bay bay, WarehouseData data) {
         data.addBay(bay);
+    }
+
+    @Override
+    protected String[] splitLine(String line) {
+        return line.split(";", -1); // Split on semicolon, preserve empty fields
     }
 }
 
