@@ -28,7 +28,7 @@
 | Tipo de Serviço                   | Service Type                     | Classification of train operation type (e.g., freight, passenger, maintenance). |
 | Operação Intermodal               | Intermodal Operation             | The combined transport of goods using multiple transport modes (e.g., rail + truck + ship), requiring stations with intermodal capability. |
 
----                                                         |
+
 
 ## 2) System User Profiles
 
@@ -47,3 +47,6 @@
 | Gestão de Armazém e Parque         | Warehouse Management             | The process of managing storage areas, loading docks, and freight yards at stations. It includes inventory control, space optimization, cargo handling, and scheduling of loading/unloading activities. |
 | Expedição e Análise de Cargas      | Freight Dispatching and Analysis  | The planning, coordination, and monitoring of freight operations, ensuring that trains depart with the correct composition and schedule. Includes analysis of cargo weight, route assignment, and train performance. |
 | Segurança e Tráfego de Estação     | Station Traffic Security          | The control and supervision of train movements within and around stations, ensuring safe arrivals, departures, and maneuvering. Involves signaling systems, scheduling coordination, and yard traffic management. |
+| Planeamento e Expedição            | Scheduling and Dispatching        | The coordinated planning of train departures, arrivals, and resource allocation (locomotives, wagons, crews). Dispatching ensures trains run according to schedule and safely along designated routes. |
+| Operações de Carga e Descarga      | Loading and Unloading Operations  | Activities performed at stations or terminals to load or unload cargo from wagons. These operations require coordination between freight managers and warehouse staff to optimize turnaround times. |
+| Transporte Intermodal              | Intermodal Transport              | The integration of multiple modes of transport (e.g., rail, road, maritime) within the same logistics chain. It enables cargo transfer between wagons, trucks, and ships at intermodal terminals. |
