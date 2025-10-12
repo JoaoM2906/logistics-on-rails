@@ -2,15 +2,18 @@ package warehouse.util;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.List;
 
 /**
  * Utility class for validation tasks.
  */
-public final class ValidationUtils {
-    private ValidationUtils() {}
+public class ValidationUtils {
+
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE;
+    private static final DateTimeFormatter TIMESTAMP_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
 
     public static boolean validateFieldCount(String[] fields, int expected, int lineNum, String filePath, List<String> errors) {
         if (fields.length != expected) {
@@ -49,34 +52,42 @@ public final class ValidationUtils {
     }
 
     public static LocalDate parseOptionalDate(String value, String fieldName, int lineNum, String filePath, List<String> errors) {
-        if (value.trim().isEmpty()) return null;
+        if (value == null || value.trim().isEmpty()) {
+            errors.add(String.format("ERROR: File '%s', Line %d: Missing or empty %s. Required field.", filePath, lineNum, fieldName));
+            return null;
+        }
         try {
-            return LocalDate.parse(value.trim(), DateTimeFormatter.ISO_LOCAL_DATE);
-        } catch (DateTimeParseException e) {
-            errors.add(String.format("ERROR: File '%s', Line %d: Invalid %s '%s'. Expected ISO date (YYYY-MM-DD).", filePath, lineNum, fieldName, value));
+            return LocalDate.parse(value.trim(), DATE_FORMATTER);
+        } catch (Exception e) {
+            errors.add(String.format("ERROR: File '%s', Line %d: Invalid %s '%s'. Expected YYYY-MM-DD.", filePath, lineNum, fieldName, value));
             return null;
         }
     }
 
     public static Instant parseTimestamp(String value, String fieldName, int lineNum, String filePath, List<String> errors) {
-        if (value.trim().isEmpty()) {
-            errors.add(String.format("ERROR: File '%s', Line %d: Mandatory field '%s' is missing.", filePath, lineNum, fieldName));
+        if (value == null || value.trim().isEmpty()) {
+            errors.add(String.format("ERROR: File '%s', Line %d: Missing %s. Expected ISO timestamp.", filePath, lineNum, fieldName));
             return null;
         }
         try {
-            return Instant.parse(value.trim());
-        } catch (DateTimeParseException e) {
-            errors.add(String.format("ERROR: File '%s', Line %d: Invalid %s '%s'. Expected ISO timestamp.", filePath, lineNum, fieldName, value));
+            LocalDateTime localDateTime = LocalDateTime.parse(value.trim(), TIMESTAMP_FORMATTER);
+            return localDateTime.toInstant(ZoneOffset.UTC);
+        } catch (Exception e) {
+            errors.add(String.format("ERROR: File '%s', Line %d: Invalid %s '%s'. Expected ISO timestamp (e.g., YYYY-MM-DDTHH:MM:SS).",
+                    filePath, lineNum, fieldName, value));
             return null;
         }
     }
 
     public static boolean validateSku(String sku, String context, int lineNum, String filePath, List<String> errors) {
-        if (!WarehouseDataHolder.getInstance().getData().isKnownSku(sku)) {
+        if (sku == null || sku.trim().isEmpty()) {
+            errors.add(String.format("ERROR: File '%s', Line %d: Missing SKU in context '%s'.", filePath, lineNum, context));
+            return false;
+        }
+        if (!WarehouseDataHolder.getInstance().getData().isKnownSku(sku.trim())) {
             errors.add(String.format("ERROR: File '%s', Line %d: SKU '%s' not found in items.csv. Record for %s was skipped.", filePath, lineNum, sku, context));
             return false;
         }
         return true;
     }
-
 }
