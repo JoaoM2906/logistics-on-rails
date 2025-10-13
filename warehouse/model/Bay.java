@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * Represents a bay from bays.csv.
  */
-public final class Bay {
+public class Bay {
     private final String warehouseId;
     private final String aisle;
     private final int bayNumber;

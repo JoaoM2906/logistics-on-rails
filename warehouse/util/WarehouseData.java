@@ -7,7 +7,7 @@ import java.util.*;
 /**
  * Manages in-memory warehouse data.
  */
-public final class WarehouseData {
+public class WarehouseData {
     private final Map<String, Item> items = new HashMap<>();
     private final Set<String> knownSkus = new HashSet<>();
     private final List<Bay> bays = new ArrayList<>();

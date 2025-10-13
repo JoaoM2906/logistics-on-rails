@@ -6,7 +6,7 @@ import java.time.LocalDate;
 /**
  * Represents a return item from returns.csv.
  */
-public final class ReturnItem {
+public class ReturnItem {
     private final String returnId;
     private final String sku;
     private final int quantity;
