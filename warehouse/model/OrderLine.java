@@ -3,7 +3,7 @@ package warehouse.model;
 /**
  * Represents an order line from order_lines.csv.
  */
-public final class OrderLine {
+public class OrderLine {
     private final String orderId;
     private final int lineNo;
     private final String sku;

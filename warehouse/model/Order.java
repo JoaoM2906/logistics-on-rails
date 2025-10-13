@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * Represents an order from orders.csv.
  */
-public final class Order {
+public class Order {
     private final String orderId;
     private final LocalDate dueDate;
     private final String priority;

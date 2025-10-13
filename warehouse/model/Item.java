@@ -5,7 +5,7 @@ import java.util.Objects;
 /**
  * Represents an item from items.csv.
  */
-public final class Item {
+public class Item {
     private final String sku;
     private final String name;
     private final String category;

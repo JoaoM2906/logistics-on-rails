@@ -6,7 +6,7 @@ import java.time.LocalDate;
 /**
  * Represents a wagon from wagons.csv.
  */
-public final class Wagon {
+public class Wagon {
     private final String wagonId;
     private final String boxId;
     private final String sku;
