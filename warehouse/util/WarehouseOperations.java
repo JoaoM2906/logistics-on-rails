@@ -97,4 +97,43 @@ public class WarehouseOperations {
 
         return null; // nenhuma disponível
     }
+    /**
+     * Despacha (expede) caixas de um determinado SKU.
+     * Consome sempre do "front" das baias, respeitando FEFO/FIFO.
+     * Suporta expedições parciais em múltiplas baias.
+     */
+    public List<String> dispatch(String sku, int quantity) {
+        List<String> dispatchedBoxes = new ArrayList<>();
+
+        // Encontrar todas as baias do SKU em ordem ascendente
+        List<Bay> skuBays = new ArrayList<>();
+        for (Bay bay : data.getBays()) {
+            if (sku.equals(bay.getSku()) && !bay.getBoxIds().isEmpty()) {
+                skuBays.add(bay);
+            }
+        }
+
+        skuBays.sort(Comparator.comparing(Bay::getBayId)); // garante ordem crescente
+
+        // Retirar caixas
+        for (Bay bay : skuBays) {
+            while (!bay.getBoxIds().isEmpty() && dispatchedBoxes.size() < quantity) {
+                String boxId = bay.getBoxIds().remove(0); // retira do front (FEFO/FIFO)
+                dispatchedBoxes.add(boxId);
+            }
+            // Baia vazia permanece — não é removida
+            if (dispatchedBoxes.size() >= quantity) break;
+        }
+
+        if (dispatchedBoxes.size() < quantity) {
+            System.out.println("Aviso: stock insuficiente para SKU " + sku);
+        }
+
+        return dispatchedBoxes;
+    }
+
+
+
+
+
 }

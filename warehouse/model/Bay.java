@@ -26,7 +26,7 @@ public class Bay {
     public int getBayNumber() { return bayNumber; }
     public int getCapacityBoxes() { return capacityBoxes; }
     public String getSku() { return sku; }
-    public List<String> getBoxIds() { return new ArrayList<>(boxIds); }
+    public List<String> getBoxIds() { return boxIds; }
     public void setSku(String sku) { this.sku = sku; }
 
 
@@ -43,6 +43,13 @@ public class Bay {
     public void setBoxIds(List<String> newBoxIds) {
         boxIds.clear();
         boxIds.addAll(newBoxIds);
+    }
+    public String getBayId() {
+        return warehouseId + "-" + aisle + "-" + bayNumber;
+    }
+
+    public void displayBayState() {
+        System.out.println("Baia " + getBayId() + " (" + sku + "): " + boxIds);
     }
 
 }

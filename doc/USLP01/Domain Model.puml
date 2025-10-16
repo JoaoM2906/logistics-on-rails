@@ -5,11 +5,10 @@ skinparam classAttributeIconSize 0
 hide circle
 hide methods
 
+title Domain Model
 
-'title Domain Model
-
+' Classes
 class RailLine {
-
 }
 
 class LineSegment {
@@ -18,8 +17,6 @@ class LineSegment {
     speed limit
     electrified
     gauge
-
-
 }
 
 class SupportingFacilities {
@@ -28,15 +25,7 @@ class SupportingFacilities {
     Freight yards
 }
 
-class Owner {
-
-}
-
-class OperatingCompanies{
-
-}
-
-class Locomotives{
+class Locomotives {
     make
     model
     year of entry into service
@@ -49,7 +38,7 @@ class Locomotives{
     gauge
 }
 
-class Wagons{
+class Wagons {
     payload
     volume capacity
     dimensions
@@ -60,61 +49,56 @@ class Route {
     complexity
 }
 
-class Path{
+class Path {
     ordered list
 }
 
-class Train{
-
+class Train {
 }
 
-class WagonType{
-
+class WagonType {
 }
 
-class Freight{
+class Freight {
     start station
     end station
 }
 
-class TankCars{
-    type
+
+class Location{
+coordinates
 }
 
-class BoxCars{
-
+Enum Type{
+TankCars
+BoxCars
+FlatCars
+HopperCars
+RefrigeratedCars
 }
 
-class FlatCars{
-
+class Warehouse {
 }
 
-class HopperCars{
-
+class Aisle {
 }
 
-class RefrigeratedCars{
-
+class Bay {
 }
 
-OperatingCompanies "1" - "*" Train : drives >
-RailLine "1" - "*" Train : can be used by >
-RailLine "1" - "*" LineSegment : contains >
-Owner "1" - "*" RailLine : owns >
-Train "1" - "2..*" Locomotives : composed by >
-Wagons "1" - "1..*" Freight : has >
-Freight "1" - "*" Wagons : is a set of >
-Freight "*" - "1" Route : follows >
-Path "1" - "1" Route : defines >
-Path "1" - "2..*" SupportingFacilities : is a set of
+RailLine "1" --> "*" Train : "can be used by"
+RailLine "1" --> "*" LineSegment : "contains"
+Train "1" --> "2..*" Locomotives : "composed by"
+Train "1" --> "2..*" Wagons : "composed by"
+Train "1" --> "2..*" Route : "follows"
+Freight "1" --> "*" Wagons : "is a set of"
+Freight "*" --> "1" Route : "follows"
+Path "1" --> "1" Route : "defines"
+Path "1" --> "2..*" SupportingFacilities : "is a set of"
+SupportingFacilities "1" --> "2..*" Location : "is a set of"
 
+' Inheritance
 Wagons <|-- WagonType
-WagonType <|-- BoxCars
-WagonType <|-- FlatCars
-WagonType <|-- TankCars
-WagonType <|-- HopperCars
-WagonType <|-- RefrigeratedCars
-
-
+WagonType <|-- Type
 
 @enduml
