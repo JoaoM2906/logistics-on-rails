@@ -102,6 +102,7 @@ RailLine "1" - "*" Train : can be used by >
 RailLine "1" - "*" LineSegment : contains >
 Owner "1" - "*" RailLine : owns >
 Train "1" - "2..*" Locomotives : composed by >
+Wagons "1" - "1..*" Freight : has >
 Freight "1" - "*" Wagons : is a set of >
 Freight "*" - "1" Route : follows >
 Path "1" - "1" Route : defines >
