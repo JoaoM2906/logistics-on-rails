@@ -74,4 +74,26 @@ public class WarehouseData {
     // Optional: configure warehouse id if your CSV has it
     public void setWarehouseId(String id) { this.warehouseId = id; }
     public String getWarehouseId() { return warehouseId; }
+
+    public Wagon getWagonByBoxId(String boxId) {
+        for (Wagon w : wagons) {
+            if (w.getBoxId().equals(boxId)) return w;
+        }
+        return null;
+    }
+
+    /** Retorna a Bay que contém o boxId, ou null se não existir */
+    public Bay getBayByBoxId(String boxId) {
+        for (Bay bay : getBays()) {
+            if (bay.getBoxIds().contains(boxId)) return bay;
+        }
+        return null;
+    }
+
+    /** Retorna a Bay específica pelo warehouseId, aisleIndex e bayNumber, ou null se não existir */
+    public Bay getBay(String warehouseId, int aisleIndex, int bayNumber) {
+        Aisle aisle = aisles.get(aisleIndex);
+        if (aisle == null) return null;
+        return aisle.getBay(bayNumber).orElse(null);
+    }
 }

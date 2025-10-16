@@ -100,4 +100,65 @@ public class WarehouseOperations {
             bay.setBoxIds(sorted);
         }
     }
+    public List<String> dispatch(String sku, int quantity) {
+        List<String> dispatchedBoxes = new ArrayList<>();
+
+        List<Bay> skuBays = new ArrayList<>();
+        for (Bay bay : data.getBays()) {
+            if (sku.equals(bay.getSku()) && !bay.getBoxIds().isEmpty()) {
+                skuBays.add(bay);
+            }
+        }
+        skuBays.sort(Comparator.comparingInt(Bay::getBayNumber));
+
+        int remaining = quantity;
+        for (Bay bay : skuBays) {
+            while (!bay.getBoxIds().isEmpty() && remaining > 0) {
+                String boxId = bay.getBoxIds().remove(0);
+                dispatchedBoxes.add(boxId);
+                remaining--;
+            }
+        }
+
+        if (remaining > 0) {
+            System.out.println("Aviso: stock insuficiente para SKU " + sku);
+        }
+
+        return dispatchedBoxes;
+    }
+
+    public boolean relocateBox(String boxId, int newAisleIndex, int newBayNumber) {
+        Wagon wagon = data.getWagonByBoxId(boxId); // precisa deste método
+        Bay oldBay = data.getBayByBoxId(boxId);    // precisa deste método
+        if (wagon == null || oldBay == null) return false;
+
+        oldBay.getBoxIds().remove(boxId);
+
+        Bay newBay = data.getBay(data.getWarehouseId(), newAisleIndex, newBayNumber);
+        if (newBay == null) return false;
+
+        // Inserir mantendo FEFO/FIFO
+        List<String> temp = new ArrayList<>(newBay.getBoxIds());
+        temp.add(boxId);
+        temp.sort((id1, id2) -> {
+            Wagon w1 = data.getWagonByBoxId(id1);
+            Wagon w2 = data.getWagonByBoxId(id2);
+            if (w1 == null || w2 == null) return 0;
+
+            if (w1.getExpiryDate() != null || w2.getExpiryDate() != null) {
+                if (w1.getExpiryDate() == null) return 1;
+                if (w2.getExpiryDate() == null) return -1;
+                int cmp = w1.getExpiryDate().compareTo(w2.getExpiryDate());
+                if (cmp != 0) return cmp;
+            }
+
+            int cmpReceived = w1.getReceivedAt().compareTo(w2.getReceivedAt());
+            if (cmpReceived != 0) return cmpReceived;
+
+            return w1.getBoxId().compareTo(w2.getBoxId());
+        });
+
+        newBay.setBoxIds(temp);
+        return true;
+    }
 }
