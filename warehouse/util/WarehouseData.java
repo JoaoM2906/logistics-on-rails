@@ -4,64 +4,74 @@ import warehouse.model.*;
 
 import java.util.*;
 
-/**
- * Manages in-memory warehouse data.
- */
 public class WarehouseData {
     private final Map<String, Item> items = new HashMap<>();
     private final Set<String> knownSkus = new HashSet<>();
-    private final List<Bay> bays = new ArrayList<>();
+    private final Map<Integer, Aisle> aisles = new HashMap<>();  // <— new
     private final List<Wagon> wagons = new ArrayList<>();
     private final Map<String, Order> orders = new HashMap<>();
     private final List<ReturnItem> returns = new ArrayList<>();
-    private final Set<String> boxIds = new HashSet<>(); // Track unique boxIds
+    private final Set<String> boxIds = new HashSet<>();
+
+    private String warehouseId = "W1"; // set this appropriately during load if needed
 
     public void clear() {
         items.clear();
         knownSkus.clear();
-        bays.clear();
+        aisles.clear();
         wagons.clear();
         orders.clear();
         returns.clear();
         boxIds.clear();
     }
 
+    // Items / SKUs
     public void addItem(Item item) {
         items.put(item.getSku(), item);
         knownSkus.add(item.getSku());
     }
+    public boolean isKnownSku(String sku) { return knownSkus.contains(sku); }
+    public Map<String, Item> getItems() { return Collections.unmodifiableMap(items); }
+
+    // Aisles & Bays
+    public Aisle getOrCreateAisle(int index) {
+        return aisles.computeIfAbsent(index, i -> new Aisle(warehouseId, i));
+    }
 
     public void addBay(Bay bay) {
-        bays.add(bay);
+        if (!Objects.equals(bay.getWarehouseId(), warehouseId))
+            throw new IllegalArgumentException("Unexpected warehouseId on bay: " + bay.getWarehouseId());
+        getOrCreateAisle(bay.getAisleIndex()).addBay(bay);
     }
 
+    /** Flat view of all bays (read-only) */
+    public List<Bay> getBays() {
+        List<Bay> all = new ArrayList<>();
+        aisles.values().stream()
+                .sorted(Comparator.comparingInt(Aisle::getIndex))
+                .forEach(a -> all.addAll(a.getBays()));
+        return Collections.unmodifiableList(all);
+    }
+
+    public Collection<Aisle> getAisles() {
+        return Collections.unmodifiableCollection(aisles.values());
+    }
+
+    // Wagons
     public void addWagon(Wagon wagon) {
-        if (!boxIds.add(wagon.getBoxId())) {
+        if (!boxIds.add(wagon.getBoxId()))
             throw new IllegalStateException("Duplicate boxId: " + wagon.getBoxId());
-        }
         wagons.add(wagon);
     }
-
-    public void addOrder(Order order) {
-        orders.put(order.getOrderId(), order);
-    }
-
-    public void addReturn(ReturnItem returnItem) {
-        returns.add(returnItem);
-    }
-
-    public boolean isKnownSku(String sku) {
-        return knownSkus.contains(sku);
-    }
-
-    public boolean isUniqueBoxId(String boxId) {
-        return boxIds.add(boxId); // add returns false if already present
-    }
-
-    // Getters with unmodifiable views
-    public Map<String, Item> getItems() { return Collections.unmodifiableMap(items); }
-    public List<Bay> getBays() { return Collections.unmodifiableList(bays); }
     public List<Wagon> getWagons() { return Collections.unmodifiableList(wagons); }
+
+    // Orders / Returns
+    public void addOrder(Order order) { orders.put(order.getOrderId(), order); }
     public Map<String, Order> getOrders() { return Collections.unmodifiableMap(orders); }
+    public void addReturn(ReturnItem r) { returns.add(r); }
     public List<ReturnItem> getReturns() { return Collections.unmodifiableList(returns); }
+
+    // Optional: configure warehouse id if your CSV has it
+    public void setWarehouseId(String id) { this.warehouseId = id; }
+    public String getWarehouseId() { return warehouseId; }
 }

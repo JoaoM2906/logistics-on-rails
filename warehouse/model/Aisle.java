@@ -1,0 +1,39 @@
+package warehouse.model;
+
+import java.util.*;
+import java.util.concurrent.ConcurrentSkipListMap;
+
+public class Aisle {
+    private final String warehouseId;
+    private final int index; // positional index (1..N)
+    // order bays by bayNumber inside an aisle
+    private final NavigableMap<Integer, Bay> baysByNumber = new ConcurrentSkipListMap<>();
+
+    public Aisle(String warehouseId, int index) {
+        this.warehouseId = warehouseId;
+        this.index = index;
+    }
+
+    public String getWarehouseId() { return warehouseId; }
+    public int getIndex() { return index; }
+
+    public Collection<Bay> getBays() {
+        return Collections.unmodifiableCollection(baysByNumber.values());
+    }
+
+    public Optional<Bay> getBay(int bayNumber) {
+        return Optional.ofNullable(baysByNumber.get(bayNumber));
+    }
+
+    /** Adds a bay; enforces uniqueness by bayNumber within this aisle. */
+    public void addBay(Bay bay) {
+        if (!Objects.equals(bay.getWarehouseId(), warehouseId))
+            throw new IllegalArgumentException("Bay warehouse mismatch");
+        if (bay.getAisleIndex() != index)
+            throw new IllegalArgumentException("Bay aisle index mismatch");
+        if (baysByNumber.putIfAbsent(bay.getBayNumber(), bay) != null)
+            throw new IllegalArgumentException("Duplicate bay number " + bay.getBayNumber() + " in aisle " + index);
+    }
+
+
+}

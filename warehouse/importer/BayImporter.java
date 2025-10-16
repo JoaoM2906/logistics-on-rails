@@ -35,6 +35,6 @@ class BayValidator implements Validator<Bay> {
         if (bayNumber == null) return null;
         Integer capacityBoxes = ValidationUtils.parsePositiveInteger(fields[3].trim(), "capacityBoxes", lineNum, filePath, errors);
         if (capacityBoxes == null) return null;
-        return new Bay(warehouseId, aisle, bayNumber, capacityBoxes);
+        return new Bay(warehouseId, Integer.parseInt(aisle), bayNumber, capacityBoxes);
     }
 }
