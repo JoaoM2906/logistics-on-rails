@@ -69,8 +69,9 @@ public class WarehouseOperations {
     }
 
     private void sortBaysFEFO(List<Bay> bays, List<Wagon> wagons) {
-        Map<String, Wagon> byId = new HashMap<>(wagons.size() * 2);
-        for (Wagon w : wagons) byId.put(w.getBoxId(), w);
+        Map<String, Wagon> byId = new HashMap<>();
+        for (Wagon w : data.getWagons()) byId.put(w.getBoxId(), w);
+
 
         Comparator<String> cmp = (id1, id2) -> {
             Wagon w1 = byId.get(id1);
@@ -114,7 +115,7 @@ public class WarehouseOperations {
         int remaining = quantity;
         for (Bay bay : skuBays) {
             while (!bay.getBoxIds().isEmpty() && remaining > 0) {
-                String boxId = bay.getBoxIds().remove(0);
+                String boxId = bay.removeBoxId(0);
                 dispatchedBoxes.add(boxId);
                 remaining--;
             }

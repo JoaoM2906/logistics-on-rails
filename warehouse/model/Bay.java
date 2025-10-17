@@ -27,11 +27,16 @@ public class Bay {
     public void setSku(String sku) { this.sku = sku; }
 
     public boolean addBoxId(String boxId) {
+        if (boxIds.contains(boxId)) return false;
         if (boxIds.size() >= capacityBoxes) return false;
-        if (boxIds.contains(boxId)) return false; // avoid duplicates
         boxIds.add(boxId);
         return true;
     }
+    public String removeBoxId(int index) {
+        if (index < 0 || index >= boxIds.size()) return null;
+        return boxIds.remove(index);
+    }
+
 
     public boolean containsBoxId(String boxId) { return boxIds.contains(boxId); }
 
