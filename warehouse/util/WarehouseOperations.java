@@ -133,7 +133,8 @@ public class WarehouseOperations {
         Bay oldBay = data.getBayByBoxId(boxId);
         if (wagon == null || oldBay == null) return false;
 
-        oldBay.getBoxIds().remove(boxId);
+        oldBay.removeBoxId(oldBay.getBoxIds().indexOf(boxId));
+
 
         Bay newBay = data.getBay(data.getWarehouseId(), newAisleIndex, newBayNumber);
         if (newBay == null) return false;
@@ -160,6 +161,11 @@ public class WarehouseOperations {
         });
 
         newBay.setBoxIds(temp);
+
+        // Atualizar o SKU da baia caso estivesse vazia
+        if (newBay.getSku() == null || newBay.getSku().isEmpty()) {
+            newBay.setSku(wagon.getSku());
+        }
         return true;
     }
 }
