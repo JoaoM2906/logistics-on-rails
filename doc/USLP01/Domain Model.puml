@@ -27,7 +27,7 @@ name
 intermodal
 }
 
-class Locomotives {
+class Locomotive {
     make
     model
     year of entry into service
@@ -106,7 +106,7 @@ trucks
 
 RailLine "1" --> "1..*" Train : "can be used by"
 RailLine "1" --> "1..*" LineSegment : "contains"
-Train "1" --> "2..*" Locomotives : "composed by"
+Train "1" --> "2..*" Locomotive : "composed by"
 Train "1" --> "2..*" Wagon : "composed by"
 Train "1" --> "2..*" Route : "follows"
 Freight "1" --> "*" Wagon : "is a set of"

@@ -128,8 +128,8 @@ public class WarehouseOperations {
     }
 
     public boolean relocateBox(String boxId, int newAisleIndex, int newBayNumber) {
-        Wagon wagon = data.getWagonByBoxId(boxId); // precisa deste método
-        Bay oldBay = data.getBayByBoxId(boxId);    // precisa deste método
+        Wagon wagon = data.getWagonByBoxId(boxId);
+        Bay oldBay = data.getBayByBoxId(boxId);
         if (wagon == null || oldBay == null) return false;
 
         oldBay.getBoxIds().remove(boxId);
