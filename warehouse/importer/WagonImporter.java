@@ -1,8 +1,10 @@
 package warehouse.importer;
 
 import warehouse.model.Wagon;
+import warehouse.model.Item;
 import warehouse.util.ValidationUtils;
 import warehouse.util.WarehouseData;
+import warehouse.util.WarehouseDataHolder; // 🔸 add this
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -38,15 +40,40 @@ class WagonValidator implements Validator<Wagon>, AbstractCsvImporterValidator<W
     @Override
     public Wagon validateAndCreate(String[] fields, int lineNum, String filePath, List<String> errors) {
         if (!ValidationUtils.validateFieldCount(fields, 6, lineNum, filePath, errors)) return null;
+
         String wagonId = fields[0].trim();
-        String boxId = fields[1].trim();
-        String sku = fields[2].trim();
+        String boxId   = fields[1].trim();
+        String sku     = fields[2].trim();
+
         Integer quantity = ValidationUtils.parsePositiveInteger(fields[3].trim(), "qty", lineNum, filePath, errors);
         if (quantity == null) return null;
-        LocalDate expiryDate = ValidationUtils.parseOptionalDate(importer.normalizeDateTime(fields[4].trim()), "expiryDate", lineNum, filePath, errors);
-        Instant receivedAt = ValidationUtils.parseTimestamp(importer.normalizeDateTime(fields[5].trim()), "receivedAt", lineNum, filePath, errors);
+
+        // ✅ expiryDate is OPTIONAL at parse time (we only error later if category == groceries)
+        String expiryRaw = importer.normalizeDateTime(fields[4].trim());
+        LocalDate expiryDate = null;
+        if (expiryRaw != null && !expiryRaw.isBlank()) {
+            expiryDate = ValidationUtils.parseOptionalDate(expiryRaw, "expiryDate", lineNum, filePath, errors);
+            if (expiryDate == null) return null; // invalid non-empty date
+        }
+
+        Instant receivedAt = ValidationUtils.parseTimestamp(
+                importer.normalizeDateTime(fields[5].trim()), "receivedAt", lineNum, filePath, errors);
         if (receivedAt == null) return null;
+
+        // Validate SKU first so we can safely look up the item/category
         if (!ValidationUtils.validateSku(sku, "wagonId " + wagonId + " boxId " + boxId, lineNum, filePath, errors)) return null;
+
+        if (expiryDate == null) {
+            Item item = WarehouseDataHolder.getInstance().getData().getItems().get(sku);
+            String category = (item != null && item.getCategory() != null) ? item.getCategory().trim() : "";
+            if ("Grocery".equalsIgnoreCase(category)) {
+                errors.add(String.format(
+                        "ERROR: File '%s', Line %d: Missing expiryDate for groceries SKU '%s' (wagonId %s, boxId %s).",
+                        filePath, lineNum, sku, wagonId, boxId));
+                return null;
+            }
+        }
+
         return new Wagon(wagonId, boxId, sku, quantity, expiryDate, receivedAt);
     }
 }

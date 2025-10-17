@@ -1,5 +1,6 @@
 package warehouse.util;
 
+import warehouse.model.Item;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -18,6 +19,24 @@ public class ValidationUtils {
     public static boolean validateFieldCount(String[] fields, int expected, int lineNum, String filePath, List<String> errors) {
         if (fields.length != expected) {
             errors.add(String.format("ERROR: File '%s', Line %d: Incorrect number of fields. Expected %d, got %d.", filePath, lineNum, expected, fields.length));
+            return false;
+        }
+        return true;
+    }
+    public static boolean validateExpiryForGroceries(
+            String sku, LocalDate expiryDate,
+            String context, int lineNum, String filePath, List<String> errors) {
+
+        // Lookup item by SKU
+        Item item = WarehouseDataHolder.getInstance().getData().getItems().get(sku);
+        String category = (item != null && item.getCategory() != null)
+                ? item.getCategory().trim() : "";
+
+        // Check the rule: groceries must have expiry date
+        if ("groceries".equalsIgnoreCase(category) && expiryDate == null) {
+            errors.add(String.format(
+                    "ERROR: File '%s', Line %d: Missing expiryDate for groceries SKU '%s' (%s).",
+                    filePath, lineNum, sku, context));
             return false;
         }
         return true;
@@ -53,16 +72,18 @@ public class ValidationUtils {
 
     public static LocalDate parseOptionalDate(String value, String fieldName, int lineNum, String filePath, List<String> errors) {
         if (value == null || value.trim().isEmpty()) {
-            errors.add(String.format("ERROR: File '%s', Line %d: Missing or empty %s. Required field.", filePath, lineNum, fieldName));
-            return null;
+            return null; // optional, no error when empty
         }
         try {
             return LocalDate.parse(value.trim(), DATE_FORMATTER);
         } catch (Exception e) {
-            errors.add(String.format("ERROR: File '%s', Line %d: Invalid %s '%s'. Expected YYYY-MM-DD.", filePath, lineNum, fieldName, value));
+            errors.add(String.format(
+                    "ERROR: File '%s', Line %d: Invalid %s '%s'. Expected YYYY-MM-DD.",
+                    filePath, lineNum, fieldName, value));
             return null;
         }
     }
+
 
     public static Instant parseTimestamp(String value, String fieldName, int lineNum, String filePath, List<String> errors) {
         if (value == null || value.trim().isEmpty()) {
