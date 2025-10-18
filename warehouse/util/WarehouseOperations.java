@@ -2,99 +2,170 @@ package warehouse.util;
 
 import warehouse.model.Bay;
 import warehouse.model.Wagon;
+
 import java.util.*;
 
 public class WarehouseOperations {
 
     private final WarehouseData data = WarehouseDataHolder.getInstance().getData();
 
-    /**
-     * Descarrega os wagons nas baias existentes.
-     * Respeita a capacidade das baias e mantém os boxIds ordenados por FEFO/FIFO.
-     */
     public void unloadWagons() {
-        List<Bay> bays = data.getBays();
         List<Wagon> wagons = data.getWagons();
 
         for (Wagon wagon : wagons) {
-            // 1. Validação
             if (!data.isKnownSku(wagon.getSku())) {
                 System.out.println("Erro: SKU desconhecido " + wagon.getSku() + " no wagon " + wagon.getWagonId());
                 continue;
             }
 
-            // 2. Encontrar baia adequada para o SKU (ou criar nova)
-            Bay targetBay = findBayForSku(wagon.getSku());
-            if (targetBay == null) {
+            Bay bay = findBayForSku(wagon.getSku());
+            if (bay == null) {
                 System.out.println("Erro: Não há baia disponível para box " + wagon.getBoxId());
                 continue;
             }
 
-            // 3. Adicionar boxId à baia
-            if (!targetBay.addBoxId(wagon.getBoxId())) {
-                System.out.println("Erro: Baia cheia para box " + wagon.getBoxId());
-
+            if (!bay.addBoxId(wagon.getBoxId())) {
+                Bay alternative = findBayForSku(wagon.getSku()); // try again in case it just filled
+                if (alternative == null || !alternative.addBoxId(wagon.getBoxId())) {
+                    System.out.println("Erro: Baia cheia para box " + wagon.getBoxId());
+                }
             }
         }
 
-        // 4. Ordenar cada baia após descarregamento
-        sortBaysFEFO(bays, wagons);
+        sortBaysFEFO(data.getBays(), wagons);
     }
 
-    /**
-     * Ordena todas as baias de acordo com FEFO/FIFO.
-     */
-    private void sortBaysFEFO(List<Bay> bays, List<Wagon> wagons) {
-        Map<String, Wagon> boxIdToWagon = new HashMap<>();
-        for (Wagon w : wagons) {
-            boxIdToWagon.put(w.getBoxId(), w);
+    private Bay findBayForSku(String sku) {
+        List<Bay> bays = data.getBays();
+
+        // Prefer an existing SKU bay with space; deterministic tiebreaks
+        Optional<Bay> existing = bays.stream()
+                .filter(b -> sku.equals(b.getSku()))
+                .filter(b -> b.getBoxIds().size() < b.getCapacityBoxes())
+                .sorted(Comparator
+                        .comparingInt((Bay b) -> b.getCapacityBoxes() - b.getBoxIds().size()) // most free space first
+                        .thenComparingInt(Bay::getAisleIndex)
+                        .thenComparingInt(Bay::getBayNumber))
+                .findFirst();
+
+        if (existing.isPresent()) return existing.get();
+
+        // Otherwise allocate an empty bay and assign SKU
+        Optional<Bay> empty = bays.stream()
+                .filter(b -> b.getSku() == null || b.getSku().isEmpty())
+                .sorted(Comparator
+                        .comparingInt(Bay::getCapacityBoxes) // small first to pack tightly
+                        .thenComparingInt(Bay::getAisleIndex)
+                        .thenComparingInt(Bay::getBayNumber))
+                .findFirst();
+
+        if (empty.isPresent()) {
+            Bay b = empty.get();
+            b.setSku(sku);
+            return b;
         }
+
+        return null;
+    }
+
+    private void sortBaysFEFO(List<Bay> bays, List<Wagon> wagons) {
+        Map<String, Wagon> byId = new HashMap<>();
+        for (Wagon w : data.getWagons()) byId.put(w.getBoxId(), w);
+
+
+        Comparator<String> cmp = (id1, id2) -> {
+            Wagon w1 = byId.get(id1);
+            Wagon w2 = byId.get(id2);
+            if (w1 == null || w2 == null) return 0;
+
+            if (w1.getExpiryDate() != null || w2.getExpiryDate() != null) {
+                if (w1.getExpiryDate() == null) return 1;
+                if (w2.getExpiryDate() == null) return -1;
+                int exp = w1.getExpiryDate().compareTo(w2.getExpiryDate());
+                if (exp != 0) return exp;
+            }
+
+            if (w1.getReceivedAt() != null || w2.getReceivedAt() != null) {
+                if (w1.getReceivedAt() == null) return 1;
+                if (w2.getReceivedAt() == null) return -1;
+                int rec = w1.getReceivedAt().compareTo(w2.getReceivedAt());
+                if (rec != 0) return rec;
+            }
+
+            return w1.getBoxId().compareTo(w2.getBoxId());
+        };
 
         for (Bay bay : bays) {
-            List<String> sortedBoxIds = new ArrayList<>(bay.getBoxIds());
-            sortedBoxIds.sort((id1, id2) -> {
-                Wagon w1 = boxIdToWagon.get(id1);
-                Wagon w2 = boxIdToWagon.get(id2);
-                if (w1 == null || w2 == null) return 0;
-
-                // FEFO — expiryDate (mais próximo primeiro)
-                if (w1.getExpiryDate() != null && w2.getExpiryDate() != null) {
-                    int cmp = w1.getExpiryDate().compareTo(w2.getExpiryDate());
-                    if (cmp != 0) return cmp;
-                } else if (w1.getExpiryDate() != null) return -1;
-                else if (w2.getExpiryDate() != null) return 1;
-
-                // FIFO — receivedAt (mais antigo primeiro)
-                int cmpReceived = w1.getReceivedAt().compareTo(w2.getReceivedAt());
-                if (cmpReceived != 0) return cmpReceived;
-
-                // Desempate — boxId ascendente
-                return w1.getBoxId().compareTo(w2.getBoxId());
-            });
-
-            bay.setBoxIds(sortedBoxIds);
+            List<String> sorted = new ArrayList<>(bay.getBoxIds());
+            sorted.sort(cmp);
+            bay.setBoxIds(sorted);
         }
     }
+    public List<String> dispatch(String sku, int quantity) {
+        List<String> dispatchedBoxes = new ArrayList<>();
 
-    /**
-     * Encontra uma baia adequada para o SKU (ou atribui uma nova).
-     */
-    private Bay findBayForSku(String sku) {
+        List<Bay> skuBays = new ArrayList<>();
         for (Bay bay : data.getBays()) {
-            if (bay.getSku() != null && bay.getSku().equals(sku)
-                    && bay.getBoxIds().size() < bay.getCapacityBoxes()) {
-                return bay;
+            if (sku.equals(bay.getSku()) && !bay.getBoxIds().isEmpty()) {
+                skuBays.add(bay);
+            }
+        }
+        skuBays.sort(Comparator.comparingInt(Bay::getBayNumber));
+
+        int remaining = quantity;
+        for (Bay bay : skuBays) {
+            while (!bay.getBoxIds().isEmpty() && remaining > 0) {
+                String boxId = bay.removeBoxId(0);
+                dispatchedBoxes.add(boxId);
+                remaining--;
             }
         }
 
-        // Se não existir, tenta encontrar uma baia livre (sem SKU)
-        for (Bay bay : data.getBays()) {
-            if (bay.getSku() == null || bay.getSku().isEmpty()) {
-                bay.setSku(sku);
-                return bay;
-            }
+        if (remaining > 0) {
+            System.out.println("Aviso: stock insuficiente para SKU " + sku);
         }
 
-        return null; // nenhuma disponível
+        return dispatchedBoxes;
+    }
+
+    public boolean relocateBox(String boxId, int newAisleIndex, int newBayNumber) {
+        Wagon wagon = data.getWagonByBoxId(boxId);
+        Bay oldBay = data.getBayByBoxId(boxId);
+        if (wagon == null || oldBay == null) return false;
+
+        oldBay.removeBoxId(oldBay.getBoxIds().indexOf(boxId));
+
+
+        Bay newBay = data.getBay(data.getWarehouseId(), newAisleIndex, newBayNumber);
+        if (newBay == null) return false;
+
+        // Inserir mantendo FEFO/FIFO
+        List<String> temp = new ArrayList<>(newBay.getBoxIds());
+        temp.add(boxId);
+        temp.sort((id1, id2) -> {
+            Wagon w1 = data.getWagonByBoxId(id1);
+            Wagon w2 = data.getWagonByBoxId(id2);
+            if (w1 == null || w2 == null) return 0;
+
+            if (w1.getExpiryDate() != null || w2.getExpiryDate() != null) {
+                if (w1.getExpiryDate() == null) return 1;
+                if (w2.getExpiryDate() == null) return -1;
+                int cmp = w1.getExpiryDate().compareTo(w2.getExpiryDate());
+                if (cmp != 0) return cmp;
+            }
+
+            int cmpReceived = w1.getReceivedAt().compareTo(w2.getReceivedAt());
+            if (cmpReceived != 0) return cmpReceived;
+
+            return w1.getBoxId().compareTo(w2.getBoxId());
+        });
+
+        newBay.setBoxIds(temp);
+
+        // Atualizar o SKU da baia caso estivesse vazia
+        if (newBay.getSku() == null || newBay.getSku().isEmpty()) {
+            newBay.setSku(wagon.getSku());
+        }
+        return true;
     }
 }

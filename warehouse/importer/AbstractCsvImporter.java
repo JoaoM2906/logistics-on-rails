@@ -47,7 +47,9 @@ public abstract class AbstractCsvImporter<T> {
     protected abstract void addToData(T validatedObject, WarehouseData data);
 
     protected String[] splitLine(String line) {
-        return line.split(","); // Default delimiter
+        String clean = (line == null) ? "" : line.replace("\uFEFF", "");
+        // IMPORTANT: keep trailing empty columns
+        return clean.split(",", -1);
     }
 
     protected String normalizeDateTime(String dateTimeStr) {
