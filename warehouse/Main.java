@@ -67,6 +67,10 @@ public class Main {
                     System.out.println("Exiting program. Goodbye!");
                     scanner.close();
                     System.exit(0);
+                case "7":
+                    planOrdersMenu(scanner);
+                    break;
+
                 default:
                     System.out.println("Invalid choice. Please enter 1, 2, 3 or 4.");
             }
@@ -118,10 +122,10 @@ public class Main {
         ops.unloadWagons();
 
         // Mostrar estado final das baias
-        System.out.println("\n=== Estado das baias após unload ===");
+        System.out.println("\n=== Bay state after unload ===");
         for (
                 Bay bay : data.getBays()) {
-            System.out.println("Baia " + bay.getBayNumber() + " (" + bay.getAisleIndex() + "): " + bay.getBoxIds()
+            System.out.println("Bay " + bay.getBayNumber() + " (" + bay.getAisleIndex() + "): " + bay.getBoxIds()
                     + " [SKU=" + bay.getSku() + "]");
         }
     }
@@ -170,9 +174,9 @@ public class Main {
         }
 
         // Mostrar estado atualizado
-        System.out.println("\n=== Estado das baias após dispatch ===");
+        System.out.println("\n=== Bay state after dispatch ===");
         for (Bay bay : data.getBays()) {
-            System.out.println("Baia " + bay.getBayNumber() + " (" + bay.getAisleIndex() + "): "
+            System.out.println("bay " + bay.getBayNumber() + " (" + bay.getAisleIndex() + "): "
                     + bay.getBoxIds() + " [SKU=" + bay.getSku() + "]");
         }
     }
@@ -208,12 +212,33 @@ public class Main {
         }
 
         // Mostrar estado atualizado
-        System.out.println("\n=== Estado das baias após relocação ===");
+        System.out.println("\n=== Bay state after relocate ===");
         for (Bay bay : data.getBays()) {
-            System.out.println("Baia " + bay.getBayNumber() + " (" + bay.getAisleIndex() + "): "
+            System.out.println("bay " + bay.getBayNumber() + " (" + bay.getAisleIndex() + "): "
                     + bay.getBoxIds() + " [SKU=" + bay.getSku() + "]");
         }
     }
+
+    private static void planOrdersMenu(Scanner scanner) {
+        warehouse.planning.AllocationPlanner planner = new warehouse.planning.AllocationPlanner();
+
+        planner.debugInventorySnapshot();
+        System.out.print("Mode (strict/partial) [strict]: ");
+        String modeStr = scanner.nextLine().trim();
+        warehouse.planning.AllocationPlanner.Mode mode =
+                "partial".equalsIgnoreCase(modeStr)
+                        ? warehouse.planning.AllocationPlanner.Mode.PARTIAL
+                        : warehouse.planning.AllocationPlanner.Mode.STRICT;
+
+        warehouse.planning.AllocationPlanner.PlanResult res = planner.planAll(mode);
+
+        System.out.println("\n=== Eligibility ===");
+        res.eligibility.forEach(e -> System.out.println("  " + e));
+
+        System.out.println("\n=== Allocation Plan ===");
+        res.allocations.forEach(a -> System.out.println("  " + a));
+    }
+
 
 
 
