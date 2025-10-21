@@ -32,7 +32,7 @@ public class WarehouseOperations {
             }
         }
 
-        sortBaysFEFO(data.getBays(), wagons);
+        sortBaysFEFO(data.getBays());
     }
 
     private Bay findBayForSku(String sku) {
@@ -68,10 +68,9 @@ public class WarehouseOperations {
         return null;
     }
 
-    private void sortBaysFEFO(List<Bay> bays, List<Wagon> wagons) {
+    private void sortBaysFEFO(List<Bay> bays) {
         Map<String, Wagon> byId = new HashMap<>();
         for (Wagon w : data.getWagons()) byId.put(w.getBoxId(), w);
-
 
         Comparator<String> cmp = (id1, id2) -> {
             Wagon w1 = byId.get(id1);
@@ -101,32 +100,55 @@ public class WarehouseOperations {
             bay.setBoxIds(sorted);
         }
     }
+
     public List<String> dispatch(String sku, int quantity) {
         List<String> dispatchedBoxes = new ArrayList<>();
+        int remaining = quantity;
 
+        // collect bays for sku
         List<Bay> skuBays = new ArrayList<>();
         for (Bay bay : data.getBays()) {
             if (sku.equals(bay.getSku()) && !bay.getBoxIds().isEmpty()) {
                 skuBays.add(bay);
             }
         }
+        // if you rely on “bays already ordered”, keep this; otherwise we can sort FEFO later
         skuBays.sort(Comparator.comparingInt(Bay::getBayNumber));
 
-        int remaining = quantity;
         for (Bay bay : skuBays) {
-            while (!bay.getBoxIds().isEmpty() && remaining > 0) {
-                String boxId = bay.removeBoxId(0);
+            int idx = 0;
+            while (remaining > 0 && idx < bay.getBoxIds().size()) {
+                String boxId = bay.getBoxIds().get(idx);
+                Wagon w = data.getWagonByBoxId(boxId);
+                if (w == null) { idx++; continue; }
+
+                int take = Math.min(remaining, Math.max(0, w.getQuantity()));
+                if (take <= 0) { idx++; continue; }
+
+                // record the box selected (once per fragment is fine for now)
                 dispatchedBoxes.add(boxId);
-                remaining--;
+
+                int after = w.getQuantity() - take;
+                data.setWagonQuantity(boxId, after);     // see fix #2 below
+
+                remaining -= take;
+
+                if (after == 0) {
+                    // remove empty box only now
+                    bay.removeBoxId(idx);
+                } else {
+                    idx++; // move to next box
+                }
             }
+            if (remaining == 0) break;
         }
 
         if (remaining > 0) {
             System.out.println("Aviso: stock insuficiente para SKU " + sku);
         }
-
         return dispatchedBoxes;
     }
+
 
     public boolean relocateBox(String boxId, int newAisleIndex, int newBayNumber) {
         Wagon wagon = data.getWagonByBoxId(boxId);

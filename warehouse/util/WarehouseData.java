@@ -82,6 +82,28 @@ public class WarehouseData {
         return null;
     }
 
+    public void setWagonQuantity(String boxId, int newQty) {
+        if (newQty < 0) {
+            throw new IllegalArgumentException("newQty cannot be negative for boxId " + boxId);
+        }
+        for (int i = 0; i < wagons.size(); i++) {
+            Wagon w = wagons.get(i);
+            if (w.getBoxId().equals(boxId)) {
+                wagons.set(i, new Wagon(
+                        w.getWagonId(),
+                        w.getBoxId(),
+                        w.getSku(),
+                        newQty,
+                        w.getExpiryDate(),
+                        w.getReceivedAt()
+                ));
+                return;
+            }
+        }
+        throw new IllegalArgumentException("boxId not found: " + boxId);
+    }
+
+
     /** Retorna a Bay que contém o boxId, ou null se não existir */
     public Bay getBayByBoxId(String boxId) {
         for (Bay bay : getBays()) {
