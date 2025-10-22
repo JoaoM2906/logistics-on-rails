@@ -54,7 +54,7 @@ CREATE TABLE Wagon (
   id             number(10) NOT NULL,
   train_id       number(10) NOT NULL,
   wagon_model_id number(10) NOT NULL,
-  operator_id    number(10) NOT NULL,
+  "operator _id" number(10) NOT NULL,
   wagon_number   number(10) NOT NULL,
   service_year   number(4) NOT NULL,
   cargo_desc     varchar2(255) NOT NULL,
@@ -117,10 +117,9 @@ CREATE TABLE Gauge_Type (
   description number(10) NOT NULL,
   PRIMARY KEY (id));
 CREATE TABLE Company (
-  vat_number          number(10) NOT NULL,
-  name                varchar2(255) NOT NULL,
-  short_name          varchar2(255) NOT NULL,
-  locomotive_model_id number(10) NOT NULL,
+  vat_number number(10) NOT NULL,
+  name       varchar2(255) NOT NULL,
+  short_name varchar2(255) NOT NULL,
   PRIMARY KEY (vat_number));
 CREATE TABLE Wagon_Gauge (
   wagon_id number(10) NOT NULL,
@@ -145,6 +144,7 @@ CREATE TABLE LocomotiveModel (
   operational_speed  number(3) NOT NULL,
   traction           number(3) NOT NULL,
   locomotive_type_id number(10) NOT NULL,
+  maker              number(10) NOT NULL,
   PRIMARY KEY (id));
 CREATE TABLE LocomotiveType (
   id   number(10) NOT NULL,
@@ -183,7 +183,7 @@ ALTER TABLE Route ADD CONSTRAINT FKRoute895412 FOREIGN KEY (operator_id) REFEREN
 ALTER TABLE Freight ADD CONSTRAINT FKFreight931354 FOREIGN KEY (operator_id) REFERENCES Company (vat_number);
 ALTER TABLE Train ADD CONSTRAINT FKTrain978547 FOREIGN KEY (operator_id) REFERENCES Company (vat_number);
 ALTER TABLE Locomotive ADD CONSTRAINT FKLocomotive282014 FOREIGN KEY (operator_id) REFERENCES Company (vat_number);
-ALTER TABLE Wagon ADD CONSTRAINT FKWagon708477 FOREIGN KEY (operator_id) REFERENCES Company (vat_number);
+ALTER TABLE Wagon ADD CONSTRAINT FKWagon925058 FOREIGN KEY ("operator _id") REFERENCES Company (vat_number);
 ALTER TABLE Gauge ADD CONSTRAINT FKGauge723185 FOREIGN KEY (gauge_type_id) REFERENCES Gauge_Type (id);
 ALTER TABLE RailLine ADD CONSTRAINT FKRailLine21076 FOREIGN KEY (owner_id) REFERENCES Company (vat_number);
 ALTER TABLE Wagon_Gauge ADD CONSTRAINT FKWagon_Gaug357491 FOREIGN KEY (wagon_id) REFERENCES Wagon (id);
@@ -194,10 +194,10 @@ ALTER TABLE RailLine ADD CONSTRAINT FKRailLine963503 FOREIGN KEY (gauge_id) REFE
 ALTER TABLE LineSegment ADD CONSTRAINT FKLineSegmen447376 FOREIGN KEY (owner_id) REFERENCES Company (vat_number);
 ALTER TABLE Gauge ADD CONSTRAINT FKGauge308514 FOREIGN KEY (wagon_model_id) REFERENCES WagonModel (id);
 ALTER TABLE Locomotive ADD CONSTRAINT FKLocomotive176771 FOREIGN KEY (locomotive_model_id) REFERENCES LocomotiveModel (id);
-ALTER TABLE Company ADD CONSTRAINT FKCompany580033 FOREIGN KEY (locomotive_model_id) REFERENCES LocomotiveModel (id);
 ALTER TABLE RailLine ADD CONSTRAINT FKRailLine39350 FOREIGN KEY (track_type_id) REFERENCES TrackType (id);
 ALTER TABLE CombustionEngine ADD CONSTRAINT FKCombustion538700 FOREIGN KEY (locomotive_model_id) REFERENCES LocomotiveModel (id);
 ALTER TABLE EletricEngine ADD CONSTRAINT FKEletricEng115195 FOREIGN KEY (locomotive_model_id) REFERENCES LocomotiveModel (id);
 ALTER TABLE LocomotiveModel ADD CONSTRAINT FKLocomotive378563 FOREIGN KEY (locomotive_type_id) REFERENCES LocomotiveType (id);
 ALTER TABLE Train_Gauge ADD CONSTRAINT FKTrain_Gaug989567 FOREIGN KEY (train_id) REFERENCES Train (id);
-ALTER TABLE Train_Gauge ADD CONSTRAINT FKTrain_Gaug574556 FOREIGN KEY (gauge_id) REFERENCES Gauge (id)
+ALTER TABLE Train_Gauge ADD CONSTRAINT FKTrain_Gaug574556 FOREIGN KEY (gauge_id) REFERENCES Gauge (id);
+ALTER TABLE LocomotiveModel ADD CONSTRAINT FKLocomotive953621 FOREIGN KEY (maker) REFERENCES Company (vat_number);
