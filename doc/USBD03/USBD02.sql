@@ -84,8 +84,8 @@ CREATE TABLE TrackType (
 CREATE TABLE WagonModel (
   id            number(10) NOT NULL,
   wagon_type_id number(10) NOT NULL,
+  company_id    number(10) NOT NULL,
   model_name    varchar2(255) NOT NULL,
-  maker         varchar2(255) NOT NULL,
   payload       double precision NOT NULL,
   volume        double precision NOT NULL,
   tare          double precision NOT NULL,
@@ -146,8 +146,8 @@ CREATE TABLE LocomotiveModel (
   traction             number(3) NOT NULL,
   locomotive_type_id   number(10) NOT NULL,
   company_id           number(10) NOT NULL,
-  combustion_engine_id number(10) NOT NULL,
-  eletric_engine_id    number(10) NOT NULL,
+  combustion_engine_id number(10),
+  eletric_engine_id    number(10),
   PRIMARY KEY (id));
 CREATE TABLE LocomotiveType (
   id   number(10) NOT NULL,
@@ -202,3 +202,4 @@ ALTER TABLE Train_Gauge ADD CONSTRAINT FKTrain_Gaug574556 FOREIGN KEY (gauge_id)
 ALTER TABLE LocomotiveModel ADD CONSTRAINT FKLocomotive839957 FOREIGN KEY (company_id) REFERENCES Company (id);
 ALTER TABLE LocomotiveModel ADD CONSTRAINT FKLocomotive334119 FOREIGN KEY (combustion_engine_id) REFERENCES CombustionEngine (id);
 ALTER TABLE LocomotiveModel ADD CONSTRAINT FKLocomotive992082 FOREIGN KEY (eletric_engine_id) REFERENCES EletricEngine (id);
+ALTER TABLE WagonModel ADD CONSTRAINT FKWagonModel493713 FOREIGN KEY (company_id) REFERENCES Company (id);
