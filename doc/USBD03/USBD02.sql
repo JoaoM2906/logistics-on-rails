@@ -13,16 +13,16 @@ CREATE TABLE RailLine (
   id                     number(10) NOT NULL,
   origin_station_id      number(10) NOT NULL,
   destination_station_id number(10) NOT NULL,
-  owner_id               number(10) NOT NULL,
   gauge_id               number(10) NOT NULL,
   track_type_id          number(10) NOT NULL,
+  owner_id               number(10) NOT NULL,
   name                   varchar2(255) NOT NULL,
   PRIMARY KEY (id));
 CREATE TABLE Route (
   id          number(10) NOT NULL,
-  operator_id number(10) NOT NULL,
   name        varchar2(255) NOT NULL,
   description varchar2(255) NOT NULL,
+  operator_id number(10) NOT NULL,
   PRIMARY KEY (id));
 CREATE TABLE Locomotive (
   id                  number(10) NOT NULL,
@@ -53,8 +53,8 @@ CREATE TABLE Train (
 CREATE TABLE Wagon (
   id             number(10) NOT NULL,
   train_id       number(10) NOT NULL,
+  operator_id    number(10) NOT NULL,
   wagon_model_id number(10) NOT NULL,
-  "operator _id" number(10) NOT NULL,
   wagon_number   number(10) NOT NULL,
   service_year   number(4) NOT NULL,
   cargo_desc     varchar2(255) NOT NULL,
@@ -73,8 +73,8 @@ CREATE TABLE Freight (
 CREATE TABLE Route_RailLine (
   route_id           number(10) NOT NULL,
   rail_line_id       number(10) NOT NULL,
-  sequence_order     number(10) NOT NULL,
-  reversed_rail_line number(10) NOT NULL,
+  sequence_order     number(3) NOT NULL,
+  reversed_rail_line number(3) NOT NULL,
   PRIMARY KEY (route_id,
   rail_line_id));
 CREATE TABLE TrackType (
@@ -86,14 +86,14 @@ CREATE TABLE WagonModel (
   wagon_type_id number(10) NOT NULL,
   model_name    varchar2(255) NOT NULL,
   maker         varchar2(255) NOT NULL,
-  payload       number(10) NOT NULL,
+  payload       double precision NOT NULL,
   volume        double precision NOT NULL,
   tare          double precision NOT NULL,
-  width         number(10) NOT NULL,
-  length        number(10) NOT NULL,
-  height        number(10) NOT NULL,
-  max_speed     number(5) NOT NULL,
-  num_bogies    number(1) NOT NULL,
+  width         number(5) NOT NULL,
+  length        number(6) NOT NULL,
+  height        double precision NOT NULL,
+  max_speed     number(3) NOT NULL,
+  num_bogies    number(2) NOT NULL,
   bogies_layout varchar2(20) NOT NULL,
   PRIMARY KEY (id));
 CREATE TABLE Station_Type (
@@ -107,20 +107,21 @@ CREATE TABLE WagonType (
 CREATE TABLE Gauge (
   id             number(10) NOT NULL,
   code           number(10) NOT NULL,
-  width          number(10) NOT NULL,
+  width          number(6) NOT NULL,
   gauge_type_id  number(10) NOT NULL,
   wagon_model_id number(10) NOT NULL,
   PRIMARY KEY (id));
 CREATE TABLE Gauge_Type (
   id          number(10) NOT NULL,
-  name        number(10) NOT NULL,
-  description number(10) NOT NULL,
+  name        varchar2(255) NOT NULL,
+  description varchar2(255) NOT NULL,
   PRIMARY KEY (id));
 CREATE TABLE Company (
-  vat_number number(10) NOT NULL,
+  id         number(10) NOT NULL,
+  vat_number varchar2(255) NOT NULL UNIQUE,
   name       varchar2(255) NOT NULL,
   short_name varchar2(255) NOT NULL,
-  PRIMARY KEY (vat_number));
+  PRIMARY KEY (id));
 CREATE TABLE Wagon_Gauge (
   wagon_id number(10) NOT NULL,
   gauge_id number(10) NOT NULL,
@@ -132,34 +133,34 @@ CREATE TABLE Locomotive_Gauge (
   PRIMARY KEY (locomotive_id,
   gauge_id));
 CREATE TABLE LocomotiveModel (
-  id                 number(10) NOT NULL,
-  num_bogies         number(2) NOT NULL,
-  bogie_config       varchar2(255) NOT NULL,
-  power              number(5) NOT NULL,
-  length             double precision NOT NULL,
-  width              double precision NOT NULL,
-  height             double precision NOT NULL,
-  weight             number(5) NOT NULL,
-  max_speed          number(3) NOT NULL,
-  operational_speed  number(3) NOT NULL,
-  traction           number(3) NOT NULL,
-  locomotive_type_id number(10) NOT NULL,
-  maker              number(10) NOT NULL,
+  id                   number(10) NOT NULL,
+  num_bogies           number(2) NOT NULL,
+  bogie_config         varchar2(255) NOT NULL,
+  power                number(5) NOT NULL,
+  length               double precision NOT NULL,
+  width                double precision NOT NULL,
+  height               double precision NOT NULL,
+  weight               number(5) NOT NULL,
+  max_speed            number(3) NOT NULL,
+  operational_speed    number(3) NOT NULL,
+  traction             number(3) NOT NULL,
+  locomotive_type_id   number(10) NOT NULL,
+  company_id           number(10) NOT NULL,
+  combustion_engine_id number(10) NOT NULL,
+  eletric_engine_id    number(10) NOT NULL,
   PRIMARY KEY (id));
 CREATE TABLE LocomotiveType (
   id   number(10) NOT NULL,
-  name number(10) NOT NULL,
+  name varchar2(255) NOT NULL,
   PRIMARY KEY (id));
 CREATE TABLE EletricEngine (
-  id                  number(10) NOT NULL,
-  voltage             number(10) NOT NULL,
-  frequency           number(10) NOT NULL,
-  locomotive_model_id number(10) NOT NULL,
+  id        number(10) NOT NULL,
+  voltage   number(4) NOT NULL,
+  frequency number(4) NOT NULL,
   PRIMARY KEY (id));
 CREATE TABLE CombustionEngine (
-  id                  number(10) NOT NULL,
-  fuel_quantity       number(10) NOT NULL,
-  locomotive_model_id number(10) NOT NULL,
+  id            number(10) NOT NULL,
+  fuel_quantity number(6) NOT NULL,
   PRIMARY KEY (id));
 CREATE TABLE Train_Gauge (
   train_id number(10) NOT NULL,
@@ -179,25 +180,25 @@ ALTER TABLE LineSegment ADD CONSTRAINT FKLineSegmen465650 FOREIGN KEY (track_typ
 ALTER TABLE Station ADD CONSTRAINT FKStation931812 FOREIGN KEY (station_type_id) REFERENCES Station_Type (id);
 ALTER TABLE WagonModel ADD CONSTRAINT FKWagonModel786112 FOREIGN KEY (wagon_type_id) REFERENCES WagonType (id);
 ALTER TABLE Wagon ADD CONSTRAINT FKWagon545360 FOREIGN KEY (wagon_model_id) REFERENCES WagonModel (id);
-ALTER TABLE Route ADD CONSTRAINT FKRoute895412 FOREIGN KEY (operator_id) REFERENCES Company (vat_number);
-ALTER TABLE Freight ADD CONSTRAINT FKFreight931354 FOREIGN KEY (operator_id) REFERENCES Company (vat_number);
-ALTER TABLE Train ADD CONSTRAINT FKTrain978547 FOREIGN KEY (operator_id) REFERENCES Company (vat_number);
-ALTER TABLE Locomotive ADD CONSTRAINT FKLocomotive282014 FOREIGN KEY (operator_id) REFERENCES Company (vat_number);
-ALTER TABLE Wagon ADD CONSTRAINT FKWagon925058 FOREIGN KEY ("operator _id") REFERENCES Company (vat_number);
+ALTER TABLE Route ADD CONSTRAINT FKRoute355138 FOREIGN KEY (operator_id) REFERENCES Company (id);
+ALTER TABLE Freight ADD CONSTRAINT FKFreight528370 FOREIGN KEY (operator_id) REFERENCES Company (id);
+ALTER TABLE Train ADD CONSTRAINT FKTrain438273 FOREIGN KEY (operator_id) REFERENCES Company (id);
+ALTER TABLE Locomotive ADD CONSTRAINT FKLocomotive229851 FOREIGN KEY (operator_id) REFERENCES Company (id);
+ALTER TABLE Wagon ADD CONSTRAINT FKWagon168203 FOREIGN KEY (operator_id) REFERENCES Company (id);
 ALTER TABLE Gauge ADD CONSTRAINT FKGauge723185 FOREIGN KEY (gauge_type_id) REFERENCES Gauge_Type (id);
-ALTER TABLE RailLine ADD CONSTRAINT FKRailLine21076 FOREIGN KEY (owner_id) REFERENCES Company (vat_number);
+ALTER TABLE RailLine ADD CONSTRAINT FKRailLine561350 FOREIGN KEY (owner_id) REFERENCES Company (id);
 ALTER TABLE Wagon_Gauge ADD CONSTRAINT FKWagon_Gaug357491 FOREIGN KEY (wagon_id) REFERENCES Wagon (id);
 ALTER TABLE Wagon_Gauge ADD CONSTRAINT FKWagon_Gaug417141 FOREIGN KEY (gauge_id) REFERENCES Gauge (id);
 ALTER TABLE Locomotive_Gauge ADD CONSTRAINT FKLocomotive496765 FOREIGN KEY (locomotive_id) REFERENCES Locomotive (id);
 ALTER TABLE Locomotive_Gauge ADD CONSTRAINT FKLocomotive954956 FOREIGN KEY (gauge_id) REFERENCES Gauge (id);
 ALTER TABLE RailLine ADD CONSTRAINT FKRailLine963503 FOREIGN KEY (gauge_id) REFERENCES Gauge (id);
-ALTER TABLE LineSegment ADD CONSTRAINT FKLineSegmen447376 FOREIGN KEY (owner_id) REFERENCES Company (vat_number);
+ALTER TABLE LineSegment ADD CONSTRAINT FKLineSegmen12349 FOREIGN KEY (owner_id) REFERENCES Company (id);
 ALTER TABLE Gauge ADD CONSTRAINT FKGauge308514 FOREIGN KEY (wagon_model_id) REFERENCES WagonModel (id);
 ALTER TABLE Locomotive ADD CONSTRAINT FKLocomotive176771 FOREIGN KEY (locomotive_model_id) REFERENCES LocomotiveModel (id);
 ALTER TABLE RailLine ADD CONSTRAINT FKRailLine39350 FOREIGN KEY (track_type_id) REFERENCES TrackType (id);
-ALTER TABLE CombustionEngine ADD CONSTRAINT FKCombustion538700 FOREIGN KEY (locomotive_model_id) REFERENCES LocomotiveModel (id);
-ALTER TABLE EletricEngine ADD CONSTRAINT FKEletricEng115195 FOREIGN KEY (locomotive_model_id) REFERENCES LocomotiveModel (id);
 ALTER TABLE LocomotiveModel ADD CONSTRAINT FKLocomotive378563 FOREIGN KEY (locomotive_type_id) REFERENCES LocomotiveType (id);
 ALTER TABLE Train_Gauge ADD CONSTRAINT FKTrain_Gaug989567 FOREIGN KEY (train_id) REFERENCES Train (id);
 ALTER TABLE Train_Gauge ADD CONSTRAINT FKTrain_Gaug574556 FOREIGN KEY (gauge_id) REFERENCES Gauge (id);
-ALTER TABLE LocomotiveModel ADD CONSTRAINT FKLocomotive953621 FOREIGN KEY (maker) REFERENCES Company (vat_number);
+ALTER TABLE LocomotiveModel ADD CONSTRAINT FKLocomotive839957 FOREIGN KEY (company_id) REFERENCES Company (id);
+ALTER TABLE LocomotiveModel ADD CONSTRAINT FKLocomotive334119 FOREIGN KEY (combustion_engine_id) REFERENCES CombustionEngine (id);
+ALTER TABLE LocomotiveModel ADD CONSTRAINT FKLocomotive992082 FOREIGN KEY (eletric_engine_id) REFERENCES EletricEngine (id);
