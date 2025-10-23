@@ -169,12 +169,11 @@ VALUES (22, 3, 'Carvalha','Rua das Carreiras', '41.97984 ', '-8.70251 ', 0, 0, 1
 INSERT INTO STATION (ID, station_type_id, name, address, latitude, longitude, allow_loading, allow_sorting, allow_assembling)
 VALUES (23, 1, 'Carreço','Rua da Estação', '41.750408 ', '-8.863376 ', 0, 1, 0 );
 
+INSERT INTO LocomotiveModel (ID, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, locomotive_type_id, company_id, combustion_engine_id, eletric_engine_id,gaugeid)
+VALUES (1, 2, 'Bo-Bo', 5600, 19.2, 3, 4.375, 87, 220, 70, 300, 1, 7, 0, 1 ,1 );
 
-INSERT INTO LocomotiveModel (ID, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, locomotive_type_id, company_id, combustion_engine_id, eletric_engine_id)
-VALUES (1, 2, 'Bo-Bo', 5600, 19.2, 3, 4.375, 87, 220, 70, 300, 1, 7, 0, 1  );
-
-INSERT INTO LocomotiveModel (ID, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, locomotive_type_id, company_id, combustion_engine_id, eletric_engine_id)
-VALUES (2, 2, 'Co-Co', 1623, 19.084, 3.062, 4.31, 117, 100, 42.5, 396, 2, 8, 1, 0  )
+INSERT INTO LocomotiveModel (ID, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, locomotive_type_id, company_id, combustion_engine_id, eletric_engine_id,gaugeid)
+VALUES (2, 2, 'Co-Co', 1623, 19.084, 3.062, 4.31, 117, 100, 42.5, 396, 2, 8, 1, 0,1  );
 
 
 INSERT INTO Route (ID, name, description, operator_id)
@@ -184,60 +183,60 @@ INSERT INTO Route (ID, name, description, operator_id)
 VALUES (2, 'Rota do Minho', 'Inicio Viana do Castelo e fim Barcelos', 2  );
 
 
-INSERT INTO TRAIN (id, operator_id, current_status, created_at)
-VALUES (1, 2, 'ready', TO_DATE('23-10-2025', 'DD-MM-YYYY'));
+INSERT INTO TRAIN (id, operator_id, current_status, created_at,GAUGEID)
+VALUES (1, 2, 'ready', TO_DATE('23-10-2025', 'DD-MM-YYYY'),1);
 
-INSERT INTO TRAIN (id, operator_id, current_status, created_at)
-VALUES (2, 2, 'waiting', TO_DATE('27-09-2025', 'DD-MM-YYYY')  );
+INSERT INTO TRAIN (id, operator_id, current_status, created_at,GAUGEID)
+VALUES (2, 2, 'waiting', TO_DATE('27-09-2025', 'DD-MM-YYYY') ,1 );
 
-
-INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (1, 1, 2, 4, 3563077, 1987, 'water', 327  );
 
 INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (2, 1, 2, 4, 3563078, 1987, 'milk', 350  );
+VALUES (1, 1, 2, 1104, 3563077, 1987, 'water', 327  );
 
 INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (3, 1, 2, 4, 3563079, 1987, 'cookie', 389  );
+VALUES (2, 1, 2, 1104, 3563078, 1987, 'milk', 350  );
 
 INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (4, 1, 2, 4, 3563080, 1987, 'phone', 130  );
+VALUES (3, 1, 2, 1104, 3563079, 1987, 'cookie', 389  );
 
 INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (5, 1, 2, 4, 3563081, 1987, 'pen', 89  );
+VALUES (4, 1, 2, 1104, 3563080, 1987, 'phone', 130  );
 
 INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (6, 1, 2, 4, 3563082, 1987, 'book', 101  );
+VALUES (5, 1, 2, 1104, 3563081, 1987, 'pen', 89  );
 
 INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (7, 1, 2, 4, 3563083, 1987,'wallet', 125  );
+VALUES (6, 1, 2, 1104, 3563082, 1987, 'book', 101  );
 
 INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (8, 1, 2, 4, 3563084, 1987, 'perfum', 200  );
+VALUES (7, 1, 2, 1104, 3563083, 1987,'wallet', 125  );
 
 INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (9, 1, 2, 4, 3563085, 1987, 'shoes', 217  );
+VALUES (8, 1, 2,1104, 3563084, 1987, 'perfum', 200  );
 
 INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (10, 1, 2, 4, 3563086, 1987, 'jeans', 34 );
+VALUES (9, 1, 2, 1104, 3563085, 1987, 'shoes', 217  );
 
 INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (11, 1, 2, 4, 3563087, 1987, 'meat', 600 );
+VALUES (10, 1, 2, 1104, 3563086, 1987, 'jeans', 34 );
 
 INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (12, 1, 2, 4, 3563088, 1987, 'lamps', 430 );
+VALUES (11, 1, 2, 1104, 3563087, 1987, 'meat', 600 );
 
 INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (13, 1, 2, 4, 3563089, 1987, 'charger', 276);
+VALUES (12, 1, 2, 1104, 3563088, 1987, 'lamps', 430 );
 
 INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (14, 1, 2, 4, 3563090, 1987, 'rings', 90);
+VALUES (13, 1, 2, 1104, 3563089, 1987, 'charger', 276);
 
 INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (15, 1, 2, 4, 3563091, 1987,'fish', 560);
+VALUES (14, 1, 2, 1104, 3563090, 1987, 'rings', 90);
 
 INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (16, 1, 2, 4, 3563092, 1987,'potato', 430);
+VALUES (15, 1, 2, 1104, 3563091, 1987,'fish', 560);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (16, 1, 2, 1104, 3563092, 1987,'potato', 430);
 
 INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
 VALUES (17, 1, 2, 1245, 0823045, 1990, 'eletronics', 401);
