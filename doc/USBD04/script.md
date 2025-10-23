@@ -1,0 +1,17 @@
+INSERT INTO Company (ID, VAT_NUMBER, NAME, SHORT_NAME)
+VALUES (‘1’, ‘PT503933813', 'Infraestruturas de Portugal, SA', 'IP');
+
+INSERT INTO Company (ID, VAT_NUMBER, NAME, SHORT_NAME)
+VALUES (‘2’, ‘PT509017800', 'Medway - Operador Ferroviário de Mercadorias, S.A', 'Medway');
+
+INSERT INTO Company (ID, VAT_NUMBER, NAME, SHORT_NAME)
+VALUES (3, 'PT503933980', 'MetalSines', 'MS');
+
+INSERT INTO Company (ID, VAT_NUMBER, NAME, SHORT_NAME)
+VALUES (4, 'PT503343980', 'EquiMetal', 'EM');
+
+INSERT INTO Company (ID, VAT_NUMBER, NAME, SHORT_NAME)
+VALUES (5, 'PT503932223', 'Sepsa Cometna', 'SC');
+
+INSERT INTO Company (ID, VAT_NUMBER, NAME, SHORT_NAME)
+VALUES (6, 'PT506666223', 'Emef', 'EF');
