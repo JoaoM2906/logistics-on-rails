@@ -6,6 +6,16 @@ import warehouse.util.WarehouseData;
 import warehouse.util.WarehouseDataHolder;
 import warehouse.util.WarehouseOperations;
 
+import warehouse.planning.AllocationPlanner;
+import warehouse.planning.PackingHeuristic;
+import warehouse.planning.PickingPlanner;
+import warehouse.planning.SplitPolicy;
+import warehouse.planning.adapter.AllocationView;
+import warehouse.planning.adapter.AllocationRowView;
+import warehouse.planning.model.PickingLine;
+import warehouse.planning.model.PickingPlan;
+import warehouse.planning.model.TrolleyBatch;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,6 +23,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Main class to run the warehouse import with configurable directory path and persistent interaction.
@@ -41,7 +52,9 @@ public class Main {
             System.out.println("4. Dispatch Boxes");
             System.out.println("5. Relocate Box");
             System.out.println("6. Exit");
-            System.out.print("Enter choice (1-6): ");
+            System.out.println("7. Plan Orders (US02)");
+            System.out.println("8. Picking Plans (US03)");
+            System.out.print("Enter choice (1-8): ");
             String choice = scanner.nextLine().trim();
 
             switch (choice) {
@@ -54,7 +67,7 @@ public class Main {
                     performImports(directoryPath);
                     displayReport();
                     break;
-                    case "3":
+                case "3":
                     UnloadWagons();
                     break;
                 case "4":
@@ -67,33 +80,54 @@ public class Main {
                     System.out.println("Exiting program. Goodbye!");
                     scanner.close();
                     System.exit(0);
-                case "7":
-                    planOrdersMenu(scanner);
                     break;
-
+                case "7":
+                    planOrdersMenu(scanner); // US02
+                    break;
+                case "8":
+                    runPickingFlow(scanner); // US03
+                    break;
                 default:
-                    System.out.println("Invalid choice. Please enter 1, 2, 3 or 4.");
+                    System.out.println("Invalid choice. Please enter a number between 1 and 8.");
             }
 
         }
     }
 
     private static String getDirectoryPath(String[] args, Scanner scanner) {
+        // 1️⃣ Se foi passado um argumento (por exemplo via IntelliJ ou linha de comandos)
         if (args.length > 0) {
-            return args[0]; // Use first command-line argument as directory path
+            Path argPath = Paths.get(args[0]).toAbsolutePath();
+            if (Files.isDirectory(argPath)) {
+                System.out.println("Using directory from arguments: " + argPath);
+                return argPath.toString();
+            } else {
+                System.out.println("Invalid argument path: " + argPath);
+            }
         }
 
+        // 2️⃣ Caminho relativo padrão (funciona em qualquer PC se a estrutura for a mesma)
+        Path relativeDir = Paths.get(System.getProperty("user.dir"), "warehouse", "Cargo Handling").toAbsolutePath();
+        if (Files.isDirectory(relativeDir)) {
+            System.out.println("Using project-relative path: " + relativeDir);
+            return relativeDir.toString();
+        }
+
+        // 3️⃣ Fallback — pedir manualmente se não encontrar
         String path;
         while (true) {
-            System.out.println("No directory path provided via arguments.");
+            System.out.println("No directory path found automatically.");
             System.out.println("Current working directory: " + Paths.get(".").toAbsolutePath());
             System.out.print("Please enter the full path to the 'Cargo Handling' directory " +
-                    "(e.g., /home/user/-sem3-pi-25-26-033-repo/Cargo Handling or C:\\Users\\user\\-sem3-pi-25-26-033-repo\\Cargo Handling): ");
+                    "(e.g., /home/user/sem3-pi-25-26-033-repo/warehouse/Cargo Handling or " +
+                    "C:\\Users\\user\\sem3-pi-25-26-033-repo\\warehouse\\Cargo Handling): ");
             path = scanner.nextLine().trim();
+
             if (!path.isEmpty()) {
                 Path dir = Paths.get(path).toAbsolutePath();
                 if (Files.isDirectory(dir)) {
-                    break;
+                    System.out.println("Using provided path: " + dir);
+                    return dir.toString();
                 } else {
                     System.out.println("Invalid directory: " + dir + ". Please try again.");
                 }
@@ -101,8 +135,8 @@ public class Main {
                 System.out.println("Path cannot be empty. Please try again.");
             }
         }
-        return path;
     }
+
 
     private static void performImports(String directoryPath) {
         WarehouseImporter importer = new WarehouseImporter();
@@ -116,15 +150,13 @@ public class Main {
 
     private static void UnloadWagons () {
 
-
         // Executar unload
         WarehouseOperations ops = new WarehouseOperations();
         ops.unloadWagons();
 
         // Mostrar estado final das baias
         System.out.println("\n=== Bay state after unload ===");
-        for (
-                Bay bay : data.getBays()) {
+        for (Bay bay : data.getBays()) {
             System.out.println("Bay " + bay.getBayNumber() + " (" + bay.getAisleIndex() + "): " + bay.getBoxIds()
                     + " [SKU=" + bay.getSku() + "]");
         }
@@ -151,6 +183,7 @@ public class Main {
         }
         System.out.println("====================\n");
     }
+
     private static void performDispatch(Scanner scanner) {
         WarehouseOperations ops = new WarehouseOperations();
 
@@ -180,6 +213,7 @@ public class Main {
                     + bay.getBoxIds() + " [SKU=" + bay.getSku() + "]");
         }
     }
+
     private static void performRelocate(Scanner scanner) {
         WarehouseOperations ops = new WarehouseOperations();
 
@@ -219,18 +253,19 @@ public class Main {
         }
     }
 
+    // ==== US02 (como já tinhas) ====
     private static void planOrdersMenu(Scanner scanner) {
-        warehouse.planning.AllocationPlanner planner = new warehouse.planning.AllocationPlanner();
+        AllocationPlanner planner = new AllocationPlanner();
 
         planner.debugInventorySnapshot();
         System.out.print("Mode (strict/partial) [strict]: ");
         String modeStr = scanner.nextLine().trim();
-        warehouse.planning.AllocationPlanner.Mode mode =
+        AllocationPlanner.Mode mode =
                 "partial".equalsIgnoreCase(modeStr)
-                        ? warehouse.planning.AllocationPlanner.Mode.PARTIAL
-                        : warehouse.planning.AllocationPlanner.Mode.STRICT;
+                        ? AllocationPlanner.Mode.PARTIAL
+                        : AllocationPlanner.Mode.STRICT;
 
-        warehouse.planning.AllocationPlanner.PlanResult res = planner.planAll(mode);
+        AllocationPlanner.PlanResult res = planner.planAll(mode);
 
         System.out.println("\n=== Eligibility ===");
         res.eligibility.forEach(e -> System.out.println("  " + e));
@@ -239,7 +274,76 @@ public class Main {
         res.allocations.forEach(a -> System.out.println("  " + a));
     }
 
+    // ====  (Picking Plans) ====
+    private static void runPickingFlow(Scanner scanner) {
+        // 1) Gerar allocations a partir do US02 (o picking trabalha sobre isto)
+        AllocationPlanner planner = new AllocationPlanner();
+        AllocationPlanner.PlanResult res = planner.planAll(AllocationPlanner.Mode.STRICT);
+        if (res.allocations == null || res.allocations.isEmpty()) {
+            System.out.println("No allocations (US02) found. Run 'Plan Orders (US02)' first.");
+            return;
+        }
 
+        // Inputs para US03
+        System.out.print("Trolley capacity (kg): ");
+        double capKg;
+        try {
+            capKg = Double.parseDouble(scanner.nextLine().trim());
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid capacity.");
+            return;
+        }
 
+        System.out.print("Heuristic (FF/FFD/BFD): ");
+        PackingHeuristic heuristic;
+        try {
+            heuristic = PackingHeuristic.valueOf(scanner.nextLine().trim().toUpperCase());
+        } catch (Exception e) {
+            System.out.println("Invalid heuristic. Use FF, FFD or BFD.");
+            return;
+        }
 
+        System.out.print("Split policy (SPLIT/DEFER): ");
+        SplitPolicy policy;
+        try {
+            policy = SplitPolicy.valueOf(scanner.nextLine().trim().toUpperCase());
+        } catch (Exception e) {
+            System.out.println("Invalid policy. Use SPLIT or DEFER.");
+            return;
+        }
+
+        // Adaptar allocations -> AllocationView (para o planner)
+        List<AllocationView> views = res.allocations.stream()
+                .map(AllocationRowView::new)  // wrapper que chama os getters do teu AllocationRow
+                .map(a -> (AllocationView) a)
+                .toList();
+
+        // Função para obter unitWeight por SKU
+        WarehouseData wd = WarehouseDataHolder.getInstance().getData();
+        ToDoubleFunction<String> unitWeightFn = sku -> {
+            warehouse.model.Item item = wd.getItems().get(sku);  // <- usa o Map
+            if (item == null) {
+                throw new IllegalArgumentException("Unknown SKU: " + sku);
+            }
+            return item.getUnitWeight(); // <- a tua Item tem este getter
+        };
+
+        // Executar planner US03
+        PickingPlanner pickingPlanner = new PickingPlanner();
+        PickingPlan plan = pickingPlanner.plan(views, unitWeightFn, capKg, heuristic, policy);
+
+        // 6) Imprimir resultados
+        System.out.println("\n=== Picking Plan ===");
+        System.out.println("Heuristic: " + heuristic + " | Policy: " + policy);
+        System.out.println("Trolleys: " + plan.getTrolleyCount());
+        for (TrolleyBatch tb : plan.getTrolleys()) {
+            System.out.printf("Trolley #%d  used=%.2f/%.2f kg  (%.0f%%)%n",
+                    tb.getId(), tb.getUsedKg(), tb.getCapacityKg(), tb.utilisation() * 100.0);
+            for (PickingLine pl : tb.getLines()) {
+                System.out.printf("  Order %s  Line %d  SKU %s  box %s  A/B %d/%d  qty %d  weight=%.2f%n",
+                        pl.getOrderId(), pl.getLineNo(), pl.getSku(), pl.getBoxId(),
+                        pl.getAisle(), pl.getBay(), pl.getQty(), pl.getWeightKg());
+            }
+        }
+    }
 }
