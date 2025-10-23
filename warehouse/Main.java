@@ -95,7 +95,6 @@ public class Main {
     }
 
     private static String getDirectoryPath(String[] args, Scanner scanner) {
-        // 1️⃣ Se foi passado um argumento (por exemplo via IntelliJ ou linha de comandos)
         if (args.length > 0) {
             Path argPath = Paths.get(args[0]).toAbsolutePath();
             if (Files.isDirectory(argPath)) {
@@ -106,14 +105,14 @@ public class Main {
             }
         }
 
-        // 2️⃣ Caminho relativo padrão (funciona em qualquer PC se a estrutura for a mesma)
+        
         Path relativeDir = Paths.get(System.getProperty("user.dir"), "warehouse", "Cargo Handling").toAbsolutePath();
         if (Files.isDirectory(relativeDir)) {
             System.out.println("Using project-relative path: " + relativeDir);
             return relativeDir.toString();
         }
 
-        // 3️⃣ Fallback — pedir manualmente se não encontrar
+        //  Fallback — pedir manualmente se não encontrar
         String path;
         while (true) {
             System.out.println("No directory path found automatically.");
@@ -253,7 +252,7 @@ public class Main {
         }
     }
 
-    // ==== US02 (como já tinhas) ====
+    
     private static void planOrdersMenu(Scanner scanner) {
         AllocationPlanner planner = new AllocationPlanner();
 
@@ -276,7 +275,7 @@ public class Main {
 
     // ====  (Picking Plans) ====
     private static void runPickingFlow(Scanner scanner) {
-        // 1) Gerar allocations a partir do US02 (o picking trabalha sobre isto)
+        // Gerar allocations a partir do US02 (o picking trabalha sobre isto)
         AllocationPlanner planner = new AllocationPlanner();
         AllocationPlanner.PlanResult res = planner.planAll(AllocationPlanner.Mode.STRICT);
         if (res.allocations == null || res.allocations.isEmpty()) {
@@ -312,9 +311,9 @@ public class Main {
             return;
         }
 
-        // Adaptar allocations -> AllocationView (para o planner)
+        
         List<AllocationView> views = res.allocations.stream()
-                .map(AllocationRowView::new)  // wrapper que chama os getters do teu AllocationRow
+                .map(AllocationRowView::new)  
                 .map(a -> (AllocationView) a)
                 .toList();
 
@@ -325,14 +324,14 @@ public class Main {
             if (item == null) {
                 throw new IllegalArgumentException("Unknown SKU: " + sku);
             }
-            return item.getUnitWeight(); // <- a tua Item tem este getter
+            return item.getUnitWeight(); 
         };
 
         // Executar planner US03
         PickingPlanner pickingPlanner = new PickingPlanner();
         PickingPlan plan = pickingPlanner.plan(views, unitWeightFn, capKg, heuristic, policy);
 
-        // 6) Imprimir resultados
+        // Imprimir resultados
         System.out.println("\n=== Picking Plan ===");
         System.out.println("Heuristic: " + heuristic + " | Policy: " + policy);
         System.out.println("Trolleys: " + plan.getTrolleyCount());
