@@ -55,26 +55,40 @@ INSERT INTO WAGONTYPE (ID, name)
 VALUES('3', 'Container wagon (max 40'' HC)');
 
 
-INSERT INTO WagonModel (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout)
-VALUES (1245, 1, 3, 'Tadgs 32 94 082 3', 56, 75, 24 , 3072, 17240, 4270, 120, 2, 'Duplo' );
+INSERT INTO Gauge_Type (id, name, description)
+VALUES (1, 'standard', 'worldwide common');
 
-INSERT INTO WagonModel (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout)
-VALUES (1278, 1, 4, 'Tdgs 41 94 074 1', 26.2, 38, 13.8 , 3120, 9640, 4165.5, 100, 2, 'Duplo' );
+INSERT INTO Gauge_Type (id, name, description)
+VALUES (2, 'broad', 'wider gauge' );
 
-INSERT INTO WagonModel (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout)
-VALUES (1325, 2, 5, 'Gabs 81 94 181 1', 50.2, 110, 29.8 , 3180, 21700, 4170, 100, 2, 'Duplo' );
 
-INSERT INTO WagonModel (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout)
-VALUES (1104, 3, 3, 'Regmms 32 94 356 3', 60.6, 76.3, 21.2 , 3104, 14040, 2535, 120, 2, 'Duplo' );
+INSERT INTO Gauge (id, code, width, gauge_type_id)
+VALUES (1, 10, 1668, 1);
 
-INSERT INTO WagonModel (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout)
-VALUES (985, 3, 3, 'Lgs 22 94 441 6', 28.1, 76.3, 11.9 , 2850, 13860, 1060, 120, 1, 'Simples' );
+INSERT INTO Gauge (id, code, width, gauge_type_id)
+VALUES (2, 10, 1435, 1);
 
-INSERT INTO WagonModel (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout)
-VALUES (987, 3, 6, 'Sgnss 12 94 455 2', 68.4, 76.3, 21.6 , 2950, 18116, 1030, 120, 2, 'Duplo' );
 
-INSERT INTO WagonModel (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout)
-VALUES (988, 3, 6, 'Sgnss 12 94 455 2', 68.4, 76.3, 21.6 , 2950, 18116, 1030, 120, 2, 'Duplo' );
+INSERT INTO WagonModel (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout, Gaugeid)
+VALUES (1245, 1, 3, 'Tadgs 32 94 082 3', 56, 75, 24 , 3072, 17240, 4270, 120, 2, 'Duplo', 1 );
+
+INSERT INTO WagonModel (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout, Gaugeid)
+VALUES (1278, 1, 4, 'Tdgs 41 94 074 1', 26.2, 38, 13.8 , 3120, 9640, 4165.5, 100, 2, 'Duplo', 1 );
+
+INSERT INTO WagonModel (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout, Gaugeid)
+VALUES (1325, 2, 5, 'Gabs 81 94 181 1', 50.2, 110, 29.8 , 3180, 21700, 4170, 100, 2, 'Duplo', 1 );
+
+INSERT INTO WagonModel (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout, Gaugeid)
+VALUES (1104, 3, 3, 'Regmms 32 94 356 3', 60.6, 76.3, 21.2 , 3104, 14040, 2535, 120, 2, 'Duplo', 1 );
+
+INSERT INTO WagonModel (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout, Gaugeid)
+VALUES (985, 3, 3, 'Lgs 22 94 441 6', 28.1, 76.3, 11.9 , 2850, 13860, 1060, 120, 1, 'Simples', 1 );
+
+INSERT INTO WagonModel (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout, Gaugeid)
+VALUES (987, 3, 6, 'Sgnss 12 94 455 2', 68.4, 76.3, 21.6 , 2950, 18116, 1030, 120, 2, 'Duplo', 1 );
+
+INSERT INTO WagonModel (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout, Gaugeid)
+VALUES (988, 3, 6, 'Sgnss 12 94 455 2', 68.4, 76.3, 21.6 , 2950, 18116, 1030, 120, 2, 'Duplo', 2 );
 
 
 INSERT INTO Station_Type (ID, type_name)
@@ -290,9 +304,3 @@ VALUES (1, 1, 1, 2, TO_DATE('23-10-2025 14:30:00', 'DD-MM-YYYY HH24:MI:SS'), TO_
 INSERT INTO Freight (id, train_id, route_id, operator_id, departure_time, arrival_time, total_weight, description)
 VALUES (2, 2, 1, 2, TO_DATE('20-10-2025 17:30:00', 'DD-MM-YYYY HH24:MI:SS'), TO_DATE('21-10-2025 19:30:00', 'DD-MM-YYYY HH24:MI:SS'), 400, 'had a delay'    );
 
-
-INSERT INTO Gauge_Type (id, name, description)
-VALUES (1, 'standard', 'worldwide common');
-
-INSERT INTO Gauge_Type (id, name, description)
-VALUES (2, 'broad', 'wider gauge' );
