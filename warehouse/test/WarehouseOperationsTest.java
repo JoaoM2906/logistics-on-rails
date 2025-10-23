@@ -1,4 +1,4 @@
-package warehouse.tests;
+package warehouse.test;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
