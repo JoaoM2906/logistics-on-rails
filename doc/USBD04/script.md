@@ -168,3 +168,131 @@ VALUES (1, 'Rota do Douro','Inicio na Régua e fim no Porto', 2);
 
 INSERT INTO Route (ID, name, description, operator_id)
 VALUES (2, 'Rota do Minho', 'Inicio Viana do Castelo e fim Barcelos', 2  );
+
+
+INSERT INTO TRAIN (id, operator_id, current_status, created_at)
+VALUES (1, 2, 'ready', TO_DATE('23-10-2025', 'DD-MM-YYYY'));
+
+INSERT INTO TRAIN (id, operator_id, current_status, created_at)
+VALUES (2, 2, 'waiting', TO_DATE('27-09-2025', 'DD-MM-YYYY')  );
+
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (1, 1, 2, 4, 3563077, 1987, 'water', 327  );
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (2, 1, 2, 4, 3563078, 1987, 'milk', 350  );
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (3, 1, 2, 4, 3563079, 1987, 'cookie', 389  );
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (4, 1, 2, 4, 3563080, 1987, 'phone', 130  );
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (5, 1, 2, 4, 3563081, 1987, 'pen', 89  );
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (6, 1, 2, 4, 3563082, 1987, 'book', 101  );
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (7, 1, 2, 4, 3563083, 1987,'wallet', 125  );
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (8, 1, 2, 4, 3563084, 1987, 'perfum', 200  );
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (9, 1, 2, 4, 3563085, 1987, 'shoes', 217  );
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (10, 1, 2, 4, 3563086, 1987, 'jeans', 34 );
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (11, 1, 2, 4, 3563087, 1987, 'meat', 600 );
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (12, 1, 2, 4, 3563088, 1987, 'lamps', 430 );
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (13, 1, 2, 4, 3563089, 1987, 'charger', 276);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (14, 1, 2, 4, 3563090, 1987, 'rings', 90);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (15, 1, 2, 4, 3563091, 1987,'fish', 560);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (16, 1, 2, 4, 3563092, 1987,'potato', 430);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (17, 1, 2, 1245, 0823045, 1990, 'eletronics', 401);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (18, 1, 2, 1245, 0823046, 1990, 'windows', 350);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (19, 1, 2, 1245, 0823047, 1990, 'doors', 270);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (20, 1, 2, 1245, 0823048, 1990, 'oranges', 290);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (21, 1, 2, 1278, 0741001, 1977, 'banana', 305);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (22, 1, 2, 1278, 0741002, 1977, 'vegetables', 318);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (23, 1, 2, 1278, 0741003, 1977, 'fridges', 167);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (24, 1, 2, 1278, 0741004, 1977, 'gold', 50);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (25, 1, 2, 1278, 0741005, 1977, 'medicine', 800);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (26, 1, 2, 1278, 0741006, 1977, 'rockets', 489);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (27, 1, 2, 1325, 1811010, 1977, 'keys', 400);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (28, 1, 2, 1325, 1811011, 1977, 'umbrellas', 256);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (29, 1, 2, 1325, 1811012, 1977, 'towel', 300);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (30, 1, 2, 1325, 1811013, 1977, 'soap', 492);
+
+INSERT INTO WAGON (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
+VALUES (31, 1, 2, 1325, 1811014, 1977, 'bags', 367);
+
+
+INSERT INTO Locomotive (id, name, train_id, locomotive_model_id, service_year, operator_id)
+VALUES (5621, 'Inês', 1, 1, 1995, 2 );
+
+INSERT INTO Locomotive (id, name, train_id, locomotive_model_id, service_year, operator_id)
+VALUES (5623, 'Paz', 2, 1, 1995, 2 );
+
+INSERT INTO Locomotive (id, name, train_id, locomotive_model_id, service_year, operator_id)
+VALUES (5630, 'Helena', 1, 1, 1996, 2 );
+
+INSERT INTO Locomotive (id, name, train_id, locomotive_model_id, service_year, operator_id)
+VALUES (1903, 'Eva', 2, 2, 1981, 2 );
+
+
+INSERT INTO Freight (id, train_id, route_id, operator_id, departure_time, arrival_time, total_weight, description)
+VALUES (1, 1, 1, 2, TO_DATE('23-10-2025 14:30:00', 'DD-MM-YYYY HH24:MI:SS'), TO_DATE('24-10-2025 14:30:00', 'DD-MM-YYYY HH24:MI:SS'), 527, 'arrived at time'  );
+
+INSERT INTO Freight (id, train_id, route_id, operator_id, departure_time, arrival_time, total_weight, description)
+VALUES (2, 2, 1, 2, TO_DATE('20-10-2025 17:30:00', 'DD-MM-YYYY HH24:MI:SS'), TO_DATE('21-10-2025 19:30:00', 'DD-MM-YYYY HH24:MI:SS'), 400, 'had a delay'    );
+
+
+INSERT INTO Gauge_Type (id, name, description)
+VALUES (1, 'standard', 'worldwide common');
+
+INSERT INTO Gauge_Type (id, name, description)
+VALUES (2, 'broad', 'wider gauge' );
