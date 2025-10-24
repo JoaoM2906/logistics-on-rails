@@ -10,7 +10,7 @@ CREATE TABLE Station (
   allow_assembling number(1) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE RailLine (
-  id                     number(10) NOT NULL,
+  id                     number(10)NOT NULL,
   origin_station_id      number(10) NOT NULL, 
   destination_station_id number(10) NOT NULL, 
   owner_id               number(10) NOT NULL, 
@@ -36,9 +36,9 @@ CREATE TABLE LineSegment (
   owner_id       number(10) NOT NULL, 
   track_type_id  number(10) NOT NULL, 
   eletrified     number(1) NOT NULL, 
-  max_weight     number(4) NOT NULL, 
+  max_weight     number(10) NOT NULL, 
   max_speed      number(3) NOT NULL, 
-  length         number(3) NOT NULL, 
+  length         number(10) NOT NULL, 
   sequence_order number(3) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE Train (
@@ -136,16 +136,17 @@ CREATE TABLE LocomotiveModel (
   Engineid          number(10) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE LocomotiveType (
-  id   number(10) NOT NULL,
+  id   number(10) NOT NULl,
   name varchar2(255) NOT NULL, 
   PRIMARY KEY (id));
+
 CREATE TABLE RailLine_LineSegment (
   RailLineid    number(10) NOT NULL, 
   LineSegmentid number(10) NOT NULL, 
   PRIMARY KEY (RailLineid, 
   LineSegmentid));
 CREATE TABLE Engine (
-  id               number(10) NOT NULL,
+  id               number(10) GENERATED AS IDENTITY, 
   fuel_quantity    number(10), 
   voltage          number(10), 
   frequency        number(10), 
