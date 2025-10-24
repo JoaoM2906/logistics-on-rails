@@ -30,11 +30,13 @@ VALUES ('1', 'eletric');
 INSERT INTO LOCOMOTIVETYPE (ID, name)
 VALUES('2', 'diesel');
 
+
 INSERT INTO ENGINE (id, fuel_quantity, voltage, frequency, locomotivetypeid)
 VALUES (1, NULL, 25, 50, 1 );
 
 INSERT INTO ENGINE (id, fuel_quantity, voltage, frequency, locomotivetypeid)
 VALUES (2, 4882, NULL, NULL, 2 );
+
 
 INSERT INTO WAGONTYPE (ID, name)
 VALUES ('1', 'Cereal wagon');
@@ -90,6 +92,7 @@ VALUES ('2', 'Terminal');
 
 INSERT INTO Station_Type (ID, type_name)
 VALUES ('3', 'Freight yard');
+
 
 INSERT INTO STATION (ID, station_type_id, name, address, latitude, longitude, allow_loading, allow_sorting, allow_assembling)
 VALUES (1, 1, 'São Romão', 'Rua D. Afonso Henriques', '41.27896 ', '-8.55266 ', 1, 1, 1 );
@@ -403,7 +406,6 @@ VALUES (6, 25 );
 
 INSERT INTO RailLine_LineSegment (RailLineid, LineSegmentid)
 VALUES (7, 26 );
-
 
 
 INSERT INTO Route_RailLine (route_id, rail_line_id)
