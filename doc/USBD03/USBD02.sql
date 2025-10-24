@@ -146,7 +146,7 @@ CREATE TABLE RailLine_LineSegment (
   PRIMARY KEY (RailLineid, 
   LineSegmentid));
 CREATE TABLE Engine (
-  id               number(10) GENERATED AS IDENTITY, 
+  id               number(10) NOT NULL,
   fuel_quantity    number(10), 
   voltage          number(10), 
   frequency        number(10), 
