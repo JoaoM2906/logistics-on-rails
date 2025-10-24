@@ -31,19 +31,6 @@ INSERT INTO LOCOMOTIVETYPE (ID, name)
 VALUES('2', 'diesel');
 
 
-INSERT INTO COMBUSTIONENGINE (ID, fuel_quantity)
-VALUES ('1', '4882');
-
-INSERT INTO COMBUSTIONENGINE (ID, fuel_quantity)
-VALUES (0, 0);
-
-
-INSERT INTO ELETRICENGINE (ID, voltage, frequency)
-VALUES ('1', '25','50');
-
-INSERT INTO ELETRICENGINE (ID, voltage, frequency)
-VALUES (0, 0, 0);
-
 
 INSERT INTO WAGONTYPE (ID, name)
 VALUES ('1', 'Cereal wagon');
@@ -169,11 +156,12 @@ VALUES (22, 3, 'Carvalha','Rua das Carreiras', '41.97984 ', '-8.70251 ', 0, 0, 1
 INSERT INTO STATION (ID, station_type_id, name, address, latitude, longitude, allow_loading, allow_sorting, allow_assembling)
 VALUES (23, 1, 'Carreço','Rua da Estação', '41.750408 ', '-8.863376 ', 0, 1, 0 );
 
-INSERT INTO LocomotiveModel (ID, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, locomotive_type_id, company_id, combustion_engine_id, eletric_engine_id,gaugeid)
-VALUES (1, 2, 'Bo-Bo', 5600, 19.2, 3, 4.375, 87, 220, 70, 300, 1, 7, 0, 1 ,1 );
 
 INSERT INTO LocomotiveModel (ID, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, locomotive_type_id, company_id, combustion_engine_id, eletric_engine_id,gaugeid)
-VALUES (2, 2, 'Co-Co', 1623, 19.084, 3.062, 4.31, 117, 100, 42.5, 396, 2, 8, 1, 0,1  );
+VALUES (1, 2, 'Bo-Bo', 5600, 19.2, 3, 4.375, 87, 220, 70, 300, 1, 7, 2, 1 ,1 );
+
+INSERT INTO LocomotiveModel (ID, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, locomotive_type_id, company_id, combustion_engine_id, eletric_engine_id,gaugeid)
+VALUES (2, 2, 'Co-Co', 1623, 19.084, 3.062, 4.31, 117, 100, 42.5, 396, 2, 8, 1, 2,1  );
 
 
 INSERT INTO Route (ID, name, description, operator_id)
@@ -303,3 +291,9 @@ VALUES (1, 1, 1, 2, TO_DATE('23-10-2025 14:30:00', 'DD-MM-YYYY HH24:MI:SS'), TO_
 INSERT INTO Freight (id, train_id, route_id, operator_id, departure_time, arrival_time, total_weight, description)
 VALUES (2, 2, 1, 2, TO_DATE('20-10-2025 17:30:00', 'DD-MM-YYYY HH24:MI:SS'), TO_DATE('21-10-2025 19:30:00', 'DD-MM-YYYY HH24:MI:SS'), 400, 'had a delay'    );
 
+
+INSERT INTO TrackType (id, name)
+VALUES (1, 'single');
+
+INSERT INTO TrackType (id, name)
+VALUES (2, 'double');
