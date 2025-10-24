@@ -13,7 +13,6 @@ CREATE TABLE RailLine (
   id                     number(10) NOT NULL,
   origin_station_id      number(10) NOT NULL, 
   destination_station_id number(10) NOT NULL, 
-  track_type_id          number(10) NOT NULL, 
   owner_id               number(10) NOT NULL, 
   name                   varchar2(255) NOT NULL, 
   Gaugeid                number(10) NOT NULL, 
@@ -70,10 +69,8 @@ CREATE TABLE Freight (
   description    varchar2(255) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE Route_RailLine (
-  route_id           number(10) NOT NULL, 
-  rail_line_id       number(10) NOT NULL, 
-  sequence_order     varchar2(255) NOT NULL, 
-  reversed_rail_line number(3) NOT NULL, 
+  route_id     number(10) NOT NULL, 
+  rail_line_id number(10) NOT NULL, 
   PRIMARY KEY (route_id, 
   rail_line_id));
 CREATE TABLE TrackType (
