@@ -26,11 +26,11 @@ The project will be developed using the following technologies :
 
 ## Team Members
 
-| Name           | Role                             |
-| -------------- | -------------------------------- |
-| Gabriel Gomes  | Developer                        |
-| Joana Braga    | Developer                        |
-| Joao Marques   | Developer                        |
+| Name           | Role                               |
+|----------------|------------------------------------|
+| Gabriel Gomes  | Developer                          |
+| Joana Braga    | Developer                          |
+| Joao Marques   | Developer                          |
 | Marcos Menezes | Developer, Scrum Master (Sprint 1) |
 
 ---
