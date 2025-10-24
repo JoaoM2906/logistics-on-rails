@@ -30,7 +30,11 @@ VALUES ('1', 'eletric');
 INSERT INTO LOCOMOTIVETYPE (ID, name)
 VALUES('2', 'diesel');
 
+INSERT INTO ENGINE (id, fuel_quantity, voltage, frequency, locomotivetypeid)
+VALUES (1, NULL, 25, 50, 1 );
 
+INSERT INTO ENGINE (id, fuel_quantity, voltage, frequency, locomotivetypeid)
+VALUES (2, 4882, NULL, NULL, 2 );
 
 INSERT INTO WAGONTYPE (ID, name)
 VALUES ('1', 'Cereal wagon');
@@ -157,11 +161,11 @@ INSERT INTO STATION (ID, station_type_id, name, address, latitude, longitude, al
 VALUES (23, 1, 'Carreço','Rua da Estação', '41.750408 ', '-8.863376 ', 0, 1, 0 );
 
 
-INSERT INTO LocomotiveModel (ID, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, locomotive_type_id, company_id, combustion_engine_id, eletric_engine_id,gaugeid)
-VALUES (1, 2, 'Bo-Bo', 5600, 19.2, 3, 4.375, 87, 220, 70, 300, 1, 7, 2, 1 ,1 );
+INSERT INTO LocomotiveModel (id, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, company_id, gaugeid, engineid)
+VALUES (1, 2, 'Bo-Bo', 5600, 19.2, 3, 4.375, 87, 220, 70, 300, 2, 1, 1 );
 
-INSERT INTO LocomotiveModel (ID, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, locomotive_type_id, company_id, combustion_engine_id, eletric_engine_id,gaugeid)
-VALUES (2, 2, 'Co-Co', 1623, 19.084, 3.062, 4.31, 117, 100, 42.5, 396, 2, 8, 1, 2,1  );
+INSERT INTO LocomotiveModel (id, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, company_id, gaugeid, engineid)
+VALUES (2, 2, 'Co-Co', 1623, 19.084, 3.062, 4.31, 117, 100, 42.5, 396, 2, 1, 2 );
 
 
 INSERT INTO Route (ID, name, description, operator_id)
@@ -292,8 +296,118 @@ INSERT INTO Freight (id, train_id, route_id, operator_id, departure_time, arriva
 VALUES (2, 2, 1, 2, TO_DATE('20-10-2025 17:30:00', 'DD-MM-YYYY HH24:MI:SS'), TO_DATE('21-10-2025 19:30:00', 'DD-MM-YYYY HH24:MI:SS'), 400, 'had a delay'    );
 
 
-INSERT INTO TrackType (id, name)
-VALUES (1, 'single');
+INSERT INTO TrackType (id, name, num_tracks)
+VALUES (1, 'single', 2);
 
-INSERT INTO TrackType (id, name)
-VALUES (2, 'double');
+INSERT INTO TrackType (id, name, num_tracks)
+VALUES (2, 'double', 4);
+
+
+INSERT INTO LineSegment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
+VALUES (1, 1, 2, 1, 8000, 100, 2618, 1);
+
+INSERT INTO LineSegment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
+VALUES (10, 1, 1, 1, 8000, 100, 29003, 1);
+
+INSERT INTO LineSegment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
+VALUES (11, 1, 1, 1, 8000, 100, 10000, 2);
+
+INSERT INTO LineSegment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
+VALUES (15, 1, 1, 1, 8000, 100, 5286, 1);
+
+INSERT INTO LineSegment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
+VALUES (16, 1, 1, 1, 8000, 100, 0, 2);
+
+INSERT INTO LineSegment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
+VALUES (14, 1, 1, 1, 8000, 100, 10387, 1);
+
+INSERT INTO LineSegment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
+VALUES (12, 1, 1, 1, 8000, 100, 12000, 2);
+
+INSERT INTO LineSegment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
+VALUES (13, 1, 1, 1, 6400, 100, 8000, 3);
+
+INSERT INTO LineSegment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
+VALUES (20, 1, 1, 1, 8000, 100, 6000, 1);
+
+INSERT INTO LineSegment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
+VALUES (21, 1, 1, 1, 8000, 100, 3000, 2);
+
+INSERT INTO LineSegment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
+VALUES (22, 1, 1, 1, 8000, 100, 15000, 3);
+
+INSERT INTO LineSegment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
+VALUES (25, 1, 1, 1, 8000, 100, 20829, 1);
+
+INSERT INTO LineSegment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
+VALUES (26, 1, 1, 1, 8000, 100, 4264, 1);
+
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, Gaugeid)
+VALUES (1, 7, 5, 1, 'Ramal São Bento - Campanhã', 1);
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, Gaugeid)
+VALUES (2, 5, 20, 1, 'Ramal Camapanhã - Nine', 1);
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, Gaugeid)
+VALUES (3, 20, 8, 1, 'Ramal Nine - Barcelos', 1);
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, Gaugeid)
+VALUES (4, 8, 17, 1, 'Ramal Barcelos - Viana', 1);
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, Gaugeid)
+VALUES (5, 17, 21, 1, 'Ramal viana - Caminha', 1);
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, Gaugeid)
+VALUES (6, 21, 16, 1, 'Ramal Caminha - Torre', 1);
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, Gaugeid)
+VALUES (7, 16, 11, 1, 'Ramal Torre - Valença', 1);
+
+
+INSERT INTO RailLine_LineSegment (RailLineid, LineSegmentid)
+VALUES (1, 1 );
+
+INSERT INTO RailLine_LineSegment (RailLineid, LineSegmentid)
+VALUES (2, 10 );
+
+INSERT INTO RailLine_LineSegment (RailLineid, LineSegmentid)
+VALUES (2, 11 );
+
+INSERT INTO RailLine_LineSegment (RailLineid, LineSegmentid)
+VALUES (3, 15 );
+
+INSERT INTO RailLine_LineSegment (RailLineid, LineSegmentid)
+VALUES (3, 16 );
+
+INSERT INTO RailLine_LineSegment (RailLineid, LineSegmentid)
+VALUES (4, 14 );
+
+INSERT INTO RailLine_LineSegment (RailLineid, LineSegmentid)
+VALUES (4, 12 );
+
+INSERT INTO RailLine_LineSegment (RailLineid, LineSegmentid)
+VALUES (4, 13 );
+
+INSERT INTO RailLine_LineSegment (RailLineid, LineSegmentid)
+VALUES (5, 20 );
+
+INSERT INTO RailLine_LineSegment (RailLineid, LineSegmentid)
+VALUES (5, 21 );
+
+INSERT INTO RailLine_LineSegment (RailLineid, LineSegmentid)
+VALUES (5, 22 );
+
+INSERT INTO RailLine_LineSegment (RailLineid, LineSegmentid)
+VALUES (6, 25 );
+
+INSERT INTO RailLine_LineSegment (RailLineid, LineSegmentid)
+VALUES (7, 26 );
+
+
+
+INSERT INTO Route_RailLine (route_id, rail_line_id)
+VALUES (1, 2);
+
+INSERT INTO Route_RailLine (route_id, rail_line_id)
+VALUES (2, 4);
