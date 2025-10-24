@@ -1,5 +1,5 @@
 CREATE TABLE Station (
-  id               number(10) GENERATED AS IDENTITY, 
+  id               number(10) NOT NULL,
   station_type_id  number(10) NOT NULL, 
   name             varchar2(255) NOT NULL, 
   address          varchar2(255) NOT NULL, 
@@ -10,7 +10,7 @@ CREATE TABLE Station (
   allow_assembling number(1) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE RailLine (
-  id                     number(10) GENERATED AS IDENTITY, 
+  id                     number(10) NOT NULL,
   origin_station_id      number(10) NOT NULL, 
   destination_station_id number(10) NOT NULL, 
   track_type_id          number(10) NOT NULL, 
@@ -19,13 +19,13 @@ CREATE TABLE RailLine (
   Gaugeid                number(10) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE Route (
-  id          number(10) GENERATED AS IDENTITY, 
+  id          number(10) NOT NULL,
   name        varchar2(255) NOT NULL, 
   description varchar2(255) NOT NULL, 
   operator_id number(10) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE Locomotive (
-  id                  number(10) GENERATED AS IDENTITY, 
+  id                  number(10) NOT NULL,
   train_id            number(10) NOT NULL, 
   operator_id         number(10) NOT NULL, 
   locomotive_model_id number(10) NOT NULL, 
@@ -33,7 +33,7 @@ CREATE TABLE Locomotive (
   service_year        number(4) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE LineSegment (
-  id             number(10) GENERATED AS IDENTITY, 
+  id             number(10) NOT NULL,
   owner_id       number(10) NOT NULL, 
   track_type_id  number(10) NOT NULL, 
   eletrified     number(1) NOT NULL, 
@@ -43,14 +43,14 @@ CREATE TABLE LineSegment (
   sequence_order number(3) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE Train (
-  id             number(10) GENERATED AS IDENTITY, 
+  id             number(10) NOT NULL,
   operator_id    number(10) NOT NULL, 
   current_status varchar2(255) NOT NULL, 
   created_at     timestamp(0) NOT NULL, 
   Gaugeid        number(10) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE Wagon (
-  id             number(10) GENERATED AS IDENTITY, 
+  id             number(10) NOT NULL,
   train_id       number(10) NOT NULL, 
   operator_id    number(10) NOT NULL, 
   wagon_model_id number(10) NOT NULL, 
@@ -60,7 +60,7 @@ CREATE TABLE Wagon (
   cargo_weight   double precision NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE Freight (
-  id             number(10) GENERATED AS IDENTITY, 
+  id             number(10) NOT NULL,
   train_id       number(10) NOT NULL, 
   route_id       number(10) NOT NULL, 
   operator_id    number(10) NOT NULL, 
@@ -77,12 +77,12 @@ CREATE TABLE Route_RailLine (
   PRIMARY KEY (route_id, 
   rail_line_id));
 CREATE TABLE TrackType (
-  id         number(10) GENERATED AS IDENTITY, 
+  id         number(10) NOT NULL,
   name       varchar2(255) NOT NULL, 
   num_tracks number(10), 
   PRIMARY KEY (id));
 CREATE TABLE WagonModel (
-  id            number(10) GENERATED AS IDENTITY, 
+  id            number(10) NOT NULL,
   wagon_type_id number(10) NOT NULL, 
   company_id    number(10) NOT NULL, 
   model_name    varchar2(255) NOT NULL, 
@@ -98,32 +98,32 @@ CREATE TABLE WagonModel (
   Gaugeid       number(10) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE Station_Type (
-  id        number(10) GENERATED AS IDENTITY, 
+  id        number(10) NOT NULL,
   type_name varchar2(255) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE WagonType (
-  id   number(10) GENERATED AS IDENTITY, 
+  id   number(10) NOT NULL,
   name varchar2(255) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE Gauge (
-  id            number(10) GENERATED AS IDENTITY, 
+  id            number(10) NOT NULL,
   code          number(10) NOT NULL, 
   width         number(6) NOT NULL, 
   gauge_type_id number(10) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE Gauge_Type (
-  id          number(10) GENERATED AS IDENTITY, 
+  id          number(10) NOT NULL,
   name        varchar2(255) NOT NULL, 
   description varchar2(255) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE Company (
-  id         number(10) GENERATED AS IDENTITY, 
+  id         number(10) NOT NULL,
   vat_number varchar2(255) NOT NULL UNIQUE, 
   name       varchar2(255) NOT NULL, 
   short_name varchar2(255) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE LocomotiveModel (
-  id                number(10) GENERATED AS IDENTITY, 
+  id                number(10) NOT NULL,
   num_bogies        number(2) NOT NULL, 
   bogie_config      varchar2(255) NOT NULL, 
   power             number(5) NOT NULL, 
@@ -139,13 +139,8 @@ CREATE TABLE LocomotiveModel (
   Engineid          number(10) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE LocomotiveType (
-  id   number(10) GENERATED AS IDENTITY, 
+  id   number(10) NOT NULL,
   name varchar2(255) NOT NULL, 
-  PRIMARY KEY (id));
-CREATE TABLE EletricEngine (
-  id        number(10) GENERATED AS IDENTITY, 
-  voltage   number(4) NOT NULL, 
-  frequency number(4) NOT NULL, 
   PRIMARY KEY (id));
 CREATE TABLE RailLine_LineSegment (
   RailLineid    number(10) NOT NULL, 
@@ -153,7 +148,7 @@ CREATE TABLE RailLine_LineSegment (
   PRIMARY KEY (RailLineid, 
   LineSegmentid));
 CREATE TABLE Engine (
-  id               number(10) GENERATED AS IDENTITY, 
+  id               number(10) NOT NULL,
   fuel_quantity    number(10), 
   voltage          number(10), 
   frequency        number(10), 
