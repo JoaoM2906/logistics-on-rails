@@ -26,7 +26,7 @@ public class InspectionService {
             try {
                 processSingle(r);
             } catch (Exception e) {
-                System.err.println("[USEI05] Failed processing returnId=" + r.getReturnId() + ": " + e.getMessage());
+                System.err.println(" Failed processing returnId=" + r.getReturnId() + ": " + e.getMessage());
             }
         }
     }
@@ -43,13 +43,16 @@ public class InspectionService {
             if (reason.contains("expired") ||
                     (expiry != null && expiry.isBefore(now.atZone(java.time.ZoneId.systemDefault()).toLocalDate()))) {
                 auditLogger.logDiscarded(returnId, sku);
+                System.out.println(" Discarded boxId=RET-" + returnId + " | sku=" + sku);
                 return;
             }
 
             if (reason.contains("damaged")) {
                 auditLogger.logDiscarded(returnId, sku);
+                System.out.println(" Discarded boxId=RET-" + returnId + " | sku=" + sku);
                 return;
             }
+
 
             if (reason.contains("cycle")) {
                 int restockQty = Math.max(0, qty - 1);
@@ -63,9 +66,11 @@ public class InspectionService {
                 auditLogger.logRestocked(returnId, sku, qty);
             }
         } catch (IOException io) {
-            System.err.println("[USEI05] I/O error while logging for returnId=" + returnId + ": " + io.getMessage());
+            System.err.println(" I/O error while logging for returnId=" + returnId + ": " + io.getMessage());
         } catch (Exception ex) {
-            System.err.println("[USEI05] Error processing returnId=" + returnId + ": " + ex.getMessage());
+            System.err.println(" Error processing returnId=" + returnId + ": " + ex.getMessage());
         }
+
+
     }
 }

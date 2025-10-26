@@ -33,13 +33,8 @@ public class Box {
         return quantity;
     }
 
-    public Instant getReceivedAt() {
-        return receivedAt;
-    }
 
-    public LocalDate getExpiryDate() {
-        return expiryDate;
-    }
+
 
     @Override
     public String toString() {

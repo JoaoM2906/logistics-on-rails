@@ -60,7 +60,7 @@ public class Main {
             System.out.println("7. Plan Orders (US02)");
             System.out.println("8. Picking Plans (US03)");
             System.out.println("9. Pick Path Sequencing (US04)");
-            System.out.println("10. Process Returns (US05");
+            System.out.println("10. Process Returns (US05)");
             System.out.print("Enter choice (1-10): ");
             String choice = scanner.nextLine().trim();
 
@@ -566,7 +566,7 @@ public class Main {
             warehouse.planning.QuarantineQueue queue = new warehouse.planning.QuarantineQueue();
 
             if (data.getReturns() == null || data.getReturns().isEmpty()) {
-                System.out.println("[US05] No returns to process.");
+                System.out.println(" No returns to process.");
                 return;
             }
 
@@ -580,7 +580,7 @@ public class Main {
                 auditLogger = new warehouse.importer.AuditLogger("audit.log");
 
             } catch (Exception e) {
-                System.err.println("[US05] Could not create AuditLogger: " + e.getMessage());
+                System.err.println(" Could not create AuditLogger: " + e.getMessage());
                 return;
             }
 
@@ -588,7 +588,7 @@ public class Main {
             warehouse.util.InventoryInserter inserter = new warehouse.util.InventoryInserter() {
                 @Override
                 public void insertBox(warehouse.model.Box box) throws Exception {
-                    System.out.println("[US05] Restocked box " + box.getBoxId()
+                    System.out.println(" Restocked box " + box.getBoxId()
                             + " | SKU=" + box.getSku()
                             + " | qty=" + box.getQuantity());
                 }
@@ -603,10 +603,10 @@ public class Main {
 
             inspectionService.processAll();
 
-            System.out.println("[US05] All returns processed successfully. Log written to audit.log");
+            System.out.println(" All returns processed successfully. Log written to audit.log");
 
         } catch (Throwable t) {
-            System.err.println("[US05] Error processing returns: " +
+            System.err.println(" Error processing returns: " +
                     t.getClass().getSimpleName() + " - " + t.getMessage());
             t.printStackTrace(System.err);
         }
