@@ -577,7 +577,7 @@ public class Main {
             // Criar o AuditLogger (pode lançar IOException)
             warehouse.importer.AuditLogger auditLogger;
             try {
-                auditLogger = new warehouse.importer.AuditLogger("audit.log");
+                auditLogger = new warehouse.importer.AuditLogger();
 
             } catch (Exception e) {
                 System.err.println(" Could not create AuditLogger: " + e.getMessage());
@@ -588,11 +588,10 @@ public class Main {
             warehouse.util.InventoryInserter inserter = new warehouse.util.InventoryInserter() {
                 @Override
                 public void insertBox(warehouse.model.Box box) throws Exception {
-                    System.out.println(" Restocked box " + box.getBoxId()
-                            + " | SKU=" + box.getSku()
-                            + " | qty=" + box.getQuantity());
+
                 }
             };
+
 
             // Criar serviços principais
             warehouse.planning.RestockService restockService =

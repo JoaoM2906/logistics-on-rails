@@ -1,26 +1,24 @@
 package warehouse.importer;
 
-import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Writes inspection results to an external audit log file.
+ * Handles audit logging for return inspections.
  */
 public class AuditLogger {
-    private final String filePath;
+    private final String logFile;
+    private static final DateTimeFormatter FMT =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    public AuditLogger(String filePath) {
-        this.filePath = filePath;
+    public AuditLogger() {
+        this("audit_log.txt");
     }
 
-    private void log(String message) throws IOException {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath, true))) {
-            writer.write(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")) + " | " + message);
-            writer.newLine();
-        }
+    public AuditLogger(String logFile) {
+        this.logFile = logFile;
     }
 
     public void logRestocked(String returnId, String sku, int qty) throws IOException {
@@ -33,8 +31,16 @@ public class AuditLogger {
 
     public void logPartial(String returnId, String sku, int qtyRestocked, int qtyDiscarded) throws IOException {
         log(String.format(
-                "returnId=%s | sku=%s | action=Partial | qtyRestocked=%d | qtyDiscarded=%d",
-                returnId, sku, qtyRestocked, qtyDiscarded
-        ));
+                "returnId=%s | sku=%s | action=Partially Restocked | qtyRestocked=%d | qtyDiscarded=%d",
+                returnId, sku, qtyRestocked, qtyDiscarded));
+    }
+
+    private void log(String details) throws IOException {
+        String timestamp = LocalDateTime.now().format(FMT);
+        String line = String.format("%s | %s%n", timestamp, details);
+        try (FileWriter fw = new FileWriter(logFile, true)) {
+            fw.write(line);
+        }
+        System.out.print(line); // opcional — mostra também na consola
     }
 }

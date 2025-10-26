@@ -43,15 +43,14 @@ public class InspectionService {
             if (reason.contains("expired") ||
                     (expiry != null && expiry.isBefore(now.atZone(java.time.ZoneId.systemDefault()).toLocalDate()))) {
                 auditLogger.logDiscarded(returnId, sku);
-                System.out.println(" Discarded boxId=RET-" + returnId + " | sku=" + sku);
                 return;
             }
 
             if (reason.contains("damaged")) {
                 auditLogger.logDiscarded(returnId, sku);
-                System.out.println(" Discarded boxId=RET-" + returnId + " | sku=" + sku);
                 return;
             }
+
 
 
             if (reason.contains("cycle")) {
