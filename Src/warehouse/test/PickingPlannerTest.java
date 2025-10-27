@@ -187,5 +187,80 @@ class PickingPlannerTest {
         );
     }
 
+    @Test
+    void singleLargeAllocationWithDeferResultsInUnschedulable() {
+        List<AllocationView> rows = List.of(
+                new AV("O1",1,"A",50,"B1",1,1) // 50kg
+        );
+        ToDoubleFunction<String> uw = sku -> 1.0; // 1 kg
+        PickingPlanner planner = new PickingPlanner();
+        PickingPlan plan = planner.plan(rows, uw, 20.0, PackingHeuristic.FF, SplitPolicy.DEFER);
+        assertEquals(1, plan.getUnschedulables().size());
+    }
+
+    @Test
+    void singleLargeAllocationWithSplitResultsInMultipleBatches() {
+        List<AllocationView> rows = List.of(
+                new AV("O1",1,"A",50,"B1",1,1) // 50kg
+        );
+        ToDoubleFunction<String> uw = sku -> 1.0; // 1 kg
+        PickingPlanner planner = new PickingPlanner();
+        PickingPlan plan = planner.plan(rows, uw, 20.0, PackingHeuristic.FF, SplitPolicy.SPLIT);
+        assertEquals(3, plan.getTrolleyCount());
+    }
+
+    @Test
+    void multipleAllocationsWithSomeUnschedulable() {
+        List<AllocationView> rows = List.of(
+                new AV("O1",1,"A",10,"B1",1,1), // 10kg
+                new AV("O1",2,"B",30,"B2",1,2), // 30kg (unschedulable)
+                new AV("O1",3,"C",5,"B3",1,3)   // 5kg
+        );
+        ToDoubleFunction<String> uw = sku -> 1.0; // 1 kg
+        PickingPlanner planner = new PickingPlanner();
+        PickingPlan plan = planner.plan(rows, uw, 15.0, PackingHeuristic.FF, SplitPolicy.DEFER);
+        assertEquals(1, plan.getUnschedulables().size());
+        assertEquals(1, plan.getTrolleyCount());
+    }
+
+    @Test
+    void allocationsWithVaryingWeightsAndDeferPolicy() {
+        List<AllocationView> rows = List.of(
+                new AV("O1",1,"A",8,"B1",1,1),  // 8kg
+                new AV("O1",2,"B",12,"B2",1,2), // 12kg
+                new AV("O1",3,"C",6,"B3",1,3)   // 6kg
+        );
+        ToDoubleFunction<String> uw = sku -> {
+            switch (sku) {
+                case "A": return 1.0;
+                case "B": return 1.0;
+                case "C": return 1.0;
+                default: return 0.0;
+            }
+        };
+        PickingPlanner planner = new PickingPlanner();
+        PickingPlan plan = planner.plan(rows, uw, 15.0, PackingHeuristic.BFD, SplitPolicy.DEFER);
+        assertEquals(2, plan.getTrolleyCount());
+    }
+
+    @Test
+    void allocationsWithVaryingWeightsAndSplitPolicy() {
+        List<AllocationView> rows = List.of(
+                new AV("O1",1,"A",8,"B1",1,1),  // 8kg
+                new AV("O1",2,"B",12,"B2",1,2), // 12kg
+                new AV("O1",3,"C",6,"B3",1,3)   // 6kg
+        );
+        ToDoubleFunction<String> uw = sku -> {
+            switch (sku) {
+                case "A": return 1.0;
+                case "B": return 1.0;
+                case "C": return 1.0;
+                default: return 0.0;
+            }
+        };
+        PickingPlanner planner = new PickingPlanner();
+        PickingPlan plan = planner.plan(rows, uw, 15.0, PackingHeuristic.BFD, SplitPolicy.SPLIT);
+        assertEquals(2, plan.getTrolleyCount());
+    }
 
 }
