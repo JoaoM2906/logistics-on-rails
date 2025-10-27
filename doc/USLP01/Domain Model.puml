@@ -166,7 +166,7 @@ Wagon "1" --> "1..*" Container: "carries"
 OffRailTransports "1" --> "1..*" Container: "carries"
 OffRailTransports "1" --> "1..*" Facilities: "stops at"
 
-LocomotiveModel "1" --> "1..*" Locomotive: ""can be used by"
+LocomotiveModel "1" --> "1..*" Locomotive: "can be used by"
 Engine "1" --> "1..*" LocomotiveModel: "belongs to"
 Company "1" --> "1..*" Freight: "operates"
 Train "1" --> "1..*" Freight: "carries"
