@@ -144,6 +144,11 @@ name
 intermodal
 }
 
+class Gauge {
+width
+code
+}
+
 
 RailLine "1" --> "1..*" Train : "can be used by"
 RailLine "1" --> "1..*" LineSegment : "contains"
@@ -179,7 +184,10 @@ Company "1" --> "1..*" LineSegment: "owns"
 WagonModel  "1" --> "1..*" Wagon: "can be used by"
 Company "1" --> "1..*" Wagon: "owns"
 Company "1" --> "1..*" WagonModel: "produces"
-
+Gauge "1" --> "1..*" RailLine: "is compatible"
+Gauge "1" --> "1..*" Train: "is compatible"
+Gauge "1" --> "1..*" LocomotiveModel: "is compatible"
+Gauge "1" --> "1..*" WagonModel: "is compatible"
 
 ' Inheritance
 WagonModel <|-- WagonType
