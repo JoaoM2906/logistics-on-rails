@@ -6,11 +6,8 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.io.IOException;
 
-/**
- * Processes quarantined returns: discards or restocks based on reason and expiry.
- * (Implements USEI05)
- */
 public class InspectionService {
+
     private final QuarantineQueue queue;
     private final RestockService restockService;
     private final AuditLogger auditLogger;
@@ -21,11 +18,15 @@ public class InspectionService {
         this.auditLogger = auditLogger;
     }
 
-    /**
-     * Processes all items in quarantine (latest first), ensuring that
-     * each inspection is logged with the timestamp from returns.csv.
-     */
     public void processAll() {
+        if (queue == null || queue.isEmpty()) {
+            System.out.println("=== Processing Returns (US05) ===");
+            System.out.println("No returns to process.");
+            return;
+        }
+
+        System.out.println("=== Processing Returns (US05) ===");
+
         while (!queue.isEmpty()) {
             ReturnItem r = queue.poll();
             try {
@@ -34,6 +35,8 @@ public class InspectionService {
                 System.err.println("[USEI05] Failed processing returnId=" + r.getReturnId() + ": " + e.getMessage());
             }
         }
+
+        System.out.println("=== End of Returns Processing ===");
     }
 
     private void processSingle(ReturnItem r) {
@@ -45,7 +48,6 @@ public class InspectionService {
         String reason = r.getReason() == null ? "" : r.getReason().toLowerCase();
 
         try {
-            // Expired or damaged → discard
             if (reason.contains("expired") ||
                     (expiry != null && expiry.isBefore(now.atZone(java.time.ZoneId.systemDefault()).toLocalDate()))) {
                 auditLogger.logDiscarded(returnId, sku, r.getTimestamp());
@@ -57,7 +59,6 @@ public class InspectionService {
                 return;
             }
 
-            // Cycle count → partial restock
             if (reason.contains("cycle")) {
                 int restockQty = Math.max(0, qty - 1);
                 int discardQty = qty - restockQty;
@@ -65,16 +66,15 @@ public class InspectionService {
                     restockService.restock(r, restockQty);
                 }
                 auditLogger.logPartial(returnId, sku, restockQty, discardQty, r.getTimestamp());
-            }
-            // Customer remorse or other → full restock
-            else {
+            } else {
                 restockService.restock(r, qty);
                 auditLogger.logRestocked(returnId, sku, qty, r.getTimestamp());
             }
+
         } catch (IOException io) {
-            System.err.println("[USEI05] I/O error while logging for returnId=" + returnId + ": " + io.getMessage());
+            System.err.println(" I/O error while logging for returnId=" + returnId + ": " + io.getMessage());
         } catch (Exception ex) {
-            System.err.println("[USEI05] Error processing returnId=" + returnId + ": " + ex.getMessage());
+            System.err.println(" Error processing returnId=" + returnId + ": " + ex.getMessage());
         }
     }
 }

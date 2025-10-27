@@ -8,8 +8,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 /**
- * Robust AuditLogger: writes timestamped lines and ensures the log file is kept
- * sorted from oldest -> newest by the timestamp at the start of each line.
+ * Handles audit logging for inspected returns (US05).
+ * Each entry is timestamped (from returns.csv) and stored in chronological order (newest → oldest).
  */
 public class AuditLogger {
     private final String logFile;
@@ -27,31 +27,38 @@ public class AuditLogger {
     }
 
     public void logRestocked(String returnId, String sku, int qty, Instant timestamp) throws IOException {
-        String line = String.format("%s | returnId=%s | sku=%s | action=Restocked | qty=%d",
-                FMT.format(timestamp), returnId, sku, qty);
+        String line = String.format(
+                "%s | returnId=%s | sku=%s | action=Restocked | qty=%d",
+                FMT.format(timestamp), returnId, sku, qty
+        );
         writeSorted(line);
     }
 
     public void logDiscarded(String returnId, String sku, Instant timestamp) throws IOException {
-        String line = String.format("%s | returnId=%s | sku=%s | action=Discarded",
-                FMT.format(timestamp), returnId, sku);
+        String line = String.format(
+                "%s | returnId=%s | sku=%s | action=Discarded",
+                FMT.format(timestamp), returnId, sku
+        );
         writeSorted(line);
     }
 
     public void logPartial(String returnId, String sku, int qtyRestocked, int qtyDiscarded, Instant timestamp) throws IOException {
-        String line = String.format("%s | returnId=%s | sku=%s | action=Partially Restocked | qtyRestocked=%d | qtyDiscarded=%d",
-                FMT.format(timestamp), returnId, sku, qtyRestocked, qtyDiscarded);
+        String line = String.format(
+                "%s | returnId=%s | sku=%s | action=Partially Restocked | qtyRestocked=%d | qtyDiscarded=%d",
+                FMT.format(timestamp), returnId, sku, qtyRestocked, qtyDiscarded
+        );
         writeSorted(line);
     }
 
     /**
-     * Read existing file lines, add the new line, sort by timestamp (oldest first),
-     * and rewrite the file.
+     * Reads the existing audit log, adds the new line, sorts it by timestamp (newest → oldest),
+     * and overwrites the log file.
      */
     private synchronized void writeSorted(String newLine) throws IOException {
         File file = new File(logFile);
         List<String> lines = new ArrayList<>();
 
+        // Read existing entries (if file exists)
         if (file.exists()) {
             try (BufferedReader br = new BufferedReader(new FileReader(file))) {
                 String l;
@@ -63,19 +70,17 @@ public class AuditLogger {
 
         lines.add(newLine);
 
-        // Comparator: extract the timestamp substring before first " |", parse to LocalDateTime
-        Comparator<String> cmp = (a, b) -> {
+
+        lines.sort((a, b) -> {
             LocalDateTime ta = extractTimestamp(a);
             LocalDateTime tb = extractTimestamp(b);
             if (ta == null && tb == null) return 0;
-            if (ta == null) return 1; // invalid timestamps go to the end
+            if (ta == null) return 1;
             if (tb == null) return -1;
-            return ta.compareTo(tb); // oldest first
-        };
+            return tb.compareTo(ta);
+        });
 
-        lines.sort(cmp);
-
-        // Rewrite file (overwrite)
+        // Rewrite file
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(file, false))) {
             for (String l : lines) {
                 bw.write(l);
@@ -83,13 +88,12 @@ public class AuditLogger {
             }
         }
 
-        // Also print newLine to console
+        // Show the newest entry in console
         System.out.println(newLine);
     }
 
     /**
-     * Extract timestamp at start of line up to the first " |" and parse it.
-     * Returns null if can't parse.
+     * Extracts and parses the timestamp at the beginning of a log line.
      */
     private LocalDateTime extractTimestamp(String line) {
         if (line == null) return null;
