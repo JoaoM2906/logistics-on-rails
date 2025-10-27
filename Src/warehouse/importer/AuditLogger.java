@@ -1,16 +1,21 @@
 package Src.warehouse.importer;
 
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.util.*;
 
 /**
- * Handles audit logging for return inspections.
+ * Handles audit logging for inspected returns (US05).
+ * Each entry is timestamped (from returns.csv) and stored in chronological order (newest → oldest).
  */
 public class AuditLogger {
     private final String logFile;
     private static final DateTimeFormatter FMT =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault());
+    private static final DateTimeFormatter PARSE_FMT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     public AuditLogger() {
@@ -21,26 +26,84 @@ public class AuditLogger {
         this.logFile = logFile;
     }
 
-    public void logRestocked(String returnId, String sku, int qty) throws IOException {
-        log(String.format("returnId=%s | sku=%s | action=Restocked | qty=%d", returnId, sku, qty));
+    public void logRestocked(String returnId, String sku, int qty, Instant timestamp) throws IOException {
+        String line = String.format(
+                "%s | returnId=%s | sku=%s | action=Restocked | qty=%d",
+                FMT.format(timestamp), returnId, sku, qty
+        );
+        writeSorted(line);
     }
 
-    public void logDiscarded(String returnId, String sku) throws IOException {
-        log(String.format("returnId=%s | sku=%s | action=Discarded", returnId, sku));
+    public void logDiscarded(String returnId, String sku, Instant timestamp) throws IOException {
+        String line = String.format(
+                "%s | returnId=%s | sku=%s | action=Discarded",
+                FMT.format(timestamp), returnId, sku
+        );
+        writeSorted(line);
     }
 
-    public void logPartial(String returnId, String sku, int qtyRestocked, int qtyDiscarded) throws IOException {
-        log(String.format(
-                "returnId=%s | sku=%s | action=Partially Restocked | qtyRestocked=%d | qtyDiscarded=%d",
-                returnId, sku, qtyRestocked, qtyDiscarded));
+    public void logPartial(String returnId, String sku, int qtyRestocked, int qtyDiscarded, Instant timestamp) throws IOException {
+        String line = String.format(
+                "%s | returnId=%s | sku=%s | action=Partially Restocked | qtyRestocked=%d | qtyDiscarded=%d",
+                FMT.format(timestamp), returnId, sku, qtyRestocked, qtyDiscarded
+        );
+        writeSorted(line);
     }
 
-    private void log(String details) throws IOException {
-        String timestamp = LocalDateTime.now().format(FMT);
-        String line = String.format("%s | %s%n", timestamp, details);
-        try (FileWriter fw = new FileWriter(logFile, true)) {
-            fw.write(line);
+    /**
+     * Reads the existing audit log, adds the new line, sorts it by timestamp (newest → oldest),
+     * and overwrites the log file.
+     */
+    private synchronized void writeSorted(String newLine) throws IOException {
+        File file = new File(logFile);
+        List<String> lines = new ArrayList<>();
+
+        // Read existing entries (if file exists)
+        if (file.exists()) {
+            try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+                String l;
+                while ((l = br.readLine()) != null) {
+                    if (!l.trim().isEmpty()) lines.add(l);
+                }
+            }
         }
-        System.out.print(line); // opcional — mostra também na consola
+
+        lines.add(newLine);
+
+
+        lines.sort((a, b) -> {
+            LocalDateTime ta = extractTimestamp(a);
+            LocalDateTime tb = extractTimestamp(b);
+            if (ta == null && tb == null) return 0;
+            if (ta == null) return 1;
+            if (tb == null) return -1;
+            return tb.compareTo(ta);
+        });
+
+        // Rewrite file
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(file, false))) {
+            for (String l : lines) {
+                bw.write(l);
+                bw.newLine();
+            }
+        }
+
+        // Show the newest entry in console
+        System.out.println(newLine);
+    }
+
+    /**
+     * Extracts and parses the timestamp at the beginning of a log line.
+     */
+    private LocalDateTime extractTimestamp(String line) {
+        if (line == null) return null;
+        int idx = line.indexOf(" |");
+        if (idx <= 0) return null;
+        String ts = line.substring(0, idx).trim();
+        try {
+            return LocalDateTime.parse(ts, PARSE_FMT);
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

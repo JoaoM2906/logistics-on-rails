@@ -129,7 +129,8 @@ public class Main {
             }
         }
 
-        Path relativeDir = Paths.get(System.getProperty("user.dir"), "warehouse", "Cargo Handling").toAbsolutePath();
+        Path relativeDir = Paths.get(System.getProperty("user.dir"), "Src", "warehouse", "Cargo Handling").toAbsolutePath();
+
         if (Files.isDirectory(relativeDir)) {
             System.out.println("Using project-relative path: " + relativeDir);
             return relativeDir.toString();
@@ -571,7 +572,6 @@ public class Main {
 
     // ==== US05: Process Returns ====
     private static void processReturns() {
-        System.out.println("\n=== Processing Returns (US05) ===");
 
         try {
             // Create quarantine queue
