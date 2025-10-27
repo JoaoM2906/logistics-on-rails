@@ -8,8 +8,7 @@ SELECT
     ls.max_speed,
     ls.max_weight,
     ls.eletrified,
-    tt.name AS track_type,
-    rl.id AS rail_line_id
+    tt.name AS track_type
 FROM LINE_SEGMENT ls
     INNER JOIN COMPANY c ON c.ID = ls.OWNER_ID
     INNER JOIN RAILLINE_LINESEGMENT rlls ON rlls.LINE_SEGMENT_ID = ls.ID
