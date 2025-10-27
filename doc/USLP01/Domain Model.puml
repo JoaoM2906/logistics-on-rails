@@ -1,9 +1,8 @@
 @startuml
-skinparam monochrome true
+
 skinparam shadowing false
 skinparam classAttributeIconSize 0
-hide circle
-hide methods
+
 
 title Domain Model
 
@@ -184,10 +183,12 @@ Company "1" --> "1..*" LineSegment: "owns"
 WagonModel  "1" --> "1..*" Wagon: "can be used by"
 Company "1" --> "1..*" Wagon: "owns"
 Company "1" --> "1..*" WagonModel: "produces"
-Gauge "1" --> "1..*" RailLine: "is compatible"
-Gauge "1" --> "1..*" Train: "is compatible"
-Gauge "1" --> "1..*" LocomotiveModel: "is compatible"
-Gauge "1" --> "1..*" WagonModel: "is compatible"
+Gauge "1" --> "1..*" RailLine: "is compatible with"
+Gauge "1" --> "1..*" Train: "is compatible with"
+Gauge "1" --> "1..*" LocomotiveModel: "is compatible with"
+Gauge "1" --> "1..*" WagonModel: "is compatible with"
+Company "1" --> "1..*" Location: "is located at"
+
 
 ' Inheritance
 WagonModel <|-- WagonType
