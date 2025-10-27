@@ -25,8 +25,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Scanner;
 import java.util.function.ToDoubleFunction;
 
@@ -38,6 +40,17 @@ public class Main {
     private static List<String> allErrors = new ArrayList<>();
 
     static WarehouseData data = WarehouseDataHolder.getInstance().getData();
+
+    // ==== PT-PT formatting for kg (2 digits, no thousands separator) ====
+    private static final NumberFormat NF_PT;
+    static {
+        NF_PT = NumberFormat.getNumberInstance(new Locale("pt", "PT"));
+        NF_PT.setMinimumFractionDigits(2);
+        NF_PT.setMaximumFractionDigits(2);
+        NF_PT.setGroupingUsed(false);
+    }
+    private static String fmtKg(double v) { synchronized (NF_PT) { return NF_PT.format(v); } }
+    // =====================================================================
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
@@ -125,7 +138,7 @@ public class Main {
             return relativeDir.toString();
         }
 
-        //  Fallback — pedir manualmente se não encontrar
+        // Fallback — ask manually if not found
         String path;
         while (true) {
             System.out.println("No directory path found automatically.");
@@ -291,7 +304,7 @@ public class Main {
         return max;
     }
 
-    // ====  (Picking Plans) ====
+    // ==== (Picking Plans — compares FF, FFD and BFD) ====
     private static void runPickingFlow(Scanner scanner) {
         AllocationPlanner planner = new AllocationPlanner();
         AllocationPlanner.PlanResult res = planner.planAll(AllocationPlanner.Mode.STRICT);
@@ -306,15 +319,6 @@ public class Main {
             capKg = Double.parseDouble(scanner.nextLine().trim());
         } catch (NumberFormatException e) {
             System.out.println("Invalid capacity.");
-            return;
-        }
-
-        System.out.print("Heuristic (FF/FFD/BFD): ");
-        PackingHeuristic heuristic;
-        try {
-            heuristic = PackingHeuristic.valueOf(scanner.nextLine().trim().toUpperCase());
-        } catch (Exception e) {
-            System.out.println("Invalid heuristic. Use FF, FFD or BFD.");
             return;
         }
 
@@ -339,23 +343,34 @@ public class Main {
             return item.getUnitWeight();
         };
 
-        // --- Capacity validation ---
+        // Capacity sanity hint (informative)
         double heaviest = computeMaxUnitWeight(views, unitWeightFn);
         if (capKg + 1e-9 < heaviest) {
-            System.out.printf("Warning: trolley capacity (%.3f kg) < heaviest unit weight (%.3f kg).%n", capKg, heaviest);
+            System.out.printf("Warning: trolley capacity (%s kg) < heaviest unit weight (%s kg).%n",
+                    fmtKg(capKg), fmtKg(heaviest));
         }
 
         PickingPlanner pickingPlanner = new PickingPlanner();
-        PickingPlan plan;
-        try {
-            plan = pickingPlanner.plan(views, unitWeightFn, capKg, heuristic, policy);
-        } catch (IllegalStateException | IllegalArgumentException e) {
-            System.out.println("Unable to build picking plan: " + e.getMessage());
-            System.out.println("Tip: Increase trolley capacity or change heuristic/policy.");
-            return;
-        }
+        PackingHeuristic[] all = {
+                PackingHeuristic.FF,
+                PackingHeuristic.FFD,
+                PackingHeuristic.BFD
+        };
 
-        System.out.println("\n=== Picking Plan ===");
+        for (PackingHeuristic heuristic : all) {
+            System.out.printf("%n=== Picking Plan — %s / %s ===%n", heuristic, policy);
+            try {
+                PickingPlan plan = pickingPlanner.plan(views, unitWeightFn, capKg, heuristic, policy);
+                printPickingPlan(plan, heuristic, policy);
+            } catch (IllegalStateException | IllegalArgumentException e) {
+                System.out.println("Unable to build picking plan: " + e.getMessage());
+            } catch (Exception e) {
+                System.out.println("Unexpected error: " + e.getMessage());
+            }
+        }
+    }
+
+    private static void printPickingPlan(PickingPlan plan, PackingHeuristic heuristic, SplitPolicy policy) {
         System.out.println("Heuristic: " + heuristic + " | Policy: " + policy);
         System.out.println("Trolleys: " + plan.getTrolleyCount());
         for (TrolleyBatch tb : plan.getTrolleys()) {
@@ -438,8 +453,8 @@ public class Main {
                 .mapToDouble(warehouse.model.Item::getUnitWeight)
                 .max().orElse(0.0);
         if (capKg < heaviest) {
-            System.out.printf("Warning: trolley capacity (%.3f kg) < heaviest unit weight (%.3f kg).%n",
-                    capKg, heaviest);
+            System.out.printf("Warning: trolley capacity (%s kg) < heaviest unit weight (%s kg).%n",
+                    fmtKg(capKg), fmtKg(heaviest));
             System.out.println("Sequencing may be incomplete. Increase trolley capacity if needed.");
         }
 
@@ -562,7 +577,7 @@ public class Main {
         System.out.println("\n=== Processing Returns (US05) ===");
 
         try {
-            // Criar fila de quarentena
+            // Create quarantine queue
             warehouse.planning.QuarantineQueue queue = new warehouse.planning.QuarantineQueue();
 
             if (data.getReturns() == null || data.getReturns().isEmpty()) {
@@ -574,7 +589,7 @@ public class Main {
                 if (r != null) queue.add(r);
             }
 
-            // Criar o AuditLogger (pode lançar IOException)
+            // Create the AuditLogger (may throw IOException)
             warehouse.importer.AuditLogger auditLogger;
             try {
                 auditLogger = new warehouse.importer.AuditLogger();
@@ -584,7 +599,7 @@ public class Main {
                 return;
             }
 
-            // Criar inserter (função que simula restock no inventário)
+            // Create inserter (function that simulates restock in inventory)
             warehouse.util.InventoryInserter inserter = new warehouse.util.InventoryInserter() {
                 @Override
                 public void insertBox(warehouse.model.Box box)  {
@@ -593,7 +608,7 @@ public class Main {
             };
 
 
-            // Criar serviços principais
+            // Create core services
             warehouse.planning.RestockService restockService =
                     new warehouse.planning.RestockService(inserter);
 
@@ -610,7 +625,5 @@ public class Main {
             t.printStackTrace(System.err);
         }
     }
-
-
 
 }

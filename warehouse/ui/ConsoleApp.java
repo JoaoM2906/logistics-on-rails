@@ -3,7 +3,6 @@ package warehouse.ui;
 import warehouse.importer.WarehouseImporter;
 import warehouse.model.Item;
 import warehouse.planning.AllocationPlanner;
-import warehouse.planning.AllocationRow;
 import warehouse.planning.PackingHeuristic;
 import warehouse.planning.SplitPolicy;
 import warehouse.planning.adapter.AllocationView;
@@ -22,13 +21,15 @@ import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
 
 /**
- * CLI para USLP02 (LAPR3): acesso textual às operações de Cargo Handling e resultados.
- * Expõe USEI01..USEI05 e relatórios rápidos.
+ * CLI for Cargo Handling — exposes USEI01-05.
  */
 public class ConsoleApp {
 
     private final Scanner in = new Scanner(System.in);
     private final WarehouseData data = WarehouseDataHolder.getInstance().getData();
+
+    // saves the last result of USEI02 to be reused by USEI03
+    private AllocationPlanner.PlanResult lastPlanResult;
 
     public static void main(String[] args) {
         new ConsoleApp().run();
@@ -37,15 +38,15 @@ public class ConsoleApp {
     private void run() {
         while (true) {
             System.out.println("\n=== Cargo Handling — CLI ===");
-            System.out.println("1) Importar CSVs (validação)");
-            System.out.println("2) Descarregar Vagões (USEI01)");
-            System.out.println("3) Elegibilidade & Alocação (USEI02)");
+            System.out.println("1) Import CSVs (validation)");
+            System.out.println("2) Unload Wagons (USEI01)");
+            System.out.println("3) Eligibility & Allocation (USEI02)");
             System.out.println("4) Picking Plans (USEI03)");
             System.out.println("5) Pick Path Sequencing (USEI04)");
-            System.out.println("6) Processar Devoluções / Quarentena (USEI05)");
-            System.out.println("7) Ver Relatório Rápido do Inventário");
-            System.out.println("0) Sair");
-            System.out.print("Opção: ");
+            System.out.println("6) Process Returns/Quarantine (USEI05)");
+            System.out.println("7) View Quick Inventory Report");
+            System.out.println("0) Exit");
+            System.out.print("Option: ");
             String op = in.nextLine().trim();
             try {
                 switch (op) {
@@ -56,19 +57,18 @@ public class ConsoleApp {
                     case "5" -> doPickPathSequencing();
                     case "6" -> doReturns();
                     case "7" -> doQuickReport();
-                    case "0" -> { System.out.println("Até já!"); return; }
-                    default -> System.out.println("Opção inválida.");
+                    case "0" -> { System.out.println("See you soon!"); return; }
+                    default -> System.out.println("Invalid option.");
                 }
             } catch (Exception e) {
-                System.out.println("ERRO: " + e.getMessage());
+                System.out.println("ERROR: " + e.getMessage());
             }
         }
     }
 
-    // ========== 1) Importação/Validação ==========
-
+    // ========== 1) Import/Validation ==========
     private void doImport() {
-        System.out.print("Diretório dos CSVs [warehouse/Cargo Handling]: ");
+        System.out.print("CSV Directory [warehouse/Cargo Handling]: ");
         String dir = in.nextLine().trim();
         if (dir.isEmpty()) dir = "warehouse/Cargo Handling";
 
@@ -77,24 +77,23 @@ public class ConsoleApp {
         try {
             errors = wi.importAll(dir);
         } catch (IOException e) {
-            System.out.println("ERRO a ler diretório: " + e.getMessage());
+            System.out.println("ERROR reading directory: " + e.getMessage());
             return;
         }
 
         if (errors == null || errors.isEmpty()) {
-            System.out.println("Import concluído sem erros.");
+            System.out.println("Import completed without errors.");
         } else {
-            System.out.println("Import concluído com erros:");
+            System.out.println("Import completed with errors:");
             errors.forEach(System.out::println);
         }
     }
 
-    // ========== 2) Descarregar (USEI01) ==========
-
+    // ========== 2) Unload (USEI01) ==========
     private void doUnload() {
         new WarehouseOperations().unloadWagons();
 
-        System.out.println("\n=== Estado das Baias (após unload, FEFO/FIFO) ===");
+        System.out.println("\n=== Bay Status (after unload, FEFO/FIFO) ===");
         data.getBays().stream()
                 .sorted(Comparator
                         .comparingInt(b -> b.getAisleIndex() * 100000 + b.getBayNumber()))
@@ -108,17 +107,17 @@ public class ConsoleApp {
                 });
     }
 
-    // ========== 3) Elegibilidade & Alocação (USEI02) ==========
-
+    // ========== 3) Eligibility & Allocation (USEI02) ==========
     private void doEligibility() {
-        System.out.print("Modo (strict|partial) [strict]: ");
+        System.out.print("Mode (strict|partial) [strict]: ");
         String modeStr = in.nextLine().trim().toLowerCase();
         AllocationPlanner.Mode mode =
                 "partial".equals(modeStr) ? AllocationPlanner.Mode.PARTIAL : AllocationPlanner.Mode.STRICT;
 
         AllocationPlanner.PlanResult res = new AllocationPlanner().planAll(mode);
+        lastPlanResult = res; // save for USEI03
 
-        System.out.println("\n=== Status por linha (Elegibilidade) ===");
+        System.out.println("\n=== Status by line (Eligibility) ===");
         TablePrinter.print(res.eligibility, List.of(
                 new Col<>("orderId", r -> r.orderId),
                 new Col<>("lineNo",  r -> r.lineNo),
@@ -128,7 +127,7 @@ public class ConsoleApp {
                 new Col<>("status",  r -> r.status)
         ));
 
-        System.out.println("\n=== Alocações (fragmentos) ===");
+        System.out.println("\n=== Allocations (fragments) ===");
         TablePrinter.print(res.allocations, List.of(
                 new Col<>("orderId", r -> r.orderId),
                 new Col<>("lineNo",  r -> r.lineNo),
@@ -141,42 +140,65 @@ public class ConsoleApp {
     }
 
     // ========== 4) Picking (USEI03) ==========
-
     private void doPicking() {
-        System.out.print("Capacidade por trolley (kg): ");
-        double cap = parseDoublePositive(in.nextLine().trim(), "Capacidade inválida.");
+        if (lastPlanResult == null) {
+            System.out.println("First, run USEI02 (Eligibility & Allocation).");
+            return;
+        }
 
-        System.out.print("Heurística (FF|FFD|BFD) [FF]: ");
-        String hStr = in.nextLine().trim().toUpperCase();
-        PackingHeuristic heuristic = switch (hStr) {
-            case "FFD" -> PackingHeuristic.FFD;
-            case "BFD" -> PackingHeuristic.BFD;
-            default    -> PackingHeuristic.FF;
-        };
+        System.out.print("Capacity per trolley (kg): ");
+        double cap = parseDoublePositive(in.nextLine().trim(), "Invalid capacity.");
 
-        System.out.print("Política (SPLIT|DEFER) [SPLIT]: ");
+        System.out.print("Policy (SPLIT|DEFER) [SPLIT]: ");
         String pStr = in.nextLine().trim().toUpperCase();
         SplitPolicy policy = "DEFER".equals(pStr) ? SplitPolicy.DEFER : SplitPolicy.SPLIT;
 
-        AllocationPlanner.PlanResult res = new AllocationPlanner().planAll(AllocationPlanner.Mode.STRICT);
-
-        List<AllocationView> views = res.allocations.stream()
+        // reuse the allocations calculated in USEI02
+        List<AllocationView> views = lastPlanResult.allocations.stream()
                 .map(ARView::new)
                 .collect(Collectors.toList());
 
+        // --- DEBUG: check for duplicates in allocations ---
+        System.out.println("DEBUG: generated allocations = " + lastPlanResult.allocations.size());
+        long unique = lastPlanResult.allocations.stream()
+                .map(ar -> ar.orderId + "#" + ar.lineNo + "#" + ar.sku + "#" + ar.boxId)
+                .distinct().count();
+        System.out.println("DEBUG: unique allocations = " + unique);
+        // ---------------------------------------------------
+
         ToDoubleFunction<String> unitWeightFn = sku -> {
             Item it = data.getItems().get(sku);
-            if (it == null) throw new IllegalArgumentException("SKU desconhecido sem item: " + sku);
+            if (it == null) throw new IllegalArgumentException("Unknown SKU without item: " + sku);
             return it.getUnitWeight();
         };
 
-        PickingPlan plan = new warehouse.planning.PickingPlanner().plan(
-                views, unitWeightFn, cap, heuristic, policy);
+        // runs ALL heuristics and displays them side by side
+        Map<PackingHeuristic, PickingPlan> results = new LinkedHashMap<>();
+        for (PackingHeuristic h : new PackingHeuristic[]{PackingHeuristic.FF, PackingHeuristic.FFD, PackingHeuristic.BFD}) {
+            PickingPlan plan = new warehouse.planning.PickingPlanner().plan(views, unitWeightFn, cap, h, policy);
+            results.put(h, plan);
 
-        System.out.printf("%n=== Picking Plan — %s / %s ===%n", heuristic, policy);
+            System.out.printf("%n=== Picking Plan — %s / %s ===%n", h, policy);
+            printPlan(plan);
+        }
+
+        // --- comparative summary at the end ---
+        System.out.println("\n=== Summary — Comparison of Heuristics ===");
+        System.out.printf("%-6s  %-9s  %-18s%n", "Heur.", "Trolleys", "Avarage Utilisation");
+        System.out.println("----------------------------------------");
+        for (var e : results.entrySet()) {
+            PackingHeuristic h = e.getKey();
+            PickingPlan plan = e.getValue();
+            int t = plan.getTrolleyCount();
+            double avgUtil = averageUtilisation(plan);
+            System.out.printf("%-6s  %-9d  %6.2f%%%n", h, t, avgUtil * 100.0);
+        }
+    }
+
+    private void printPlan(PickingPlan plan) {
         System.out.println("Trolleys: " + plan.getTrolleyCount());
 
-        // etiqueta [PARTIAL] se a mesma (orderId,lineNo) surgir em >1 trolleys
+        // [PARTIAL] label if the same (orderId,lineNo) appears in >1 trolleys
         Map<String,Integer> globalCount = new HashMap<>();
         for (TrolleyBatch tb : plan.getTrolleys()) {
             for (PickingLine pl : tb.getLines()) {
@@ -201,13 +223,19 @@ public class ConsoleApp {
         }
     }
 
+    private double averageUtilisation(PickingPlan plan) {
+        if (plan.getTrolleyCount() == 0) return 0.0;
+        double sum = 0.0;
+        for (TrolleyBatch tb : plan.getTrolleys()) sum += tb.utilisation();
+        return sum / plan.getTrolleyCount();
+    }
+
     // ========== 5) Pick Path Sequencing (USEI04) ==========
-
     private void doPickPathSequencing() {
-        System.out.print("Capacidade por trolley (kg) para gerar o plano [ex.: 200]: ");
-        double cap = parseDoublePositive(in.nextLine().trim(), "Capacidade inválida.");
+        System.out.print("Capacity per trolley (kg) to generate the plan [e.g.: 200]: ");
+        double cap = parseDoublePositive(in.nextLine().trim(), "Invalid capacity.");
 
-        System.out.print("Heurística (FF|FFD|BFD) [FF]: ");
+        System.out.print("Heuristic (FF|FFD|BFD) [FF]: ");
         String hStr = in.nextLine().trim().toUpperCase();
         PackingHeuristic heuristic = switch (hStr) {
             case "FFD" -> PackingHeuristic.FFD;
@@ -220,23 +248,23 @@ public class ConsoleApp {
 
         ToDoubleFunction<String> unitWeightFn = sku -> {
             Item it = data.getItems().get(sku);
-            if (it == null) throw new IllegalArgumentException("SKU desconhecido sem item: " + sku);
+            if (it == null) throw new IllegalArgumentException("Unknown SKU without item: " + sku);
             return it.getUnitWeight();
         };
         PickingPlan plan = new warehouse.planning.PickingPlanner().plan(
                 views, unitWeightFn, cap, heuristic, SplitPolicy.SPLIT);
 
         if (plan.getTrolleyCount() == 0) {
-            System.out.println("Nenhum trolley gerado. Verifique as alocações.");
+            System.out.println("No trolley generated. Check allocations.");
             return;
         }
 
-        System.out.printf("Existem %d trolleys. Qual quer sequenciar? [1..%d]: ",
+        System.out.printf("There are %d trolleys. Which one do you want to sequence? [1..%d]: ",
                 plan.getTrolleyCount(), plan.getTrolleyCount());
-        int idx = parseIntRange(in.nextLine().trim(), 1, plan.getTrolleyCount(), "Índice inválido.");
+        int idx = parseIntRange(in.nextLine().trim(), 1, plan.getTrolleyCount(), "Invalid index.");
         TrolleyBatch tb = plan.getTrolleys().get(idx - 1);
 
-        // Merge de bays duplicados
+        // Merge duplicate bays
         Map<Coord, Integer> bayQty = new LinkedHashMap<>();
         for (PickingLine pl : tb.getLines()) {
             Coord c = new Coord(pl.getAisle(), pl.getBay());
@@ -244,7 +272,7 @@ public class ConsoleApp {
         }
         List<Coord> stops = new ArrayList<>(bayQty.keySet());
         if (stops.isEmpty()) {
-            System.out.println("Trolley sem paragens (bays).");
+            System.out.println("Trolley without stops (bays).");
             return;
         }
 
@@ -254,19 +282,19 @@ public class ConsoleApp {
         int distA = totalDistance(strategyA);
         System.out.println("\n=== USEI04 — Strategy A (Deterministic sweep) ===");
         printPath(strategyA, bayQty);
-        System.out.println("Distância total: " + distA);
+        System.out.println("Total distance: " + distA);
 
-        // Strategy B — Nearest-Neighbour (sem lambda com var mutável)
+        // Strategy B — Nearest-Neighbour
         List<Coord> strategyB = nearestNeighbour(stops);
         int distB = totalDistance(strategyB);
         System.out.println("\n=== USEI04 — Strategy B (Nearest-Neighbour) ===");
         printPath(strategyB, bayQty);
-        System.out.println("Distância total: " + distB);
+        System.out.println("Total distance: " + distB);
     }
 
-    // Distância D((a1,b1),(a2,b2)) conforme enunciado:
-    //  - Se mesmo aisle: |b1 - b2|
-    //  - Se diferente: b1 + |a1 - a2|*3 + b2   (via corredor principal (0,*))
+    // Distance D((a1,b1),(a2,b2)) as stated:
+    //  - If same aisle: |b1 - b2|
+    //  - If it´s different: b1 + |a1 - a2|*3 + b2 (via main corridor (0,*))
     private int d(Coord c1, Coord c2) {
         if (c1.aisle == c2.aisle) return Math.abs(c1.bay - c2.bay);
         return c1.bay + Math.abs(c1.aisle - c2.aisle) * 3 + c2.bay;
@@ -282,11 +310,10 @@ public class ConsoleApp {
         return total;
     }
 
-
     private List<Coord> nearestNeighbour(List<Coord> stops) {
         List<Coord> remaining = new ArrayList<>(stops);
         List<Coord> path = new ArrayList<>();
-        Coord current = new Coord(0, 0); // início
+        Coord current = new Coord(0, 0); // start
 
         while (!remaining.isEmpty()) {
             Coord best = null;
@@ -324,20 +351,17 @@ public class ConsoleApp {
     }
 
     // ========== 6) Returns & Quarantine (USEI05) ==========
-
     private void doReturns() {
-        System.out.print("Caminho do log de auditoria [warehouse/Cargo Handling/returns_audit.log]: ");
+        System.out.print("Audit log path [warehouse/Cargo Handling/returns_audit.log]: ");
         String log = in.nextLine().trim();
         if (log.isEmpty()) log = "warehouse/Cargo Handling/returns_audit.log";
 
         WarehouseOperations ops = new WarehouseOperations();
-
-
         try {
             Method m = WarehouseOperations.class.getMethod("processReturns", String.class);
             Object result = m.invoke(ops, log);
 
-            System.out.println("\n=== USEI05 — Devoluções processadas ===");
+            System.out.println("\n=== USEI05 — Returns processed ===");
             if (result instanceof Collection) {
                 Collection<?> col = (Collection<?>) result;
                 for (Object line : col) {
@@ -346,20 +370,19 @@ public class ConsoleApp {
             } else if (result != null) {
                 System.out.println(String.valueOf(result));
             } else {
-                System.out.println("Concluído. Verifica o ficheiro de auditoria: " + log);
+                System.out.println("Completed. Check the audit file: " + log);
             }
         } catch (NoSuchMethodException nsme) {
-            System.out.println("Atenção: a operação de devoluções não está implementada no domínio (processReturns).");
-            System.out.println("Sugestão: implementa WarehouseOperations.processReturns(String logPath) conforme o enunciado.");
+            System.out.println("Attention: the returns operation is not implemented in the domain (processReturns).");
+            System.out.println("Suggestion: implement WarehouseOperations.processReturns(String logPath) as stated.");
         } catch (Exception e) {
-            System.out.println("Erro ao processar devoluções: " + e.getMessage());
+            System.out.println("Error processing returns: " + e.getMessage());
         }
     }
 
-    // ========== 7) Relatório rápido ==========
-
+    // ========== 7) Quick report ==========
     private void doQuickReport() {
-        System.out.println("\n=== Inventário por Bay (snapshot " + LocalDateTime.now() + ") ===");
+        System.out.println("\n=== Inventory by Bay (snapshot " + LocalDateTime.now() + ") ===");
         TablePrinter.print(
                 data.getBays().stream()
                         .sorted(Comparator
@@ -375,7 +398,6 @@ public class ConsoleApp {
     }
 
     // ===== Helpers =====
-
     private double parseDoublePositive(String s, String err) {
         try {
             double v = Double.parseDouble(s);
@@ -396,10 +418,10 @@ public class ConsoleApp {
         }
     }
 
-
+    // Adapter for AllocationRow -> AllocationView (located inside ConsoleApp)
     private static class ARView implements AllocationView {
-        private final AllocationRow ar;
-        ARView(AllocationRow ar) { this.ar = ar; }
+        private final warehouse.planning.AllocationRow ar;
+        ARView(warehouse.planning.AllocationRow ar) { this.ar = ar; }
         public String orderId() { return ar.orderId; }
         public int lineNo()     { return ar.lineNo; }
         public String sku()     { return ar.sku; }
