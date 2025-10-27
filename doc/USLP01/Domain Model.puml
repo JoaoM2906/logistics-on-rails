@@ -1,9 +1,8 @@
 @startuml
-skinparam monochrome true
+
 skinparam shadowing false
 skinparam classAttributeIconSize 0
-hide circle
-hide methods
+
 
 title Domain Model
 
@@ -144,6 +143,11 @@ name
 intermodal
 }
 
+class Gauge {
+width
+code
+}
+
 
 RailLine "1" --> "1..*" Train : "can be used by"
 RailLine "1" --> "1..*" LineSegment : "contains"
@@ -166,7 +170,7 @@ Wagon "1" --> "1..*" Container: "carries"
 OffRailTransports "1" --> "1..*" Container: "carries"
 OffRailTransports "1" --> "1..*" Facilities: "stops at"
 
-LocomotiveModel "1" --> "1..*" Locomotive: ""can be used by"
+LocomotiveModel "1" --> "1..*" Locomotive: "can be used by"
 Engine "1" --> "1..*" LocomotiveModel: "belongs to"
 Company "1" --> "1..*" Freight: "operates"
 Train "1" --> "1..*" Freight: "carries"
@@ -179,6 +183,11 @@ Company "1" --> "1..*" LineSegment: "owns"
 WagonModel  "1" --> "1..*" Wagon: "can be used by"
 Company "1" --> "1..*" Wagon: "owns"
 Company "1" --> "1..*" WagonModel: "produces"
+Gauge "1" --> "1..*" RailLine: "is compatible with"
+Gauge "1" --> "1..*" Train: "is compatible with"
+Gauge "1" --> "1..*" LocomotiveModel: "is compatible with"
+Gauge "1" --> "1..*" WagonModel: "is compatible with"
+Company "1" --> "1..*" Location: "is located at"
 
 
 ' Inheritance
