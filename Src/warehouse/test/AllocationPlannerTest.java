@@ -1,5 +1,8 @@
-package Src.warehouse.planning;
+package Src.warehouse.test;
 
+import Src.warehouse.planning.AllocationPlanner;
+import Src.warehouse.planning.EligibilityStatus;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import Src.warehouse.model.Bay;
@@ -20,7 +23,7 @@ public class AllocationPlannerTest {
     private WarehouseData data;
 
     @BeforeEach
-    void reset() {
+    final void reset() {
         data = WarehouseDataHolder.getInstance().getData();
         data.clear();
         data.setWarehouseId("W1");
@@ -54,7 +57,7 @@ public class AllocationPlannerTest {
     // ---------- Tests ----------
 
     @Test
-    void strict_full_allocation_is_ELIGIBLE_and_keeps_fragments() {
+    final void strict_full_allocation_is_ELIGIBLE_and_keeps_fragments() {
         // FEFO: box A expires earlier than box B
         addBay(1, 1, 10, "SKU1", List.of("A", "B"));
         addWagon("W1", "A", "SKU1", 5, LocalDate.parse("2025-01-01"), Instant.parse("2024-01-01T00:00:00Z"));
@@ -73,7 +76,7 @@ public class AllocationPlannerTest {
         assertEquals("SKU1", e.sku);
         assertEquals(7, e.requestedQty);
         assertEquals(7, e.allocatedQty);
-        assertEquals(EligibilityStatus.ELIGIBLE, e.status);
+        Assertions.assertEquals(EligibilityStatus.ELIGIBLE, e.status);
 
         // Fragments come in FEFO order: A then B
         assertEquals(2, res.allocations.size());
@@ -84,7 +87,7 @@ public class AllocationPlannerTest {
     }
 
     @Test
-    void strict_insufficient_is_UNDISPATCHABLE_and_discards_fragments() {
+    final void strict_insufficient_is_UNDISPATCHABLE_and_discards_fragments() {
         addBay(1, 1, 10, "SKU2", List.of("C"));
         addWagon("W3", "C", "SKU2", 3, LocalDate.parse("2025-03-01"), Instant.parse("2024-01-01T00:00:00Z"));
 
@@ -104,7 +107,7 @@ public class AllocationPlannerTest {
     }
 
     @Test
-    void partial_insufficient_is_PARTIAL_and_keeps_fragments() {
+    final void partial_insufficient_is_PARTIAL_and_keeps_fragments() {
         addBay(1, 1, 10, "SKU3", List.of("D"));
         addWagon("W4", "D", "SKU3", 3, LocalDate.parse("2025-04-01"), Instant.parse("2024-01-01T00:00:00Z"));
 
@@ -124,7 +127,7 @@ public class AllocationPlannerTest {
     }
 
     @Test
-    void fifo_applies_when_expiry_is_null_ordered_by_receivedAt() {
+    final void fifo_applies_when_expiry_is_null_ordered_by_receivedAt() {
         // NULL expiry → FIFO by receivedAt asc
         addBay(1, 1, 10, "SKU4", List.of("E1", "E2", "E3"));
         addWagon("W5", "E1", "SKU4", 2, null, Instant.parse("2024-01-01T00:00:00Z"));
@@ -145,7 +148,7 @@ public class AllocationPlannerTest {
     }
 
     @Test
-    void fefo_by_earliest_expiry_then_received_then_boxId() {
+    final void fefo_by_earliest_expiry_then_received_then_boxId() {
         // Same expiry ordering by receivedAt; tie-break by boxId
         addBay(1, 1, 10, "SKU5", List.of("F1", "F2", "F3"));
         // F1 and F2 share expiry, different receivedAt; F3 later expiry
@@ -164,7 +167,7 @@ public class AllocationPlannerTest {
     }
 
     @Test
-    void rolls_over_to_next_bay_in_ascending_order() {
+    final void rolls_over_to_next_bay_in_ascending_order() {
         // Two bays for same SKU, ascending: (aisle 1, bay 1) then (aisle 1, bay 2)
         addBay(1, 1, 10, "SKU6", List.of("G1"));
         addBay(1, 2, 10, "SKU6", List.of("G2"));
@@ -184,7 +187,7 @@ public class AllocationPlannerTest {
     }
 
     @Test
-    void bays_traversed_by_aisle_then_bayNumber() {
+    final void bays_traversed_by_aisle_then_bayNumber() {
         // Order should be (1,2) then (2,1)
         addBay(1, 2, 10, "SKU7", List.of("H1"));
         addBay(2, 1, 10, "SKU7", List.of("H2"));
@@ -205,7 +208,7 @@ public class AllocationPlannerTest {
     }
 
     @Test
-    void orders_sorted_by_priority_dueDate_orderId_and_lines_by_lineNo() {
+    final void orders_sorted_by_priority_dueDate_orderId_and_lines_by_lineNo() {
         // Two orders with different priority/dueDate/orderId; each with two lines
         addBay(1, 1, 10, "SKU8", List.of("I1","I2","I3","I4"));
         addWagon("W15", "I1", "SKU8", 1, LocalDate.parse("2025-01-01"), Instant.parse("2024-01-01T00:00:00Z"));

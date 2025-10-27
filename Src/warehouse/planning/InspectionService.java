@@ -1,7 +1,7 @@
 package Src.warehouse.planning;
 
 import Src.warehouse.model.ReturnItem;
-import Src.warehouse.importer.AuditLogger;
+import Src.warehouse.util.AuditLogger;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.io.IOException;

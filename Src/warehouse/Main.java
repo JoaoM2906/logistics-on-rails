@@ -2,6 +2,7 @@ package Src.warehouse;
 
 import Src.warehouse.importer.WarehouseImporter;
 import Src.warehouse.model.Bay;
+import Src.warehouse.util.AuditLogger;
 import Src.warehouse.util.WarehouseData;
 import Src.warehouse.util.WarehouseDataHolder;
 import Src.warehouse.util.WarehouseOperations;
@@ -587,9 +588,9 @@ public class Main {
             }
 
             // Create the AuditLogger (may throw IOException)
-            Src.warehouse.importer.AuditLogger auditLogger;
+            AuditLogger auditLogger;
             try {
-                auditLogger = new Src.warehouse.importer.AuditLogger();
+                auditLogger = new AuditLogger();
 
             } catch (Exception e) {
                 System.err.println(" Could not create AuditLogger: " + e.getMessage());

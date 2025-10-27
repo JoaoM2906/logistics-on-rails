@@ -4,13 +4,13 @@ import java.util.*;
 
 /**
  * PickingPlan: immutable trolley container.
- *
+ * <p>
  * Guard US03:
   * - Only applied when enforceDeferGuard=true (i.e., DEFER policy).
   * - Validates that each physical allocation (orderId#lineNo#boxId) appears in at most one TrolleyBatch.
- *
+ * <p>
  * In SPLIT, repeating (orderId#lineNo#boxId) across multiple trolleys is EXPECTABLE, so the guard is turned off.
- *
+ * <p>
  * Also supports report metadata:
  *  - Unschedulable in DEFER (total row weight > trolley capacity)
  *  - Deferred Skips (lines deferred due to lack of space on already open trolleys)
