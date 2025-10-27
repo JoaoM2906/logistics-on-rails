@@ -15,12 +15,12 @@ class PickingPlannerTest {
     static class AV implements AllocationView {
         final String orderId; final int lineNo; final String sku; final int qty; final String boxId; final int aisle; final int bay;
         AV(String o,int l,String s,int q,String b,int a,int by){orderId=o;lineNo=l;sku=s;qty=q;boxId=b;aisle=a;bay=by;}
-        public String orderId(){return orderId;} public int lineNo(){return lineNo;} public String sku(){return sku;}
-        public int qty(){return qty;} public String boxId(){return boxId;} public int aisle(){return aisle;} public int bay(){return bay;}
+        public final String orderId(){return orderId;} public final int lineNo(){return lineNo;} public final String sku(){return sku;}
+        public final int qty(){return qty;} public final String boxId(){return boxId;} public final int aisle(){return aisle;} public final int bay(){return bay;}
     }
 
     @Test
-    void split_ffd_createsTwoBatchesWhenOneDoesntFit() {
+    final void split_ffd_createsTwoBatchesWhenOneDoesntFit() {
         List<AllocationView> rows = List.of(
                 new AV("O1",1,"A",10,"B1",1,1), // 10kg
                 new AV("O1",2,"A",15,"B2",1,2)  // 15kg
@@ -32,7 +32,7 @@ class PickingPlannerTest {
     }
 
     @Test
-    void defer_bfd_movesWholeAllocationToNextBatch() {
+    final void defer_bfd_movesWholeAllocationToNextBatch() {
         List<AllocationView> rows = List.of(
                 new AV("O1",1,"A",12,"B1",1,1),
                 new AV("O1",2,"A",12,"B2",1,2)
@@ -44,7 +44,7 @@ class PickingPlannerTest {
     }
 
     @Test
-    void exceptionThrownForZeroTrolleyCapacity() {
+    final void exceptionThrownForZeroTrolleyCapacity() {
         List<AllocationView> rows = List.of(
                 new AV("O1",1,"A",10,"B1",1,1)
         );
@@ -56,7 +56,7 @@ class PickingPlannerTest {
     }
 
     @Test
-    void exceptionThrownForNegativeUnitWeight() {
+    final void exceptionThrownForNegativeUnitWeight() {
         List<AllocationView> rows = List.of(
                 new AV("O1",1,"A",10,"B1",1,1)
         );
@@ -68,7 +68,7 @@ class PickingPlannerTest {
     }
 
     @Test
-    void singleBatchFitsAllAllocations() {
+    final void singleBatchFitsAllAllocations() {
         List<AllocationView> rows = List.of(
                 new AV("O1",1,"A",5,"B1",1,1),
                 new AV("O1",2,"A",7,"B2",1,2)
@@ -80,7 +80,7 @@ class PickingPlannerTest {
     }
 
     @Test
-    void splitPolicySplitAllowsPartialAllocations() {
+    final void splitPolicySplitAllowsPartialAllocations() {
         List<AllocationView> rows = List.of(
                 new AV("O1",1,"A",15,"B1",1,1)
         );
@@ -91,7 +91,7 @@ class PickingPlannerTest {
     }
 
     @Test
-    void packingHeuristicFFDOrdersByDecreasingWeight() {
+    final void packingHeuristicFFDOrdersByDecreasingWeight() {
         List<AllocationView> rows = List.of(
                 new AV("O1",1,"A",10,"B1",1,1), // 10kg
                 new AV("O1",2,"B",5,"B2",1,2),  // 5kg
@@ -111,7 +111,7 @@ class PickingPlannerTest {
     }
 
     @Test
-    void packingHeuristicFFProcessesInInputOrder() {
+    final void packingHeuristicFFProcessesInInputOrder() {
         List<AllocationView> rows = List.of(
                 new AV("O1",1,"A",10,"B1",1,1), // 10kg
                 new AV("O1",2,"B",5,"B2",1,2),  // 5kg
@@ -130,7 +130,7 @@ class PickingPlannerTest {
         assertEquals(3, plan.getTrolleyCount());
     }
     @Test
-    void emptyAllocationsResultInNoBatches() {
+    final void emptyAllocationsResultInNoBatches() {
         List<AllocationView> rows = List.of();
         ToDoubleFunction<String> uw = sku -> 1.0;
         PickingPlanner planner = new PickingPlanner();
@@ -138,7 +138,7 @@ class PickingPlannerTest {
         assertEquals(0, plan.getTrolleyCount());
     }
     @Test
-    void exceptionThrownForZeroUnitWeightValue() {
+    final void exceptionThrownForZeroUnitWeightValue() {
         List<AllocationView> rows = List.of(new AV("O1",1,"ZERO",10,"B1",1,1));
         ToDoubleFunction<String> uw = sku -> 0.0;   // peso 0.0
         PickingPlanner planner = new PickingPlanner();
@@ -148,7 +148,7 @@ class PickingPlannerTest {
     }
 
     @Test
-    void exceptionThrownForNullUnitWeightFunction() {
+    final void exceptionThrownForNullUnitWeightFunction() {
         List<AllocationView> rows = List.of(new AV("O1",1,"A",1,"B1",1,1));
         PickingPlanner planner = new PickingPlanner();
         // troca IllegalArgumentException por NullPointerException se for esse o comportamento da tua implementação
@@ -157,7 +157,7 @@ class PickingPlannerTest {
         });
     }
     @Test
-    void exceptionThrownForNegativeTrolleyCapacity() {
+    final void exceptionThrownForNegativeTrolleyCapacity() {
         List<AllocationView> rows = List.of(new AV("O1",1,"A",1,"B1",1,1));
         ToDoubleFunction<String> uw = sku -> 1.0;
         PickingPlanner planner = new PickingPlanner();
@@ -167,7 +167,7 @@ class PickingPlannerTest {
     }
 
     @Test
-    void ffdTieBreakerWhenWeightsAreEqual() {
+    final void ffdTieBreakerWhenWeightsAreEqual() {
         // A: 10 * 1.0 = 10.0 ; B: 5 * 2.0 = 10.0  -> pesos iguais
         List<AllocationView> rows = List.of(
                 new AV("O1",1,"A",10,"B1",1,1),
@@ -180,7 +180,7 @@ class PickingPlannerTest {
         assertTrue(plan.getTrolleyCount() >= 2);
     }
     @Test
-    void nullAllocationsThrows() {
+    final void nullAllocationsThrows() {
         PickingPlanner planner = new PickingPlanner();
         assertThrows(NullPointerException.class, () ->
                 planner.plan(null, sku -> 1.0, 10.0, PackingHeuristic.FF, SplitPolicy.SPLIT)
