@@ -1,7 +1,7 @@
 package warehouse.transport.model;
 
 /**
- * A physical sub-section inside a direct connection, with its own length and speed limit.
+ * A physical subsection inside a direct connection, with its own length and speed limit.
  * AC: sections must be listed in order — we’ll list these segments in order.
  */
 public class TrackSegment {

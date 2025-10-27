@@ -27,7 +27,7 @@ public class DirectConnection {
     public Station from() { return from; }
     public Station to() { return to; }
     public String lineName() { return lineName; }
-    public List<TrackSegment> segments() { return Collections.unmodifiableList(segments); }
+    public List<TrackSegment> segments() { return segments; }
 
     /** True if this connection links the two stations in either direction. */
     public boolean matches(Station a, Station b) {

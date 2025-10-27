@@ -72,7 +72,7 @@ public class AllocationPlanner {
         List<Bay> bays = data.getBays().stream()
                 .filter(b -> Objects.equals(line.getSku(), b.getSku()))
                 .sorted(Comparator.comparingInt(Bay::getAisleIndex).thenComparingInt(Bay::getBayNumber))
-                .collect(Collectors.toList());
+                .toList();
 
         for (Bay bay : bays) {
             if (remaining == 0) break;

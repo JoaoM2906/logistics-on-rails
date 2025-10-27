@@ -28,7 +28,7 @@ public  class TravelPlanResult {
     public Station from() { return from; }
     public Station to() { return to; }
     public Locomotive locomotive() { return locomotive; }
-    public List<TripSectionResult> sections() { return Collections.unmodifiableList(sections); }
+    public List<TripSectionResult> sections() { return sections; }
     public double totalMinutes() { return totalMinutes; }
     public double totalKm() { return totalKm; }
 }

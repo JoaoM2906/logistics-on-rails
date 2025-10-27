@@ -587,7 +587,7 @@ public class Main {
             // Criar inserter (função que simula restock no inventário)
             warehouse.util.InventoryInserter inserter = new warehouse.util.InventoryInserter() {
                 @Override
-                public void insertBox(warehouse.model.Box box) throws Exception {
+                public void insertBox(warehouse.model.Box box)  {
 
                 }
             };

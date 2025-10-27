@@ -39,25 +39,23 @@ public class WarehouseOperations {
         List<Bay> bays = data.getBays();
 
         // Prefer an existing SKU bay with space; deterministic tiebreaks
+        // most free space first
         Optional<Bay> existing = bays.stream()
                 .filter(b -> sku.equals(b.getSku()))
-                .filter(b -> b.getBoxIds().size() < b.getCapacityBoxes())
-                .sorted(Comparator
+                .filter(b -> b.getBoxIds().size() < b.getCapacityBoxes()).min(Comparator
                         .comparingInt((Bay b) -> b.getCapacityBoxes() - b.getBoxIds().size()) // most free space first
                         .thenComparingInt(Bay::getAisleIndex)
-                        .thenComparingInt(Bay::getBayNumber))
-                .findFirst();
+                        .thenComparingInt(Bay::getBayNumber));
 
         if (existing.isPresent()) return existing.get();
 
         // Otherwise allocate an empty bay and assign SKU
+        // small first to pack tightly
         Optional<Bay> empty = bays.stream()
-                .filter(b -> b.getSku() == null || b.getSku().isEmpty())
-                .sorted(Comparator
+                .filter(b -> b.getSku() == null || b.getSku().isEmpty()).min(Comparator
                         .comparingInt(Bay::getCapacityBoxes) // small first to pack tightly
                         .thenComparingInt(Bay::getAisleIndex)
-                        .thenComparingInt(Bay::getBayNumber))
-                .findFirst();
+                        .thenComparingInt(Bay::getBayNumber));
 
         if (empty.isPresent()) {
             Bay b = empty.get();

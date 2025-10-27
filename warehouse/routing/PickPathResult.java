@@ -13,6 +13,6 @@ public  class PickPathResult {
         this.totalDistance = totalDistance;
     }
 
-    public List<PickStop> orderedStops() { return Collections.unmodifiableList(orderedStops); }
+    public List<PickStop> orderedStops() { return orderedStops; }
     public int totalDistance() { return totalDistance; }
 }
