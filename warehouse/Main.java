@@ -362,6 +362,21 @@ public class Main {
             try {
                 PickingPlan plan = pickingPlanner.plan(views, unitWeightFn, capKg, heuristic, policy);
                 printPickingPlan(plan, heuristic, policy);
+                double totalWeight = 0.0;
+                for (TrolleyBatch tb : plan.getTrolleys()) {
+                    totalWeight += tb.getUsedKg();
+                }
+                int lowerBound = (int) Math.ceil(totalWeight / capKg);
+
+                System.out.printf("%n[DEBUG] Total weight planned: %.2f kg%n", totalWeight);
+                System.out.printf("[DEBUG] Theoretical lower bound (ceil(total/capacity)): %d%n", lowerBound);
+                System.out.printf("[DEBUG] Actual trolleys used: %d%n", plan.getTrolleyCount());
+
+                if (lowerBound == plan.getTrolleyCount()) {
+                    System.out.println("[DEBUG] Optimal plan reached — all heuristics may coincide.");
+                } else {
+                    System.out.println("[DEBUG]  Non-optimal plan — some inefficiency exists.");
+                }
             } catch (IllegalStateException | IllegalArgumentException e) {
                 System.out.println("Unable to build picking plan: " + e.getMessage());
             } catch (Exception e) {
