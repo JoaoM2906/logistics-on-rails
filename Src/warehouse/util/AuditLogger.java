@@ -1,4 +1,4 @@
-package Src.warehouse.importer;
+package Src.warehouse.util;
 
 import java.io.*;
 import java.time.LocalDateTime;

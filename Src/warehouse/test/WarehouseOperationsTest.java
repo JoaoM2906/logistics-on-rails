@@ -22,14 +22,14 @@ public class WarehouseOperationsTest {
     private WarehouseData data;
 
     @BeforeEach
-    void setUp() {
+    final void setUp() {
         data = WarehouseDataHolder.getInstance().getData();
         data.clear();
         operations = new WarehouseOperations();
     }
 
     @Test
-    void testUnloadWagons_withKnownSkuAndAvailableBay() {
+    final void testUnloadWagons_withKnownSkuAndAvailableBay() {
         // Arrange
         Bay bay = new Bay(data.getWarehouseId(), 0, 1, 3);
         data.addBay(bay);
@@ -48,7 +48,7 @@ public class WarehouseOperationsTest {
     }
 
     @Test
-    void testUnloadWagons_withUnknownSku() {
+    final void testUnloadWagons_withUnknownSku() {
         Bay bay = new Bay(data.getWarehouseId(), 0, 1, 2);
         data.addBay(bay);
 
@@ -61,7 +61,7 @@ public class WarehouseOperationsTest {
     }
 
     @Test
-    void testUnloadWagons_noAvailableBay() {
+    final void testUnloadWagons_noAvailableBay() {
         Bay bay = new Bay(data.getWarehouseId(), 0, 1, 1);
         bay.setSku("OUTRO");
         bay.addBoxId("CHEIO");
@@ -77,7 +77,7 @@ public class WarehouseOperationsTest {
     }
 
     @Test
-    void testDispatch_removesBoxesAndUpdatesQuantities() {
+    final void testDispatch_removesBoxesAndUpdatesQuantities() {
         // Arrange
         Bay bay = new Bay(data.getWarehouseId(), 0, 1, 3);
         bay.setSku("SKU1");
@@ -105,7 +105,7 @@ public class WarehouseOperationsTest {
     }
 
     @Test
-    void testDispatch_withInsufficientStock() {
+    final void testDispatch_withInsufficientStock() {
         Bay bay = new Bay(data.getWarehouseId(), 0, 1, 1);
         bay.setSku("SKU2");
         bay.addBoxId("BOX5");
@@ -124,7 +124,7 @@ public class WarehouseOperationsTest {
     }
 
 @Test
-void testRelocateBox_successfulRelocation() {
+final void testRelocateBox_successfulRelocation() {
     Bay oldBay = new Bay(data.getWarehouseId(), 0, 1, 2);
     oldBay.setSku("SKU1");
     oldBay.addBoxId("BOX1");
@@ -147,7 +147,7 @@ void testRelocateBox_successfulRelocation() {
 }
 
     @Test
-    void testRelocateBox_withInvalidBoxId() {
+    final void testRelocateBox_withInvalidBoxId() {
         Bay bay = new Bay(data.getWarehouseId(), 0, 1, 2);
         data.addBay(bay);
         boolean success = operations.relocateBox("NOT_FOUND", 1, 1);
@@ -155,7 +155,7 @@ void testRelocateBox_successfulRelocation() {
     }
 
     @Test
-    void testRelocateBox_toNonexistentBay() {
+    final void testRelocateBox_toNonexistentBay() {
         Bay oldBay = new Bay(data.getWarehouseId(), 0, 1, 2);
         oldBay.setSku("SKU1");
         oldBay.addBoxId("BOX1");
