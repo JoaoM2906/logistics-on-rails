@@ -18,11 +18,11 @@ public class TrackSegment {
         this.speedLimitKph = speedLimitKph;
     }
 
-    public String name() { return name; }
-    public double lengthKm() { return lengthKm; }
-    public double speedLimitKph() { return speedLimitKph; }
+    public final String name() { return name; }
+    public final double lengthKm() { return lengthKm; }
+    public final double speedLimitKph() { return speedLimitKph; }
 
-    @Override public String toString() {
+    @Override public final String toString() {
         return name + " (" + lengthKm + " km @ " + speedLimitKph + " km/h)";
     }
 }

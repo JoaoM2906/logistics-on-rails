@@ -41,7 +41,7 @@ public class AllocationPlanner {
     }
 
     /** Entry point: plan all orders currently in WarehouseData. */
-    public PlanResult planAll(Mode mode) {
+    public final PlanResult planAll(Mode mode) {
         lockedBoxes.clear(); // novo: começar sempre “inventário virtual” vazio
 
         // Orders by: priority ASC, dueDate ASC, orderId ASC
@@ -166,7 +166,7 @@ public class AllocationPlanner {
     }
 
     /** Snapshot útil para inspeção. */
-    public void debugInventorySnapshot() {
+    public final void debugInventorySnapshot() {
         Map<String,Integer> qtyBySku = new HashMap<>();
         for (Src.warehouse.model.Wagon w : data.getWagons()) {
             qtyBySku.merge(w.getSku(), Math.max(0, w.getQuantity()), Integer::sum);

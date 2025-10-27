@@ -15,15 +15,15 @@ public class QuarantineQueue {
                     .thenComparing(ReturnItem::getReturnId)
     );
 
-    public void add(ReturnItem item) {
+    public final void add(ReturnItem item) {
         queue.add(item);
     }
 
-    public ReturnItem poll() {
+    public final ReturnItem poll() {
         return queue.poll();
     }
 
-    public boolean isEmpty() {
+    public final boolean isEmpty() {
         return queue.isEmpty();
     }
 }

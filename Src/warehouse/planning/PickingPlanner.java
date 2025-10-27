@@ -20,11 +20,11 @@ public class PickingPlanner {
 
     private static final double EPS = 1e-9;
 
-    public PickingPlan plan(List<? extends AllocationView> allocations,
-                            ToDoubleFunction<String> unitWeightFn,
-                            double trolleyCapacityKg,
-                            PackingHeuristic heuristic,
-                            SplitPolicy splitPolicy) {
+    public final PickingPlan plan(List<? extends AllocationView> allocations,
+                                  ToDoubleFunction<String> unitWeightFn,
+                                  double trolleyCapacityKg,
+                                  PackingHeuristic heuristic,
+                                  SplitPolicy splitPolicy) {
 
         if (trolleyCapacityKg <= 0) throw new IllegalArgumentException("trolleyCapacityKg deve ser > 0");
         Objects.requireNonNull(allocations, "allocations");
@@ -206,7 +206,7 @@ public class PickingPlanner {
         final AllocationView av;
         final double unitWeight;
         PlanItem(AllocationView av, double unitWeight) { this.av = av; this.unitWeight = unitWeight; }
-        double totalWeight() { return av.qty() * unitWeight; }
+        final double totalWeight() { return av.qty() * unitWeight; }
     }
 
     private PickingLine toPickingLine(PlanItem item, int qty) {

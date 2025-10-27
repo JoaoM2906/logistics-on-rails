@@ -15,14 +15,14 @@ public class ItemImporter extends AbstractCsvImporter<Item> {
     }
 
     @Override
-    protected void addToData(Item item, WarehouseData data) {
+    protected final void addToData(Item item, WarehouseData data) {
         data.addItem(item);
     }
 }
 
 class ItemValidator implements Validator<Item> {
     @Override
-    public Item validateAndCreate(String[] fields, int lineNum, String filePath, List<String> errors) {
+    public final Item validateAndCreate(String[] fields, int lineNum, String filePath, List<String> errors) {
         if (!ValidationUtils.validateFieldCount(fields, 6, lineNum, filePath, errors)) return null;
         String sku = fields[0].trim();
         String name = fields[1].trim();

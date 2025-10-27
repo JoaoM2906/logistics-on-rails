@@ -14,17 +14,17 @@ public class Station {
         this.name = name.trim();
     }
 
-    public String code() { return code; }
-    public String name() { return name; }
+    public final String code() { return code; }
+    public final String name() { return name; }
 
-    @Override public boolean equals(Object o) {
+    @Override public final boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Station)) return false;
         Station that = (Station) o;
         return code.equals(that.code);
     }
 
-    @Override public int hashCode() { return Objects.hash(code); }
+    @Override public final int hashCode() { return Objects.hash(code); }
 
-    @Override public String toString() { return name + " [" + code + "]"; }
+    @Override public final String toString() { return name + " [" + code + "]"; }
 }

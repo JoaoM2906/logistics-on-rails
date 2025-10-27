@@ -19,12 +19,12 @@ public class WagonImporter extends AbstractCsvImporter<Wagon> {
     }
 
     @Override
-    protected void addToData(Wagon wagon, WarehouseData data) {
+    protected final void addToData(Wagon wagon, WarehouseData data) {
         data.addWagon(wagon);
     }
 
     @Override
-    protected String normalizeDateTime(String dateTimeStr) {
+    protected final String normalizeDateTime(String dateTimeStr) {
         return dateTimeStr; // Pass through for Instant parsing
     }
 }
@@ -33,12 +33,12 @@ class WagonValidator implements Validator<Wagon>, AbstractCsvImporterValidator<W
     private AbstractCsvImporter<Wagon> importer;
 
     @Override
-    public void setImporter(AbstractCsvImporter<Wagon> importer) {
+    public final void setImporter(AbstractCsvImporter<Wagon> importer) {
         this.importer = importer;
     }
 
     @Override
-    public Wagon validateAndCreate(String[] fields, int lineNum, String filePath, List<String> errors) {
+    public final Wagon validateAndCreate(String[] fields, int lineNum, String filePath, List<String> errors) {
         if (!ValidationUtils.validateFieldCount(fields, 6, lineNum, filePath, errors)) return null;
 
         String wagonId = fields[0].trim();

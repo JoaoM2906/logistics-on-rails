@@ -21,9 +21,9 @@ public class PickStop {
         this.contributing = contributing == null ? List.of() : new ArrayList<>(contributing);
     }
 
-    public Coordinate coordinate() { return coordinate; }
-    public int totalQty() { return totalQty; }
-    public List<String> contributing() { return Collections.unmodifiableList(contributing); }
+    public final Coordinate coordinate() { return coordinate; }
+    public final int totalQty() { return totalQty; }
+    public final List<String> contributing() { return Collections.unmodifiableList(contributing); }
 
-    @Override public String toString() { return coordinate + " qty=" + totalQty; }
+    @Override public final String toString() { return coordinate + " qty=" + totalQty; }
 }

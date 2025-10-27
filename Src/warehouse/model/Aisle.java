@@ -14,19 +14,19 @@ public class Aisle {
         this.index = index;
     }
 
-    public String getWarehouseId() { return warehouseId; }
-    public int getIndex() { return index; }
+    public final String getWarehouseId() { return warehouseId; }
+    public final int getIndex() { return index; }
 
-    public Collection<Bay> getBays() {
+    public final Collection<Bay> getBays() {
         return Collections.unmodifiableCollection(baysByNumber.values());
     }
 
-    public Optional<Bay> getBay(int bayNumber) {
+    public final Optional<Bay> getBay(int bayNumber) {
         return Optional.ofNullable(baysByNumber.get(bayNumber));
     }
 
     /** Adds a bay; enforces uniqueness by bayNumber within this aisle. */
-    public void addBay(Bay bay) {
+    public final void addBay(Bay bay) {
         if (!Objects.equals(bay.getWarehouseId(), warehouseId))
             throw new IllegalArgumentException("Bay Src.warehouse mismatch");
         if (bay.getAisleIndex() != index)

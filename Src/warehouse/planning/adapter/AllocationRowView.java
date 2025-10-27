@@ -14,23 +14,23 @@ public class AllocationRowView implements AllocationView {
     }
 
     @Override
-    public String orderId() { return row.orderId; }
+    public final String orderId() { return row.orderId; }
 
     @Override
-    public int lineNo() { return row.lineNo; }
+    public final int lineNo() { return row.lineNo; }
 
     @Override
-    public String sku() { return row.sku; }
+    public final String sku() { return row.sku; }
 
     @Override
-    public int qty() { return row.qty; }
+    public final int qty() { return row.qty; }
 
     @Override
-    public String boxId() { return row.boxId; }
+    public final String boxId() { return row.boxId; }
 
     @Override
-    public int aisle() { return row.aisleIndex; }
+    public final int aisle() { return row.aisleIndex; }
 
     @Override
-    public int bay() { return row.bayNumber; }
+    public final int bay() { return row.bayNumber; }
 }

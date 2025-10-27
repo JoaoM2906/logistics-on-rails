@@ -21,10 +21,22 @@ public class Item {
         this.unitWeight = unitWeight;
     }
 
-    public String getSku() { return sku; }
-    public String getName() { return name; }
-    public String getCategory() { return category; }
-    public String getUnit() { return unit; }
-    public double getVolume() { return volume; }
-    public double getUnitWeight() { return unitWeight; }
+    public final String getSku() { return sku; }
+    public final String getName() { return name; }
+    public final String getCategory() { return category; }
+    public final String getUnit() { return unit; }
+    public final double getVolume() { return volume; }
+    public final double getUnitWeight() { return unitWeight; }
+
+    @Override
+    public String toString() {
+        return "Item{" +
+                "sku='" + sku + '\'' +
+                ", name='" + name + '\'' +
+                ", category='" + category + '\'' +
+                ", unit='" + unit + '\'' +
+                ", volume=" + volume +
+                ", unitWeight=" + unitWeight +
+                '}';
+    }
 }

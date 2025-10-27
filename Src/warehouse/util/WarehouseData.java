@@ -15,7 +15,7 @@ public class WarehouseData {
 
     private String warehouseId = "W1"; // set this appropriately during load if needed
 
-    public void clear() {
+    public final void clear() {
         items.clear();
         knownSkus.clear();
         aisles.clear();
@@ -26,26 +26,26 @@ public class WarehouseData {
     }
 
     // Items / SKUs
-    public void addItem(Item item) {
+    public final void addItem(Item item) {
         items.put(item.getSku(), item);
         knownSkus.add(item.getSku());
     }
-    public boolean isKnownSku(String sku) { return knownSkus.contains(sku); }
-    public Map<String, Item> getItems() { return Collections.unmodifiableMap(items); }
+    public final boolean isKnownSku(String sku) { return knownSkus.contains(sku); }
+    public final Map<String, Item> getItems() { return Collections.unmodifiableMap(items); }
 
     // Aisles & Bays
-    public Aisle getOrCreateAisle(int index) {
+    public final Aisle getOrCreateAisle(int index) {
         return aisles.computeIfAbsent(index, i -> new Aisle(warehouseId, i));
     }
 
-    public void addBay(Bay bay) {
+    public final void addBay(Bay bay) {
         if (!Objects.equals(bay.getWarehouseId(), warehouseId))
             throw new IllegalArgumentException("Unexpected warehouseId on bay: " + bay.getWarehouseId());
         getOrCreateAisle(bay.getAisleIndex()).addBay(bay);
     }
 
     /** Flat view of all bays (read-only) */
-    public List<Bay> getBays() {
+    public final List<Bay> getBays() {
         List<Bay> all = new ArrayList<>();
         aisles.values().stream()
                 .sorted(Comparator.comparingInt(Aisle::getIndex))
@@ -53,36 +53,36 @@ public class WarehouseData {
         return Collections.unmodifiableList(all);
     }
 
-    public Collection<Aisle> getAisles() {
+    public final Collection<Aisle> getAisles() {
         return Collections.unmodifiableCollection(aisles.values());
     }
 
     // Wagons
-    public void addWagon(Wagon wagon) {
+    public final void addWagon(Wagon wagon) {
         if (!boxIds.add(wagon.getBoxId()))
             throw new IllegalStateException("Duplicate boxId: " + wagon.getBoxId());
         wagons.add(wagon);
     }
-    public List<Wagon> getWagons() { return Collections.unmodifiableList(wagons); }
+    public final List<Wagon> getWagons() { return Collections.unmodifiableList(wagons); }
 
     // Orders / Returns
-    public void addOrder(Order order) { orders.put(order.getOrderId(), order); }
-    public Map<String, Order> getOrders() { return Collections.unmodifiableMap(orders); }
-    public void addReturn(ReturnItem r) { returns.add(r); }
-    public List<ReturnItem> getReturns() { return Collections.unmodifiableList(returns); }
+    public final void addOrder(Order order) { orders.put(order.getOrderId(), order); }
+    public final Map<String, Order> getOrders() { return Collections.unmodifiableMap(orders); }
+    public final void addReturn(ReturnItem r) { returns.add(r); }
+    public final List<ReturnItem> getReturns() { return Collections.unmodifiableList(returns); }
 
     // Optional: configure Src.warehouse id if your CSV has it
-    public void setWarehouseId(String id) { this.warehouseId = id; }
-    public String getWarehouseId() { return warehouseId; }
+    public final void setWarehouseId(String id) { this.warehouseId = id; }
+    public final String getWarehouseId() { return warehouseId; }
 
-    public Wagon getWagonByBoxId(String boxId) {
+    public final Wagon getWagonByBoxId(String boxId) {
         for (Wagon w : wagons) {
             if (w.getBoxId().equals(boxId)) return w;
         }
         return null;
     }
 
-    public void setWagonQuantity(String boxId, int newQty) {
+    public final void setWagonQuantity(String boxId, int newQty) {
         if (newQty < 0) {
             throw new IllegalArgumentException("newQty cannot be negative for boxId " + boxId);
         }
@@ -105,7 +105,7 @@ public class WarehouseData {
 
 
     /** Retorna a Bay que contém o boxId, ou null se não existir */
-    public Bay getBayByBoxId(String boxId) {
+    public final Bay getBayByBoxId(String boxId) {
         for (Bay bay : getBays()) {
             if (bay.getBoxIds().contains(boxId)) return bay;
         }
@@ -113,7 +113,7 @@ public class WarehouseData {
     }
 
     /** Retorna a Bay específica pelo warehouseId, aisleIndex e bayNumber, ou null se não existir */
-    public Bay getBay(String warehouseId, int aisleIndex, int bayNumber) {
+    public final Bay getBay(String warehouseId, int aisleIndex, int bayNumber) {
         Aisle aisle = aisles.get(aisleIndex);
         if (aisle == null) return null;
         return aisle.getBay(bayNumber).orElse(null);

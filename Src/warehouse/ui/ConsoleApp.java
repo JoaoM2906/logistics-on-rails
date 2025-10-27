@@ -422,12 +422,12 @@ public class ConsoleApp {
     private static class ARView implements AllocationView {
         private final Src.warehouse.planning.AllocationRow ar;
         ARView(Src.warehouse.planning.AllocationRow ar) { this.ar = ar; }
-        public String orderId() { return ar.orderId; }
-        public int lineNo()     { return ar.lineNo; }
-        public String sku()     { return ar.sku; }
-        public int qty()        { return ar.qty; }
-        public String boxId()   { return ar.boxId; }
-        public int aisle()      { return ar.aisleIndex; }
-        public int bay()        { return ar.bayNumber; }
+        public final String orderId() { return ar.orderId; }
+        public final int lineNo()     { return ar.lineNo; }
+        public final String sku()     { return ar.sku; }
+        public final int qty()        { return ar.qty; }
+        public final String boxId()   { return ar.boxId; }
+        public final int aisle()      { return ar.aisleIndex; }
+        public final int bay()        { return ar.bayNumber; }
     }
 }

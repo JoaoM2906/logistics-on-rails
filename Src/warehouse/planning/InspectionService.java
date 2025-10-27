@@ -18,7 +18,7 @@ public class InspectionService {
         this.auditLogger = auditLogger;
     }
 
-    public void processAll() {
+    public final void processAll() {
         if (queue == null || queue.isEmpty()) {
             System.out.println("=== Processing Returns (US05) ===");
             System.out.println("No returns to process.");

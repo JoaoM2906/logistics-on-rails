@@ -96,21 +96,21 @@ public class PickingPlan {
         // -------------------------------------------------------------------------
     }
 
-    public List<TrolleyBatch> getTrolleys() {
+    public final List<TrolleyBatch> getTrolleys() {
         return Collections.unmodifiableList(trolleys);
     }
 
-    public int getTrolleyCount() {
+    public final int getTrolleyCount() {
         return trolleys.size();
     }
 
     /** Rows impossible in DEFER (total weight > trolley capacity). */
-    public List<UnschedulableRow> getUnschedulables() {
+    public final List<UnschedulableRow> getUnschedulables() {
         return unschedulables;
     }
 
     /** Events "skipped due to capacity" (in case we decide to store instead of just printing). */
-    public List<DeferredSkip> getDeferredSkips() {
+    public final List<DeferredSkip> getDeferredSkips() {
         return deferredSkips;
     }
 

@@ -23,10 +23,22 @@ public class Wagon {
         this.receivedAt = receivedAt;
     }
 
-    public String getWagonId() { return wagonId; }
-    public String getBoxId() { return boxId; }
-    public String getSku() { return sku; }
-    public int getQuantity() { return quantity; }
-    public LocalDate getExpiryDate() { return expiryDate; }
-    public Instant getReceivedAt() { return receivedAt; }
+    public final String getWagonId() { return wagonId; }
+    public final String getBoxId() { return boxId; }
+    public final String getSku() { return sku; }
+    public final int getQuantity() { return quantity; }
+    public final LocalDate getExpiryDate() { return expiryDate; }
+    public final Instant getReceivedAt() { return receivedAt; }
+
+    @Override
+    public String toString() {
+        return "Wagon{" +
+                "wagonId='" + wagonId + '\'' +
+                ", boxId='" + boxId + '\'' +
+                ", sku='" + sku + '\'' +
+                ", quantity=" + quantity +
+                ", expiryDate=" + expiryDate +
+                ", receivedAt=" + receivedAt +
+                '}';
+    }
 }

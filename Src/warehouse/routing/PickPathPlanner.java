@@ -23,7 +23,7 @@ public class PickPathPlanner {
      * @return path and total distance
      * @throws PickPathException when trolley has no lines or invalid coordinates
      */
-    public PickPathResult planForTrolley(TrolleyBatch trolley, PathStrategy strategy) {
+    public final PickPathResult planForTrolley(TrolleyBatch trolley, PathStrategy strategy) {
         Objects.requireNonNull(trolley, "trolley");
         Objects.requireNonNull(strategy, "strategy");
 

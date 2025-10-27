@@ -9,7 +9,7 @@ public class WarehouseOperations {
 
     private final WarehouseData data = WarehouseDataHolder.getInstance().getData();
 
-    public void unloadWagons() {
+    public final void unloadWagons() {
         List<Wagon> wagons = data.getWagons();
 
         for (Wagon wagon : wagons) {
@@ -99,7 +99,7 @@ public class WarehouseOperations {
         }
     }
 
-    public List<String> dispatch(String sku, int quantity) {
+    public final List<String> dispatch(String sku, int quantity) {
         List<String> dispatchedBoxes = new ArrayList<>();
         int remaining = quantity;
 
@@ -148,7 +148,7 @@ public class WarehouseOperations {
     }
 
 
-    public boolean relocateBox(String boxId, int newAisleIndex, int newBayNumber) {
+    public final boolean relocateBox(String boxId, int newAisleIndex, int newBayNumber) {
         Wagon wagon = data.getWagonByBoxId(boxId);
         Bay oldBay = data.getBayByBoxId(boxId);
         if (wagon == null || oldBay == null) return false;

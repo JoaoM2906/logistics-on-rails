@@ -19,12 +19,22 @@ public class Order {
         this.priority = priority;
     }
 
-    public void addLine(OrderLine line) {
+    public final void addLine(OrderLine line) {
         lines.add(line);
     }
 
-    public String getOrderId() { return orderId; }
-    public LocalDate getDueDate() { return dueDate; }
-    public String getPriority() { return priority; }
-    public List<OrderLine> getLines() { return new ArrayList<>(lines); }
+    public final String getOrderId() { return orderId; }
+    public final LocalDate getDueDate() { return dueDate; }
+    public final String getPriority() { return priority; }
+    public final List<OrderLine> getLines() { return new ArrayList<>(lines); }
+
+    @Override
+    public final String toString() {
+        return "Order{" +
+                "orderId='" + orderId + '\'' +
+                ", dueDate=" + dueDate +
+                ", priority='" + priority + '\'' +
+                ", lines=" + lines +
+                '}';
+    }
 }

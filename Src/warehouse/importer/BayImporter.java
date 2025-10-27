@@ -15,19 +15,19 @@ public class BayImporter extends AbstractCsvImporter<Bay> {
     }
 
     @Override
-    protected void addToData(Bay bay, WarehouseData data) {
+    protected final void addToData(Bay bay, WarehouseData data) {
         data.addBay(bay);
     }
 
     @Override
-    protected String[] splitLine(String line) {
+    protected final String[] splitLine(String line) {
         return line.split(";", -1); // Split on semicolon, preserve empty fields
     }
 }
 
 class BayValidator implements Validator<Bay> {
     @Override
-    public Bay validateAndCreate(String[] fields, int lineNum, String filePath, List<String> errors) {
+    public final Bay validateAndCreate(String[] fields, int lineNum, String filePath, List<String> errors) {
         if (!ValidationUtils.validateFieldCount(fields, 4, lineNum, filePath, errors)) return null;
         String warehouseId = fields[0].trim();
         String aisle = fields[1].trim();

@@ -18,30 +18,30 @@ public class Bay {
         this.capacityBoxes = capacityBoxes;
     }
 
-    public String getWarehouseId() { return warehouseId; }
-    public int getAisleIndex() { return aisleIndex; }
-    public int getBayNumber() { return bayNumber; }
-    public int getCapacityBoxes() { return capacityBoxes; }
-    public String getSku() { return sku; }
-    public List<String> getBoxIds() { return new ArrayList<>(boxIds); }
-    public void setSku(String sku) { this.sku = sku; }
+    public final String getWarehouseId() { return warehouseId; }
+    public final int getAisleIndex() { return aisleIndex; }
+    public final int getBayNumber() { return bayNumber; }
+    public final int getCapacityBoxes() { return capacityBoxes; }
+    public final String getSku() { return sku; }
+    public final List<String> getBoxIds() { return new ArrayList<>(boxIds); }
+    public final void setSku(String sku) { this.sku = sku; }
 
-    public boolean addBoxId(String boxId) {
+    public final boolean addBoxId(String boxId) {
         if (boxIds.contains(boxId)) return false;
         if (boxIds.size() >= capacityBoxes) return false;
         boxIds.add(boxId);
         return true;
     }
-    public String removeBoxId(int index) {
+    public final String removeBoxId(int index) {
         if (index < 0 || index >= boxIds.size()) return null;
         return boxIds.remove(index);
     }
 
 
-    public boolean containsBoxId(String boxId) { return boxIds.contains(boxId); }
+    public final boolean containsBoxId(String boxId) { return boxIds.contains(boxId); }
 
     /** Replaces all current boxIds (assumes caller sorted/deduped & respects capacity). */
-    public void setBoxIds(List<String> newBoxIds) {
+    public final void setBoxIds(List<String> newBoxIds) {
         boxIds.clear();
         boxIds.addAll(newBoxIds);
     }

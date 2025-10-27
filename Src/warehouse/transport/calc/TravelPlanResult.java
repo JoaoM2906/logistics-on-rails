@@ -24,10 +24,10 @@ public  class TravelPlanResult {
         this.totalKm = totalKm;
     }
 
-    public Station from() { return from; }
-    public Station to() { return to; }
-    public Locomotive locomotive() { return locomotive; }
-    public List<TripSectionResult> sections() { return sections; }
-    public double totalMinutes() { return totalMinutes; }
-    public double totalKm() { return totalKm; }
+    public final Station from() { return from; }
+    public final Station to() { return to; }
+    public final Locomotive locomotive() { return locomotive; }
+    public final List<TripSectionResult> sections() { return sections; }
+    public final double totalMinutes() { return totalMinutes; }
+    public final double totalKm() { return totalKm; }
 }

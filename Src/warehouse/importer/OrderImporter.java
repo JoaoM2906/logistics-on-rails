@@ -16,12 +16,12 @@ public class OrderImporter extends AbstractCsvImporter<Order> {
     }
 
     @Override
-    protected void addToData(Order order, WarehouseData data) {
+    protected final void addToData(Order order, WarehouseData data) {
         data.addOrder(order);
     }
 
     @Override
-    protected String normalizeDateTime(String dateTimeStr) {
+    protected final String normalizeDateTime(String dateTimeStr) {
         if (dateTimeStr.contains("T")) {
             return dateTimeStr.substring(0, 10); // Truncate to YYYY-MM-DD
         }
@@ -33,12 +33,12 @@ class OrderValidator implements Validator<Order>, AbstractCsvImporterValidator<O
     private AbstractCsvImporter<Order> importer;
 
     @Override
-    public void setImporter(AbstractCsvImporter<Order> importer) {
+    public final void setImporter(AbstractCsvImporter<Order> importer) {
         this.importer = importer;
     }
 
     @Override
-    public Order validateAndCreate(String[] fields, int lineNum, String filePath, List<String> errors) {
+    public final Order validateAndCreate(String[] fields, int lineNum, String filePath, List<String> errors) {
         if (!ValidationUtils.validateFieldCount(fields, 3, lineNum, filePath, errors)) return null;
         String orderId = fields[0].trim();
         LocalDate dueDate = ValidationUtils.parseOptionalDate(importer.normalizeDateTime(fields[1].trim()), "dueDate", lineNum, filePath, errors);

@@ -23,10 +23,10 @@ public class ReturnItem {
         this.expiryDate = expiryDate;
     }
 
-    public String getReturnId() { return returnId; }
-    public String getSku() { return sku; }
-    public int getQuantity() { return quantity; }
-    public String getReason() { return reason; }
-    public Instant getTimestamp() { return timestamp; }
-    public LocalDate getExpiryDate() { return expiryDate; }
+    public final String getReturnId() { return returnId; }
+    public final String getSku() { return sku; }
+    public final int getQuantity() { return quantity; }
+    public final String getReason() { return reason; }
+    public final Instant getTimestamp() { return timestamp; }
+    public final LocalDate getExpiryDate() { return expiryDate; }
 }

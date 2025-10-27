@@ -26,7 +26,7 @@ public class AuditLogger {
         this.logFile = logFile;
     }
 
-    public void logRestocked(String returnId, String sku, int qty, Instant timestamp) throws IOException {
+    public final void logRestocked(String returnId, String sku, int qty, Instant timestamp) throws IOException {
         String line = String.format(
                 "%s | returnId=%s | sku=%s | action=Restocked | qty=%d",
                 FMT.format(timestamp), returnId, sku, qty
@@ -34,7 +34,7 @@ public class AuditLogger {
         writeSorted(line);
     }
 
-    public void logDiscarded(String returnId, String sku, Instant timestamp) throws IOException {
+    public final void logDiscarded(String returnId, String sku, Instant timestamp) throws IOException {
         String line = String.format(
                 "%s | returnId=%s | sku=%s | action=Discarded",
                 FMT.format(timestamp), returnId, sku
@@ -42,7 +42,7 @@ public class AuditLogger {
         writeSorted(line);
     }
 
-    public void logPartial(String returnId, String sku, int qtyRestocked, int qtyDiscarded, Instant timestamp) throws IOException {
+    public final void logPartial(String returnId, String sku, int qtyRestocked, int qtyDiscarded, Instant timestamp) throws IOException {
         String line = String.format(
                 "%s | returnId=%s | sku=%s | action=Partially Restocked | qtyRestocked=%d | qtyDiscarded=%d",
                 FMT.format(timestamp), returnId, sku, qtyRestocked, qtyDiscarded

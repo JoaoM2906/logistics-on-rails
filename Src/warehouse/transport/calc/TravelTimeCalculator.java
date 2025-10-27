@@ -16,8 +16,8 @@ public  class TravelTimeCalculator {
      * Finds the direct connection linking the two stations (either direction) and computes the plan.
      * @throws IllegalArgumentException if no direct connection exists between A and B.
      */
-    public TravelPlanResult estimateDirect(Station a, Station b, Locomotive loco,
-                                           List<DirectConnection> connections) {
+    public final TravelPlanResult estimateDirect(Station a, Station b, Locomotive loco,
+                                                 List<DirectConnection> connections) {
         if (a == null || b == null) throw new IllegalArgumentException("stations cannot be null");
         if (loco == null) throw new IllegalArgumentException("locomotive cannot be null");
         if (connections == null || connections.isEmpty()) {

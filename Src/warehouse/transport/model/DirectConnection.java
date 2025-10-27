@@ -23,17 +23,17 @@ public class DirectConnection {
         this.segments = List.copyOf(new ArrayList<>(segments));
     }
 
-    public Station from() { return from; }
-    public Station to() { return to; }
-    public String lineName() { return lineName; }
-    public List<TrackSegment> segments() { return segments; }
+    public final Station from() { return from; }
+    public final Station to() { return to; }
+    public final String lineName() { return lineName; }
+    public final List<TrackSegment> segments() { return segments; }
 
     /** True if this connection links the two stations in either direction. */
-    public boolean matches(Station a, Station b) {
+    public final boolean matches(Station a, Station b) {
         return (from.equals(a) && to.equals(b)) || (from.equals(b) && to.equals(a));
     }
 
-    @Override public String toString() {
+    @Override public final String toString() {
         return lineName + ": " + from.name() + " → " + to.name();
     }
 }

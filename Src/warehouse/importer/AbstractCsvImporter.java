@@ -24,11 +24,11 @@ public abstract class AbstractCsvImporter<T> {
         }
     }
 
-    public String getFileName() {
+    public final String getFileName() {
         return fileName;
     }
 
-    public void importFile(String filePath, WarehouseData data, List<String> errors) throws IOException {
+    public final void importFile(String filePath, WarehouseData data, List<String> errors) throws IOException {
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
             reader.readLine(); // Skip header
             String line;
@@ -45,7 +45,6 @@ public abstract class AbstractCsvImporter<T> {
     }
 
     protected abstract void addToData(T validatedObject, WarehouseData data);
-
     protected String[] splitLine(String line) {
         String clean = (line == null) ? "" : line.replace("\uFEFF", "");
         // IMPORTANT: keep trailing empty columns

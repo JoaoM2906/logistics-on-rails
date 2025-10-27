@@ -22,7 +22,7 @@ public class AllocationRow {
         this.bayNumber = bayNumber;
     }
 
-    @Override public String toString() {
+    @Override public final String toString() {
         return String.format("%s line %d sku %s -> qty %d from box %s [%s/%d/%d]",
                 orderId, lineNo, sku, qty, boxId, warehouseId, aisleIndex, bayNumber);
     }

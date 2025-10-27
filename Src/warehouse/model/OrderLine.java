@@ -16,8 +16,18 @@ public class OrderLine {
         this.quantity = quantity;
     }
 
-    public String getOrderId() { return orderId; }
-    public int getLineNo() { return lineNo; }
-    public String getSku() { return sku; }
-    public int getQuantity() { return quantity; }
+    public final String getOrderId() { return orderId; }
+    public final int getLineNo() { return lineNo; }
+    public final String getSku() { return sku; }
+    public final int getQuantity() { return quantity; }
+
+    @Override
+    public String toString() {
+        return "OrderLine{" +
+                "orderId='" + orderId + '\'' +
+                ", lineNo=" + lineNo +
+                ", sku='" + sku + '\'' +
+                ", quantity=" + quantity +
+                '}';
+    }
 }

@@ -18,7 +18,7 @@ public class EligibilityRow {
         this.status = status;
     }
 
-    @Override public String toString() {
+    @Override public final String toString() {
         return String.format("%s line %d sku %s: requested=%d allocated=%d status=%s",
                 orderId, lineNo, sku, requestedQty, allocatedQty, status);
     }

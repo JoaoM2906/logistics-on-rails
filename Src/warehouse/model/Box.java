@@ -21,15 +21,15 @@ public class Box {
         this.expiryDate = expiryDate;
     }
 
-    public String getBoxId() {
+    public final String getBoxId() {
         return boxId;
     }
 
-    public String getSku() {
+    public final String getSku() {
         return sku;
     }
 
-    public int getQuantity() {
+    public final int getQuantity() {
         return quantity;
     }
 
@@ -37,7 +37,7 @@ public class Box {
 
 
     @Override
-    public String toString() {
+    public final String toString() {
         return "Box{" +
                 "boxId='" + boxId + '\'' +
                 ", sku='" + sku + '\'' +

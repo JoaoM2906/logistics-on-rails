@@ -17,7 +17,7 @@ public class OrderLineImporter extends AbstractCsvImporter<OrderLine> {
     }
 
     @Override
-    protected void addToData(OrderLine line, WarehouseData data) {
+    protected final void addToData(OrderLine line, WarehouseData data) {
         Order order = data.getOrders().get(line.getOrderId());
         if (order != null) {
             order.addLine(line);
@@ -27,7 +27,7 @@ public class OrderLineImporter extends AbstractCsvImporter<OrderLine> {
 
 class OrderLineValidator implements Validator<OrderLine> {
     @Override
-    public OrderLine validateAndCreate(String[] fields, int lineNum, String filePath, List<String> errors) {
+    public final OrderLine validateAndCreate(String[] fields, int lineNum, String filePath, List<String> errors) {
         if (!ValidationUtils.validateFieldCount(fields, 4, lineNum, filePath, errors)) return null;
         String orderId = fields[0].trim();
         Integer lineNo = ValidationUtils.parsePositiveInteger(fields[1].trim(), "lineNo", lineNum, filePath, errors);

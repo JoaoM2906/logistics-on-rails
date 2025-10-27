@@ -19,12 +19,12 @@ public class ReturnImporter extends AbstractCsvImporter<ReturnItem> {
     }
 
     @Override
-    protected void addToData(ReturnItem returnItem, WarehouseData data) {
+    protected final void addToData(ReturnItem returnItem, WarehouseData data) {
         data.addReturn(returnItem);
     }
 
     @Override
-    protected String normalizeDateTime(String dateTimeStr) {
+    protected final String normalizeDateTime(String dateTimeStr) {
         return dateTimeStr; // Pass through for Instant parsing
     }
 }
@@ -33,12 +33,12 @@ class ReturnValidator implements Validator<ReturnItem>, AbstractCsvImporterValid
     private AbstractCsvImporter<ReturnItem> importer;
 
     @Override
-    public void setImporter(AbstractCsvImporter<ReturnItem> importer) {
+    public final void setImporter(AbstractCsvImporter<ReturnItem> importer) {
         this.importer = importer;
     }
 
     @Override
-    public ReturnItem validateAndCreate(String[] fields, int lineNum, String filePath, List<String> errors) {
+    public final ReturnItem validateAndCreate(String[] fields, int lineNum, String filePath, List<String> errors) {
         if (!ValidationUtils.validateFieldCount(fields, 6, lineNum, filePath, errors)) return null;
 
         String returnId = fields[0].trim();

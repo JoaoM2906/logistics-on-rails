@@ -22,12 +22,12 @@ public class PickingLine {
         this.weightKg = qty * unitWeightKg;
     }
 
-    public String getOrderId() { return orderId; }
-    public int getLineNo() { return lineNo; }
-    public String getSku() { return sku; }
-    public int getQty() { return qty; }
-    public String getBoxId() { return boxId; }
-    public int getAisle() { return aisle; }
-    public int getBay() { return bay; }
-    public double getWeightKg() { return weightKg; }
+    public final String getOrderId() { return orderId; }
+    public final int getLineNo() { return lineNo; }
+    public final String getSku() { return sku; }
+    public final int getQty() { return qty; }
+    public final String getBoxId() { return boxId; }
+    public final int getAisle() { return aisle; }
+    public final int getBay() { return bay; }
+    public final double getWeightKg() { return weightKg; }
 }

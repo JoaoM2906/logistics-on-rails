@@ -15,9 +15,9 @@ public class Locomotive {
         this.maxSpeedKph = maxSpeedKph;
     }
 
-    public String id() { return id; }
-    public String model() { return model; }
-    public double maxSpeedKph() { return maxSpeedKph; }
+    public final String id() { return id; }
+    public final String model() { return model; }
+    public final double maxSpeedKph() { return maxSpeedKph; }
 
-    @Override public String toString() { return model + " (" + id + "), vmax=" + maxSpeedKph + " km/h"; }
+    @Override public final String toString() { return model + " (" + id + "), vmax=" + maxSpeedKph + " km/h"; }
 }

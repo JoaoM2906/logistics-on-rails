@@ -22,7 +22,7 @@ public class RestockService {
      * @param qtyToRestock quantity to insert as a new box
      * @throws Exception if inserter fails
      */
-    public void restock(ReturnItem r, int qtyToRestock) throws Exception {
+    public final void restock(ReturnItem r, int qtyToRestock) throws Exception {
         String boxId = "RET-" + r.getReturnId();
         Instant now = Instant.now();
         LocalDate expiry = r.getExpiryDate();

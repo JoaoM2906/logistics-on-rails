@@ -15,22 +15,32 @@ public class TrolleyBatch {
         this.usedKg = 0.0;
     }
 
-    public boolean canFit(double weightKg) {
+    public final boolean canFit(double weightKg) {
         return usedKg + weightKg <= capacityKg + 1e-9;
     }
 
-    public void addLine(PickingLine line) {
+    public final void addLine(PickingLine line) {
         this.lines.add(line);
         this.usedKg += line.getWeightKg();
     }
 
-    public double utilisation() {
+    public final double utilisation() {
         if (capacityKg <= 0) return 0.0;
         return usedKg / capacityKg;
     }
 
-    public int getId() { return id; }
-    public double getCapacityKg() { return capacityKg; }
-    public double getUsedKg() { return usedKg; }
-    public List<PickingLine> getLines() { return lines; }
+    public final int getId() { return id; }
+    public final double getCapacityKg() { return capacityKg; }
+    public final double getUsedKg() { return usedKg; }
+    public final List<PickingLine> getLines() { return lines; }
+
+    @Override
+    public String toString() {
+        return "TrolleyBatch{" +
+                "id=" + id +
+                ", capacityKg=" + capacityKg +
+                ", usedKg=" + usedKg +
+                ", lines=" + lines +
+                '}';
+    }
 }

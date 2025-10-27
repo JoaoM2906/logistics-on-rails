@@ -16,11 +16,11 @@ public  class WarehouseDataHolder {
         return INSTANCE;
     }
 
-    public WarehouseData getData() {
+    public final WarehouseData getData() {
         return data;
     }
 
-    public List<String> getErrors() {
+    public final List<String> getErrors() {
         return Collections.emptyList(); // Errors handled by importers
     }
 }

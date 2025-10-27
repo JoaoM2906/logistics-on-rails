@@ -14,11 +14,11 @@ public  class TripSectionResult {
         this.minutes = minutes;
     }
 
-    public TrackSegment segment() { return segment; }
-    public double speedUsedKph() { return speedUsedKph; }
-    public double minutes() { return minutes; }
+    public final TrackSegment segment() { return segment; }
+    public final double speedUsedKph() { return speedUsedKph; }
+    public final double minutes() { return minutes; }
 
-    @Override public String toString() {
+    @Override public final String toString() {
         return segment.name() + " | v=" + speedUsedKph + " km/h | t=" + String.format("%.2f", minutes) + " min";
     }
 }

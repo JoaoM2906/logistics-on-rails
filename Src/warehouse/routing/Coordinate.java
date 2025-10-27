@@ -11,15 +11,15 @@ public class Coordinate {
         this.bay = bay;
     }
 
-    public int aisle() { return aisle; }
-    public int bay() { return bay; }
+    public final int aisle() { return aisle; }
+    public final int bay() { return bay; }
 
     /** Distance per USEI04: spacing between aisles is 3; no return to entrance. */
-    public int distanceTo(Coordinate other) {
+    public final int distanceTo(Coordinate other) {
         if (other == null) throw new IllegalArgumentException("other cannot be null");
         if (this.aisle == other.aisle) return Math.abs(this.bay - other.bay);
         return this.bay + Math.abs(this.aisle - other.aisle) * 3 + other.bay;
     }
 
-    @Override public String toString() { return "(" + aisle + "," + bay + ")"; }
+    @Override public final String toString() { return "(" + aisle + "," + bay + ")"; }
 }

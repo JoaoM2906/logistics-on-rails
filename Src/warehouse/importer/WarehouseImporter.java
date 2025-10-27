@@ -25,7 +25,7 @@ public class WarehouseImporter {
         importers.add(new ReturnImporter());
     }
 
-    public List<String> importAll(String directoryPath) throws IOException {
+    public final List<String> importAll(String directoryPath) throws IOException {
         WarehouseData data = WarehouseDataHolder.getInstance().getData();
         data.clear();
         List<String> errors = new ArrayList<>();
@@ -53,7 +53,7 @@ public class WarehouseImporter {
         return errors;
     }
 
-    public WarehouseData getData() {
+    public final WarehouseData getData() {
         return WarehouseDataHolder.getInstance().getData();
     }
 }
