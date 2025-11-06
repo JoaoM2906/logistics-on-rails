@@ -94,7 +94,7 @@ public class Main {
                     displayReport();
                     break;
                 case "3":
-                    UnloadWagons();
+                    unloadWagons();
                     break;
                 case "4":
                     performDispatch(scanner);
@@ -178,22 +178,111 @@ public class Main {
             allErrors.add("ERROR: Import failed: " + e.getMessage());
         }
     }
-
-    private static void UnloadWagons() {
-        WarehouseOperations ops = new WarehouseOperations();
-        ops.unloadWagons();
-
-        System.out.println("\n=== Bay state after unload ===");
-        for (Bay bay : data.getBays()) {
-            System.out.println("Bay " + bay.getBayNumber() + " (" + bay.getAisleIndex() + "): " + bay.getBoxIds()
-                    + " [SKU=" + bay.getSku() + "]");
+    /**
+     * Prompts the user for a string input.
+     *
+     * @param scanner Scanner object
+     * @param message Message to display
+     * @return User input as string
+     */
+    private static String promptString(Scanner scanner, String message) {
+        System.out.print(message);
+        return scanner.nextLine().trim();
+    }
+    /**
+     * Prompts the user for an integer input.
+     *
+     * @param scanner Scanner object
+     * @param message Message to display
+     * @return User input as integer, -1 if invalid
+     */
+    private static int promptInt(Scanner scanner, String message) {
+        System.out.print(message);
+        try {
+            return Integer.parseInt(scanner.nextLine().trim());
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid number. Aborting operation.");
+            return -1;
         }
     }
 
+
+    /**
+     * Prompts and performs unloading of wagons.
+     */
+    private static void unloadWagons() {
+        WarehouseOperations ops = new WarehouseOperations();
+        ops.unloadWagons();
+        System.out.println("\n=== Bay state after unload ===");
+        printBayState();
+    }
+
+    /**
+     * Prints the current state of all bays.
+     */
+    private static void printBayState() {
+        for (Bay bay : data.getBays()) {
+            System.out.println("Bay " + bay.getBayNumber() + " (" + bay.getAisleIndex() + "): "
+                    + bay.getBoxIds() + " [SKU=" + bay.getSku() + "]");
+        }
+    }
+
+    /**
+     * Performs dispatch of boxes for a given SKU and quantity.
+     *
+     * @param scanner Scanner object for user input
+     */
+    private static void performDispatch(Scanner scanner) {
+        WarehouseOperations ops = new WarehouseOperations();
+
+        String sku = promptString(scanner, "Enter SKU to dispatch: ");
+        int qty = promptInt(scanner, "Enter quantity to dispatch: ");
+        if (qty < 0) return;
+
+        List<String> dispatched = ops.dispatch(sku, qty);
+
+        if (dispatched.isEmpty()) {
+            System.out.println("No boxes dispatched. Check SKU or stock.");
+        } else {
+            System.out.println("Dispatched boxes: " + dispatched);
+        }
+
+        System.out.println("\n=== Bay state after dispatch ===");
+        printBayState();
+    }
+
+    /**
+     * Performs relocation of a box to a new bay and aisle.
+     *
+     * @param scanner Scanner object for user input
+     */
+    private static void performRelocate(Scanner scanner) {
+        WarehouseOperations ops = new WarehouseOperations();
+
+        String boxId = promptString(scanner, "Enter Box ID to relocate: ");
+        int newAisle = promptInt(scanner, "Enter new aisle index: ");
+        if (newAisle < 0) return;
+        int newBay = promptInt(scanner, "Enter new bay number: ");
+        if (newBay < 0) return;
+
+        boolean success = ops.relocateBox(boxId, newAisle, newBay);
+        if (success) {
+            System.out.println("Box " + boxId + " relocated successfully.");
+        } else {
+            System.out.println("Failed to relocate box " + boxId + ". Check identifiers.");
+        }
+
+        System.out.println("\n=== Bay state after relocate ===");
+        printBayState();
+    }
+
+    /**
+     * Displays the import report and errors.
+     */
     private static void displayReport() {
-        WarehouseData data = WarehouseDataHolder.getInstance().getData();
         System.out.println("\n=== Import Report ===");
-        System.out.println("Date: " + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+        System.out.println("Date: " + java.time.LocalDateTime.now()
+                .format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME));
         System.out.println("Total Items Imported:");
         System.out.println("  Items: " + data.getItems().size());
         System.out.println("  Bays: " + data.getBays().size());
@@ -210,73 +299,6 @@ public class Main {
             System.out.println("No errors encountered.");
         }
         System.out.println("====================\n");
-    }
-
-    private static void performDispatch(Scanner scanner) {
-        WarehouseOperations ops = new WarehouseOperations();
-
-        System.out.print("Enter SKU to dispatch: ");
-        String sku = scanner.nextLine().trim();
-
-        System.out.print("Enter quantity to dispatch: ");
-        int qty;
-        try {
-            qty = Integer.parseInt(scanner.nextLine().trim());
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid number. Aborting dispatch.");
-            return;
-        }
-
-        List<String> dispatched = ops.dispatch(sku, qty);
-        if (dispatched.isEmpty()) {
-            System.out.println("No boxes dispatched. Check SKU or stock.");
-        } else {
-            System.out.println("Dispatched boxes: " + dispatched);
-        }
-
-        System.out.println("\n=== Bay state after dispatch ===");
-        for (Bay bay : data.getBays()) {
-            System.out.println("bay " + bay.getBayNumber() + " (" + bay.getAisleIndex() + "): "
-                    + bay.getBoxIds() + " [SKU=" + bay.getSku() + "]");
-        }
-    }
-
-    private static void performRelocate(Scanner scanner) {
-        WarehouseOperations ops = new WarehouseOperations();
-
-        System.out.print("Enter Box ID to relocate: ");
-        String boxId = scanner.nextLine().trim();
-
-        System.out.print("Enter new aisle index: ");
-        int newAisle;
-        try {
-            newAisle = Integer.parseInt(scanner.nextLine().trim());
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid aisle number.");
-            return;
-        }
-
-        System.out.print("Enter new bay number: ");
-        int newBay;
-        try {
-            newBay = Integer.parseInt(scanner.nextLine().trim());
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid bay number.");
-            return;
-        }
-
-        boolean success = ops.relocateBox(boxId, newAisle, newBay);
-        if (success) {
-            System.out.println("Box " + boxId + " relocated successfully.");
-        } else {
-            System.out.println("Failed to relocate box " + boxId + ". Check identifiers.");
-        }
-
-        System.out.println("\n=== Bay state after relocate ===");
-        for (Bay bay : data.getBays()) {
-            System.out.println("bay " + bay.getBayNumber() + " (" + bay.getAisleIndex() + "): "
-                    + bay.getBoxIds() + " [SKU=" + bay.getSku() + "]");
-        }
     }
 
     private static void planOrdersMenu(Scanner scanner) {

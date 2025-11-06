@@ -32,9 +32,11 @@ public class Bay {
         boxIds.add(boxId);
         return true;
     }
-    public final String removeBoxId(int index) {
-        if (index < 0 || index >= boxIds.size()) return null;
-        return boxIds.remove(index);
+    public final boolean removeBoxId(String boxId) {
+        if (boxId == null || boxId.isEmpty()) {
+            return false; // invalid ID
+        }
+        return boxIds.remove(boxId);
     }
 
 
