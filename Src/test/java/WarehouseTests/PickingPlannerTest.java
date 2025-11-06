@@ -1,3 +1,4 @@
+package WarehouseTests;
 
 import org.junit.jupiter.api.Test;
 import warehouse.planning.*;

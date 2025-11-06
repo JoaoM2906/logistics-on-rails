@@ -1,4 +1,4 @@
-package Src.test.java;
+package WarehouseTests;
 
 import warehouse.planning.AllocationPlanner;
 import warehouse.planning.EligibilityStatus;

@@ -1,3 +1,5 @@
+package WarehouseTests;
+
 import warehouse.routing.Coordinate;
 import warehouse.routing.PickStop;
 import org.junit.jupiter.api.*;
