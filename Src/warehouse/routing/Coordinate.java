@@ -17,7 +17,8 @@ public class Coordinate {
     /** Distance per USEI04: spacing between aisles is 3; no return to entrance. */
     public final int distanceTo(Coordinate other) {
         if (other == null) throw new IllegalArgumentException("other cannot be null");
-        if (this.aisle == other.aisle) return Math.abs(this.bay - other.bay);
+        if (this.aisle == other.aisle)
+            return Math.abs(this.bay - other.bay);
         return this.bay + Math.abs(this.aisle - other.aisle) * 3 + other.bay;
     }
 

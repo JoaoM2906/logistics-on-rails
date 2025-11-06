@@ -148,6 +148,12 @@ width
 code
 }
 
+class Order {
+}
+
+class OrderLine{
+}
+
 
 RailLine "1" --> "1..*" Train : "can be used by"
 RailLine "1" --> "1..*" LineSegment : "contains"
