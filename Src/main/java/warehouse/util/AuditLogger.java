@@ -9,7 +9,7 @@ import java.util.*;
 
 /**
  * Handles audit logging for inspected returns (US05).
- * Each entry is timestamped (from returns.csv) and stored in chronological order (newest → oldest).
+ * Each entry is timestamped with the current date/time when the log is written, and stored in chronological order (oldest → newest).
  */
 public class AuditLogger {
     private final String logFile;
@@ -26,7 +26,8 @@ public class AuditLogger {
         this.logFile = logFile;
     }
 
-    public final void logRestocked(String returnId, String sku, int qty, Instant timestamp) throws IOException {
+    public final void logRestocked(String returnId, String sku, int qty) throws IOException {
+        Instant timestamp = Instant.now();
         String line = String.format(
                 "%s | returnId=%s | sku=%s | action=Restocked | qty=%d",
                 FMT.format(timestamp), returnId, sku, qty
@@ -34,7 +35,8 @@ public class AuditLogger {
         writeSorted(line);
     }
 
-    public final void logDiscarded(String returnId, String sku, Instant timestamp) throws IOException {
+    public final void logDiscarded(String returnId, String sku) throws IOException {
+        Instant timestamp = Instant.now();
         String line = String.format(
                 "%s | returnId=%s | sku=%s | action=Discarded",
                 FMT.format(timestamp), returnId, sku
@@ -42,7 +44,8 @@ public class AuditLogger {
         writeSorted(line);
     }
 
-    public final void logPartial(String returnId, String sku, int qtyRestocked, int qtyDiscarded, Instant timestamp) throws IOException {
+    public final void logPartial(String returnId, String sku, int qtyRestocked, int qtyDiscarded) throws IOException {
+        Instant timestamp = Instant.now();
         String line = String.format(
                 "%s | returnId=%s | sku=%s | action=Partially Restocked | qtyRestocked=%d | qtyDiscarded=%d",
                 FMT.format(timestamp), returnId, sku, qtyRestocked, qtyDiscarded
@@ -50,8 +53,8 @@ public class AuditLogger {
         writeSorted(line);
     }
 
-//    /**
-//     * Reads the existing audit log, adds the new line, sorts it by timestamp (newest → oldest),
+    //    /**
+//     * Reads the existing audit log, adds the new line, sorts it by timestamp (oldest → newest),
 //     * and overwrites the log file.
 //     */
     private synchronized void writeSorted(String newLine) throws IOException {
@@ -77,7 +80,7 @@ public class AuditLogger {
             if (ta == null && tb == null) return 0;
             if (ta == null) return 1;
             if (tb == null) return -1;
-            return tb.compareTo(ta);
+            return ta.compareTo(tb);
         });
 
         // Rewrite file
@@ -88,8 +91,8 @@ public class AuditLogger {
             }
         }
 
-        // Show the newest entry in console
-        System.out.println(newLine);
+        // Removed: Show the newest entry in console
+        // System.out.println(newLine);
     }
 
     /**
