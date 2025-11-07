@@ -194,7 +194,10 @@ Gauge "1" --> "1..*" Train: "is compatible with"
 Gauge "1" --> "1..*" LocomotiveModel: "is compatible with"
 Gauge "1" --> "1..*" WagonModel: "is compatible with"
 Company "1" --> "1..*" Location: "is located at"
-
+Order "1" --> "1..*" OrderLine: "can contain"
+OrderLine "1" --> "1..*" Order: "belongs to"
+OrderLine "1" --> "1..*" Item: "has"
+Warehouse "1" --> "1..*" Order: "arrives"
 
 ' Inheritance
 WagonModel <|-- WagonType
