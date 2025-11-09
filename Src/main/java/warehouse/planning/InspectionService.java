@@ -50,12 +50,12 @@ public class InspectionService {
         try {
             if (reason.contains("expired") ||
                     (expiry != null && expiry.isBefore(now.atZone(java.time.ZoneId.systemDefault()).toLocalDate()))) {
-                auditLogger.logDiscarded(returnId, sku, r.getTimestamp());
+                auditLogger.logDiscarded(returnId, sku);
                 return;
             }
 
             if (reason.contains("damaged")) {
-                auditLogger.logDiscarded(returnId, sku, r.getTimestamp());
+                auditLogger.logDiscarded(returnId, sku);
                 return;
             }
 
@@ -65,10 +65,10 @@ public class InspectionService {
                 if (restockQty > 0) {
                     restockService.restock(r, restockQty);
                 }
-                auditLogger.logPartial(returnId, sku, restockQty, discardQty, r.getTimestamp());
+                auditLogger.logPartial(returnId, sku, restockQty, discardQty);
             } else {
                 restockService.restock(r, qty);
-                auditLogger.logRestocked(returnId, sku, qty, r.getTimestamp());
+                auditLogger.logRestocked(returnId, sku, qty);
             }
 
         } catch (IOException io) {
