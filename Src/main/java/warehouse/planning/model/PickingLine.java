@@ -8,7 +8,8 @@ public class PickingLine {
     private final String boxId;
     private final int aisle;
     private final int bay;
-    private final double weightKg;
+    private final double unitWeightKg;
+    private final double totalWeightKg;
 
     public PickingLine(String orderId, int lineNo, String sku, int qty,
                        String boxId, int aisle, int bay, double unitWeightKg) {
@@ -19,15 +20,32 @@ public class PickingLine {
         this.boxId = boxId;
         this.aisle = aisle;
         this.bay = bay;
-        this.weightKg = qty * unitWeightKg;
+        this.unitWeightKg = unitWeightKg;
+        this.totalWeightKg = qty * unitWeightKg;
     }
 
-    public final String getOrderId() { return orderId; }
-    public final int getLineNo() { return lineNo; }
-    public final String getSku() { return sku; }
-    public final int getQty() { return qty; }
-    public final String getBoxId() { return boxId; }
-    public final int getAisle() { return aisle; }
-    public final int getBay() { return bay; }
-    public final double getWeightKg() { return weightKg; }
+    public String getOrderId() { return orderId; }
+    public int getLineNo() { return lineNo; }
+    public String getSku() { return sku; }
+    public int getQty() { return qty; }
+    public String getBoxId() { return boxId; }
+    public int getAisle() { return aisle; }
+    public int getBay() { return bay; }
+    public double getUnitWeightKg() { return unitWeightKg; }
+    public double getTotalWeightKg() { return totalWeightKg; }
+
+    @Override
+    public String toString() {
+        return "PickingLine{" +
+                "orderId='" + orderId + '\'' +
+                ", lineNo=" + lineNo +
+                ", sku='" + sku + '\'' +
+                ", qty=" + qty +
+                ", boxId='" + boxId + '\'' +
+                ", aisle=" + aisle +
+                ", bay=" + bay +
+                ", unitWeightKg=" + unitWeightKg +
+                ", totalWeightKg=" + totalWeightKg +
+                '}';
+    }
 }
