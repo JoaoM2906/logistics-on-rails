@@ -8,9 +8,7 @@ import warehouse.Domain.Bay;
 import warehouse.planning.*;
 import warehouse.planning.adapter.AllocationRowView;
 import warehouse.planning.adapter.AllocationView;
-import warehouse.planning.model.PickingLine;
-import warehouse.planning.model.PickingPlan;
-import warehouse.planning.model.TrolleyBatch;
+import warehouse.planning.model.*;
 import warehouse.util.AuditLogger;
 import warehouse.util.WarehouseData;
 import warehouse.util.WarehouseDataHolder;
@@ -138,11 +136,17 @@ public class Main {
             }
         }
 
-        Path relativeDir = Paths.get(System.getProperty("user.dir"), "Src", "warehouse", "Cargo Handling").toAbsolutePath();
+        Path projectRoot = Paths.get("").toAbsolutePath();
+        List<Path> candidates = new ArrayList<>();
+        candidates.add(projectRoot.resolve(Paths.get("Src", "main", "java", "warehouse", "data", "csv", "Cargo Handling")));
+        candidates.add(projectRoot.resolve(Paths.get("Src", "main", "java", "warehouse", "Cargo Handling")));
+        candidates.add(projectRoot.resolve("Cargo Handling"));
 
-        if (Files.isDirectory(relativeDir)) {
-            System.out.println("Using project-relative path: " + relativeDir);
-            return relativeDir.toString();
+        for (Path candidate : candidates) {
+            if (Files.isDirectory(candidate)) {
+                System.out.println("Using project data directory: " + candidate);
+                return candidate.toString();
+            }
         }
 
         // Fallback — ask manually if not found
@@ -151,8 +155,8 @@ public class Main {
             System.out.println("No directory path found automatically.");
             System.out.println("Current working directory: " + Paths.get(".").toAbsolutePath());
             System.out.print("Please enter the full path to the 'Cargo Handling' directory " +
-                    "(e.g., /home/user/sem3-pi-25-26-033-repo/Src.main.warehouse/Cargo Handling or " +
-                    "C:\\Users\\user\\sem3-pi-25-26-033-repo\\Src.main.warehouse\\Cargo Handling): ");
+                    "(e.g., /home/user/sem3-pi-25-26-g033-repo/Src/main/java/warehouse/data/csv/Cargo Handling or " +
+                    "C:\\Users\\user\\sem3-pi-25-26-g033-repo\\Src\\main\\java\\warehouse\\data\\csv\\Cargo Handling): ");
             path = scanner.nextLine().trim();
 
             if (!path.isEmpty()) {
@@ -389,10 +393,12 @@ public class Main {
         for (PackingHeuristic heuristic : all) {
             System.out.printf("%n=== Picking Plan — %s / %s ===%n", heuristic, policy);
             try {
-                PickingPlan plan = pickingPlanner.plan(views, unitWeightFn, capKg, heuristic, policy);
-                printPickingPlan(plan, heuristic, policy);
+                PickingResult result = pickingPlanner.plan(views, unitWeightFn, capKg, heuristic, policy);
+                printPickingPlan(result, heuristic, policy);
+                PickingPlan plan = result.getPlan();
+
                 double totalWeight = 0.0;
-                for (TrolleyBatch tb : plan.getTrolleys()) {
+                for (final TrolleyBatch tb : plan.getTrolleys()) {
                     totalWeight += tb.getUsedKg();
                 }
                 int lowerBound = (int) Math.ceil(totalWeight / capKg);
@@ -414,17 +420,28 @@ public class Main {
         }
     }
 
-    private static void printPickingPlan(PickingPlan plan, PackingHeuristic heuristic, SplitPolicy policy) {
+    private static void printPickingPlan(PickingResult result, PackingHeuristic heuristic, SplitPolicy policy) {
+        PickingPlan plan = result.getPlan();
         System.out.println("Heuristic: " + heuristic + " | Policy: " + policy);
         System.out.println("Trolleys: " + plan.getTrolleyCount());
-        for (TrolleyBatch tb : plan.getTrolleys()) {
+        for (final TrolleyBatch tb : plan.getTrolleys()) {
             System.out.printf("Trolley #%d  used=%.2f/%.2f kg  (%.0f%%)%n",
                     tb.getId(), tb.getUsedKg(), tb.getCapacityKg(), tb.utilisation() * 100.0);
             for (PickingLine pl : tb.getLines()) {
-                System.out.printf("  Order %s  Line %d  SKU %s  box %s  A/B %d/%d  qty %d  weight=%.2f%n",
+                System.out.printf("  Order %s  Line %d  SKU %s  box %s  A/B %d/%d  qty %d  unit=%.2fkg total=%.2fkg%n",
                         pl.getOrderId(), pl.getLineNo(), pl.getSku(), pl.getBoxId(),
-                        pl.getAisle(), pl.getBay(), pl.getQty(), pl.getWeightKg());
+                        pl.getAisle(), pl.getBay(), pl.getQty(),
+                        pl.getUnitWeightKg(), pl.getTotalWeightKg());
             }
+        }
+        PlanDiagnostics diagnostics = result.getDiagnostics();
+        if (diagnostics.hasUnschedulables()) {
+            System.out.println("Unschedulable rows:");
+            diagnostics.unschedulables().forEach(row -> System.out.println("  " + row));
+        }
+        if (diagnostics.hasDeferredAllocations()) {
+            System.out.println("Deferred allocations:");
+            diagnostics.deferredAllocations().forEach(entry -> System.out.println("  " + entry));
         }
     }
 
@@ -504,9 +521,9 @@ public class Main {
 
         // 4) Build a picking plan (US03). If impossible, do not crash.
         PickingPlanner pickingPlanner = new PickingPlanner();
-        PickingPlan plan;
+        PickingResult result;
         try {
-            plan = pickingPlanner.plan(views, unitWeightFn, capKg, heuristic, policy);
+            result = pickingPlanner.plan(views, unitWeightFn, capKg, heuristic, policy);
         } catch (IllegalStateException ex) {
             System.out.println("Unable to build picking plan for US04: " + ex.getMessage());
             System.out.println("Tip: Increase trolley capacity or change heuristic/policy.");
@@ -515,6 +532,8 @@ public class Main {
             System.out.println("Unexpected error while building picking plan: " + ex.getMessage());
             return;
         }
+        PickingPlan plan = result.getPlan();
+
 
         System.out.println("\n=== US04: Pick Path Sequencing ===");
 
@@ -529,7 +548,7 @@ public class Main {
         int shown = 0;
         int totalTrolleys = plan.getTrolleyCount();
 
-        for (TrolleyBatch tb : plan.getTrolleys()) {
+        for (final TrolleyBatch tb : plan.getTrolleys()) {
             try {
                 // Compute both path strategies
                 PickPathResult ascRes =
