@@ -40,7 +40,7 @@ public class AllocationPlanner {
     private final Set<String> lockedBoxes = new HashSet<>();
 
     public AllocationPlanner() {
-        this.data = WarehouseDataHolder.getInstance().getData();
+        data = WarehouseDataHolder.getInstance().getData();
     }
 
     /**
