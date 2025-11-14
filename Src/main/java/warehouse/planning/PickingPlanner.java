@@ -3,6 +3,10 @@ package warehouse.planning;
 import warehouse.planning.adapter.AllocationView;
 import warehouse.planning.model.PickingLine;
 import warehouse.planning.model.PickingPlan;
+import warehouse.planning.model.PickingResult;
+import warehouse.planning.model.PlanDiagnostics;
+import warehouse.planning.model.PlanDiagnostics.DeferredAllocation;
+import warehouse.planning.model.PlanDiagnostics.UnschedulableRow;
 import warehouse.planning.model.TrolleyBatch;
 
 import java.util.*;
@@ -20,23 +24,20 @@ public class PickingPlanner {
 
     private static final double EPS = 1e-9;
 
-    public final PickingPlan plan(List<? extends AllocationView> allocations,
-                                  ToDoubleFunction<String> unitWeightFn,
-                                  double trolleyCapacityKg,
-                                  PackingHeuristic heuristic,
-                                  SplitPolicy splitPolicy) {
+    public PickingResult plan(List<? extends AllocationView> allocations,
+                                    ToDoubleFunction<String> unitWeightFn,
+                                    double trolleyCapacityKg,
+                                    PackingHeuristic heuristic,
+                                    SplitPolicy splitPolicy) {
 
-        if (trolleyCapacityKg <= 0) throw new IllegalArgumentException("trolleyCapacityKg deve ser > 0");
+        if (trolleyCapacityKg <= 0) throw new IllegalArgumentException("trolleyCapacityKg must be > 0");
         Objects.requireNonNull(allocations, "allocations");
         Objects.requireNonNull(unitWeightFn, "unitWeightFn");
         Objects.requireNonNull(heuristic, "heuristic");
         Objects.requireNonNull(splitPolicy, "splitPolicy");
 
-        System.out.println("DEBUG PickingPlanner v3 — splitPolicy=" + splitPolicy + ", heuristic=" + heuristic);
-
-
-        final List<PickingPlan.UnschedulableRow> unschedulables = new ArrayList<>();
-        final List<PickingPlan.DeferredSkip> deferredSkips = new ArrayList<>();
+        final List<UnschedulableRow> unschedulables = new ArrayList<>();
+        final List<DeferredAllocation> deferredAllocations = new ArrayList<>();
 
         // 1) Map allocations -> PlanItems (and collect "unschedulable" in DEFER)
         final List<PlanItem> items = allocations.stream().map(av -> {
@@ -54,11 +55,7 @@ public class PickingPlanner {
                     if (splitPolicy == SplitPolicy.DEFER) {
                         double totalW = uw * av.qty();
                         if (totalW > trolleyCapacityKg + EPS) {
-                            System.out.printf(
-                                    "[US03] unschedulable in DEFER (row weight > capacity): order=%s line=%d sku=%s box=%s qty=%d weight=%.2f cap=%.2f%n",
-                                    av.orderId(), av.lineNo(), av.sku(), av.boxId(), av.qty(), totalW, trolleyCapacityKg
-                            );
-                            unschedulables.add(new PickingPlan.UnschedulableRow(
+                            unschedulables.add(new UnschedulableRow(
                                     av.orderId(), av.lineNo(), av.boxId(), av.sku(), av.qty(), totalW, trolleyCapacityKg
                             ));
                             return null; // this item is outside the packing
@@ -70,24 +67,7 @@ public class PickingPlanner {
                 .collect(Collectors.toList());
 
         // 2) Sorting by heuristics
-        final List<PlanItem> ordered;
-        switch (heuristic) {
-            case FF:
-                ordered = items; // maintain input order
-                break;
-            case FFD:
-            case BFD:
-                ordered = items.stream()
-                        .sorted(Comparator
-                                .comparingDouble(PlanItem::totalWeight).reversed()
-                                .thenComparing(pi -> pi.av.orderId())
-                                .thenComparingInt(pi -> pi.av.lineNo())
-                                .thenComparing(pi -> pi.av.boxId()))
-                        .collect(Collectors.toList());
-                break;
-            default:
-                throw new IllegalStateException("Unknown heuristic: " + heuristic);
-        }
+        final List<PlanItem> ordered = orderPlanItems(items, heuristic);
 
         // 3) Construction of the plan
         final List<TrolleyBatch> trolleys = new ArrayList<>();
@@ -112,11 +92,7 @@ public class PickingPlanner {
                 TrolleyBatch tb = chooseTrolley(trolleys, w, heuristic);
                 if (tb == null) {
                     // No current trolley can take the entire allocation => open a new one and register "skipped"
-                    System.out.printf(
-                            "[US03] skipped due to capacity: order=%s line=%d sku=%s box=%s qty=%d weight=%.2f -> new trolley%n",
-                            av.orderId(), av.lineNo(), av.sku(), av.boxId(), av.qty(), w
-                    );
-                    deferredSkips.add(new PickingPlan.DeferredSkip(
+                    deferredAllocations.add(new DeferredAllocation(
                             av.orderId(), av.lineNo(), av.boxId(), av.sku(), av.qty(), w, nextTrolleyId
                     ));
                     tb = new TrolleyBatch(nextTrolleyId++, trolleyCapacityKg);
@@ -163,12 +139,6 @@ public class PickingPlanner {
                     throw new IllegalStateException(msg);
                 }
 
-                // LOG of "partial allocation" — only when we actually split the row
-                if (q < remaining) {
-                    logPartial(av.orderId(), av.lineNo(), av.sku(), av.boxId(),
-                            q, remaining - q, tbPartial.getId(), item.unitWeight);
-                }
-
                 tbPartial.addLine(toPickingLine(item, q));
                 remaining -= q;
             }
@@ -186,18 +156,9 @@ public class PickingPlanner {
             }
         }
 
-        // 5) Report “unschedulable in DEFER” (console)
-        if (!unschedulables.isEmpty()) {
-            System.out.println();
-            System.out.println("=== Unschedulable in DEFER (row weight > trolley capacity) ===");
-            for (PickingPlan.UnschedulableRow r : unschedulables) {
-                System.out.printf("order=%s line=%d box=%s sku=%s qty=%d weight=%.2fkg > cap=%.2fkg%n",
-                        r.getOrderId(), r.getLineNo(), r.getBoxId(), r.getSku(), r.getQty(), r.getWeightKg(), r.getCapacityKg());
-            }
-        }
-
-
-        return new PickingPlan(trolleys, splitPolicy == SplitPolicy.DEFER, unschedulables, deferredSkips);
+        PickingPlan plan = new PickingPlan(trolleys, splitPolicy == SplitPolicy.DEFER);
+        PlanDiagnostics diagnostics = new PlanDiagnostics(unschedulables, deferredAllocations);
+        return new PickingResult(plan, diagnostics);
     }
 
     // ===== Helpers =====
@@ -208,6 +169,43 @@ public class PickingPlanner {
         PlanItem(AllocationView av, double unitWeight) { this.av = av; this.unitWeight = unitWeight; }
         final double totalWeight() { return av.qty() * unitWeight; }
     }
+
+    /**
+     * Ordena as linhas de planeamento de acordo com a heurística selecionada:
+     * <ul>
+     *     <li><strong>FF</strong> – mantém a ordem original das alocações.</li>
+     *     <li><strong>FFD</strong> – ordena por peso total decrescente antes de aplicar o first-fit.</li>
+     *     <li><strong>BFD</strong> – também ordena por peso total decrescente; a diferença em relação ao FFD surge
+     *     quando escolhemos o trolley, onde aplicamos a estratégia best-fit.</li>
+     * </ul>
+     */
+    private List<PlanItem> orderPlanItems(List<PlanItem> items, PackingHeuristic heuristic) {
+        switch (heuristic) {
+            case FF:
+                // Mantemos a ordem original das alocações; o first-fit percorre-as sequencialmente.
+                return new ArrayList<>(items);
+            case FFD:
+                // First Fit Decreasing — ordena por peso total decrescente antes de aplicar first-fit.
+                return copySortedByDecreasingWeight(items);
+            case BFD:
+                // Best Fit Decreasing — usa a mesma ordenação decrescente; o best-fit ocorre na escolha do trolley.
+                return copySortedByDecreasingWeight(items);
+            default:
+                throw new IllegalStateException("Unknown heuristic: " + heuristic);
+        }
+    }
+
+    private List<PlanItem> copySortedByDecreasingWeight(List<PlanItem> items) {
+        List<PlanItem> ordered = new ArrayList<>(items);
+        ordered.sort(DECREASING_TOTAL_WEIGHT);
+        return ordered;
+    }
+
+    private static final Comparator<PlanItem> DECREASING_TOTAL_WEIGHT = Comparator
+            .comparingDouble(PlanItem::totalWeight).reversed()
+            .thenComparing(pi -> pi.av.orderId())
+            .thenComparingInt(pi -> pi.av.lineNo())
+            .thenComparing(pi -> pi.av.boxId());
 
     private PickingLine toPickingLine(PlanItem item, int qty) {
         return new PickingLine(
@@ -303,15 +301,5 @@ public class PickingPlanner {
             }
         }
         return c;
-    }
-
-    // ===== Logging util =====
-    private void logPartial(String orderId, int lineNo, String sku, String boxId,
-                            int placedQty, int remainingAfter, int trolleyId, double unitWeight) {
-        double placedW = placedQty * unitWeight;
-        System.out.printf(
-                "[US03] partial allocation (SPLIT): order=%s line=%d sku=%s box=%s placed=%d (%.2fkg) remaining=%d -> trolley #%d%n",
-                orderId, lineNo, sku, boxId, placedQty, placedW, remainingAfter, trolleyId
-        );
     }
 }
