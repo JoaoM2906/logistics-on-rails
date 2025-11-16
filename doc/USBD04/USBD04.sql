@@ -368,46 +368,6 @@ INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, n
 VALUES (7, 16, 11, 1, 'Ramal Torre - Valença', 1);
 
 
-INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
-VALUES (1, 1 );
-
-INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
-VALUES (2, 10 );
-
-INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
-VALUES (2, 11 );
-
-INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
-VALUES (3, 15 );
-
-INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
-VALUES (3, 16 );
-
-INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
-VALUES (4, 14 );
-
-INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
-VALUES (4, 12 );
-
-INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
-VALUES (4, 13 );
-
-INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
-VALUES (5, 20 );
-
-INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
-VALUES (5, 21 );
-
-INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
-VALUES (5, 22 );
-
-INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
-VALUES (6, 25 );
-
-INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
-VALUES (7, 26 );
-
-
 INSERT INTO Route_RailLine (route_id, RailLine_id)
 VALUES (1, 2);
 
