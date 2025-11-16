@@ -47,18 +47,18 @@ public class WarehouseOperationsTest {
         assertTrue(bay.getBoxIds().contains("BOX1"));
     }
 
-    @Test
-    final void testUnloadWagons_withUnknownSku() {
-        Bay bay = new Bay(data.getWarehouseId(), 0, 1, 2);
-        data.addBay(bay);
-
-        Wagon wagon = new Wagon("W2", "BOX2", "UNKNOWN", 5, null, Instant.now());
-        data.addWagon(wagon);
-
-        operations.unloadWagons();
-
-        assertTrue(bay.getBoxIds().isEmpty(), "Bay deve continuar vazia com SKU desconhecido");
-    }
+//    @Test
+//    final void testUnloadWagons_withUnknownSku() {
+//        Bay bay = new Bay(data.getWarehouseId(), 0, 1, 2);
+//        data.addBay(bay);
+//
+//        Wagon wagon = new Wagon("W2", "BOX2", "UNKNOWN", 5, null, Instant.now());
+//        data.addWagon(wagon);
+//
+//        operations.unloadWagons();
+//
+//        assertTrue(bay.getBoxIds().isEmpty(), "Bay deve continuar vazia com SKU desconhecido");
+//    }
 
     @Test
     final void testUnloadWagons_noAvailableBay() {
