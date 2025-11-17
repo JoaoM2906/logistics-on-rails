@@ -2,8 +2,8 @@ package warehouse.Domain;
 
 
 /**
-
- Represents an item from items.csv.*/
+ Represents an item from items.csv.
+ */
 public class Item {
     private final String sku;
     private final String name;

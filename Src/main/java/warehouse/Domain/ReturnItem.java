@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 /**
- * Represents a return item from returns.csv.
+ * Represents a returned item in the warehouse.
  */
 public class ReturnItem {
     private final String returnId;
@@ -14,6 +14,16 @@ public class ReturnItem {
     private final Instant timestamp;
     private final LocalDate expiryDate;
 
+    /**
+     * Constructs a new ReturnItem.
+     *
+     * @param returnId    the return ID
+     * @param sku         the stock keeping unit
+     * @param quantity    the quantity returned
+     * @param reason      the reason for return
+     * @param timestamp   the timestamp of the return
+     * @param expiryDate  the expiry date, if applicable
+     */
     public ReturnItem(String returnId, String sku, int quantity, String reason, Instant timestamp, LocalDate expiryDate) {
         this.returnId = returnId;
         this.sku = sku;
@@ -23,10 +33,27 @@ public class ReturnItem {
         this.expiryDate = expiryDate;
     }
 
-    public final String getReturnId() { return returnId; }
-    public final String getSku() { return sku; }
-    public final int getQuantity() { return quantity; }
-    public final String getReason() { return reason; }
-    public final Instant getTimestamp() { return timestamp; }
-    public final LocalDate getExpiryDate() { return expiryDate; }
+    public String getReturnId() {
+        return returnId;
+    }
+
+    public String getSku() {
+        return sku;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public Instant getTimestamp() {
+        return timestamp;
+    }
+
+    public LocalDate getExpiryDate() {
+        return expiryDate;
+    }
 }
