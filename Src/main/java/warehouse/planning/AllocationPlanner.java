@@ -50,7 +50,7 @@ public class AllocationPlanner {
         lockedBoxes.clear(); // novo: começar sempre “inventário virtual” vazio
 
         // Orders by: priority ASC, dueDate ASC, orderId ASC
-        List<Order> orders = new ArrayList<>(data.getOrders().values());
+        List<Order> orders = new ArrayList<>(data.getOrders());
         orders.sort(Comparator
                 .comparing(Order::getPriority, Comparator.nullsLast(String::compareTo))
                 .thenComparing(Order::getDueDate, Comparator.nullsLast(LocalDate::compareTo))

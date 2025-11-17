@@ -9,7 +9,7 @@ import java.util.Objects;
  * required by the indexing logic: name, country, time zone group,
  * latitude and longitude.
  */
-public final class Station {
+public class Station {
 
     private final String name;
     private final String country;
