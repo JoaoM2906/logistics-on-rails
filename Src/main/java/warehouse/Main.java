@@ -411,7 +411,8 @@ public class Main {
         for (PackingHeuristic heuristic : all) {
             System.out.printf("%n=== Picking Plan — %s / %s ===%n", heuristic, policy);
             try {
-                PickingPlan plan = pickingPlanner.plan(views, unitWeightFn, capKg, heuristic, policy);
+                PickingPlan plan = pickingPlanner.plan(views, unitWeightFn, capKg, heuristic, policy)
+                    .getPlan();
                 printPickingPlan(plan, heuristic, policy);
                 double totalWeight = 0.0;
                 for (TrolleyBatch tb : plan.getTrolleys()) {
@@ -437,8 +438,7 @@ public class Main {
     }
   }
 
-    private static void printPickingPlan(PickingResult result, PackingHeuristic heuristic, SplitPolicy policy) {
-        PickingPlan plan = result.getPlan();
+    private static void printPickingPlan(PickingPlan plan, PackingHeuristic heuristic, SplitPolicy policy) {
         System.out.println("Heuristic: " + heuristic + " | Policy: " + policy);
         System.out.println("Trolleys: " + plan.getTrolleyCount());
         for (final TrolleyBatch tb : plan.getTrolleys()) {
@@ -451,15 +451,15 @@ public class Main {
                         pl.getUnitWeightKg(), pl.getTotalWeightKg());
             }
         }
-        PlanDiagnostics diagnostics = result.getDiagnostics();
-        if (diagnostics.hasUnschedulables()) {
-            System.out.println("Unschedulable rows:");
-            diagnostics.unschedulables().forEach(row -> System.out.println("  " + row));
-        }
-        if (diagnostics.hasDeferredAllocations()) {
-            System.out.println("Deferred allocations:");
-            diagnostics.deferredAllocations().forEach(entry -> System.out.println("  " + entry));
-        }
+//        PlanDiagnostics diagnostics = plan.getDiagnostics();
+//        if (diagnostics.hasUnschedulables()) {
+//            System.out.println("Unschedulable rows:");
+//            diagnostics.unschedulables().forEach(row -> System.out.println("  " + row));
+//        }
+//        if (diagnostics.hasDeferredAllocations()) {
+//            System.out.println("Deferred allocations:");
+//            diagnostics.deferredAllocations().forEach(entry -> System.out.println("  " + entry));
+//        }
     }
 
   // ====  (US04: Pick Path Sequencing) ====
