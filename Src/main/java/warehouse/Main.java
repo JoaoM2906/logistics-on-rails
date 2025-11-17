@@ -25,6 +25,11 @@ import warehouse.planning.RestockService;
 import warehouse.planning.SplitPolicy;
 import warehouse.planning.adapter.AllocationRowView;
 import warehouse.planning.adapter.AllocationView;
+import warehouse.planning.model.*;
+import warehouse.util.AuditLogger;
+import warehouse.util.WarehouseData;
+import warehouse.util.WarehouseDataHolder;
+import warehouse.util.WarehouseOperations;
 import warehouse.planning.model.PickingLine;
 import warehouse.planning.model.PickingPlan;
 import warehouse.planning.model.TrolleyBatch;
@@ -403,16 +408,16 @@ public class Main {
         PackingHeuristic.BFD
     };
 
-    for (PackingHeuristic heuristic : all) {
-      System.out.printf("%n=== Picking Plan — %s / %s ===%n", heuristic, policy);
-      try {
-        PickingPlan plan = pickingPlanner.plan(views, unitWeightFn, capKg, heuristic, policy);
-        printPickingPlan(plan, heuristic, policy);
-        double totalWeight = 0.0;
-        for (TrolleyBatch tb : plan.getTrolleys()) {
-          totalWeight += tb.getUsedKg();
-        }
-        int lowerBound = (int) Math.ceil(totalWeight / capKg);
+        for (PackingHeuristic heuristic : all) {
+            System.out.printf("%n=== Picking Plan — %s / %s ===%n", heuristic, policy);
+            try {
+                PickingPlan plan = pickingPlanner.plan(views, unitWeightFn, capKg, heuristic, policy);
+                printPickingPlan(plan, heuristic, policy);
+                double totalWeight = 0.0;
+                for (TrolleyBatch tb : plan.getTrolleys()) {
+                    totalWeight += tb.getUsedKg();
+                }
+                int lowerBound = (int) Math.ceil(totalWeight / capKg);
 
         System.out.printf("%n[DEBUG] Total weight planned: %.2f kg%n", totalWeight);
         System.out.printf("[DEBUG] Theoretical lower bound (ceil(total/capacity)): %d%n",
@@ -432,20 +437,30 @@ public class Main {
     }
   }
 
-  private static void printPickingPlan(PickingPlan plan, PackingHeuristic heuristic,
-      SplitPolicy policy) {
-    System.out.println("Heuristic: " + heuristic + " | Policy: " + policy);
-    System.out.println("Trolleys: " + plan.getTrolleyCount());
-    for (TrolleyBatch tb : plan.getTrolleys()) {
-      System.out.printf("Trolley #%d  used=%.2f/%.2f kg  (%.0f%%)%n",
-          tb.getId(), tb.getUsedKg(), tb.getCapacityKg(), tb.utilisation() * 100.0);
-      for (PickingLine pl : tb.getLines()) {
-        System.out.printf("  Order %s  Line %d  SKU %s  box %s  A/B %d/%d  qty %d  weight=%.2f%n",
-            pl.getOrderId(), pl.getLineNo(), pl.getSku(), pl.getBoxId(),
-            pl.getAisle(), pl.getBay(), pl.getQty(), pl.getWeightKg());
-      }
+    private static void printPickingPlan(PickingResult result, PackingHeuristic heuristic, SplitPolicy policy) {
+        PickingPlan plan = result.getPlan();
+        System.out.println("Heuristic: " + heuristic + " | Policy: " + policy);
+        System.out.println("Trolleys: " + plan.getTrolleyCount());
+        for (final TrolleyBatch tb : plan.getTrolleys()) {
+            System.out.printf("Trolley #%d  used=%.2f/%.2f kg  (%.0f%%)%n",
+                    tb.getId(), tb.getUsedKg(), tb.getCapacityKg(), tb.utilisation() * 100.0);
+            for (PickingLine pl : tb.getLines()) {
+                System.out.printf("  Order %s  Line %d  SKU %s  box %s  A/B %d/%d  qty %d  unit=%.2fkg total=%.2fkg%n",
+                        pl.getOrderId(), pl.getLineNo(), pl.getSku(), pl.getBoxId(),
+                        pl.getAisle(), pl.getBay(), pl.getQty(),
+                        pl.getUnitWeightKg(), pl.getTotalWeightKg());
+            }
+        }
+        PlanDiagnostics diagnostics = result.getDiagnostics();
+        if (diagnostics.hasUnschedulables()) {
+            System.out.println("Unschedulable rows:");
+            diagnostics.unschedulables().forEach(row -> System.out.println("  " + row));
+        }
+        if (diagnostics.hasDeferredAllocations()) {
+            System.out.println("Deferred allocations:");
+            diagnostics.deferredAllocations().forEach(entry -> System.out.println("  " + entry));
+        }
     }
-  }
 
   // ====  (US04: Pick Path Sequencing) ====
   private static void runPickPathSequencing(Scanner scanner) {
@@ -535,18 +550,21 @@ public class Main {
       System.out.println("Sequencing may be incomplete. Increase trolley capacity if needed.");
     }
 
-    PickingPlanner pickingPlanner = new PickingPlanner();
-    PickingPlan plan;
-    try {
-      plan = pickingPlanner.plan(views, unitWeightFn, capKg, heuristic, policy);
-    } catch (IllegalStateException ex) {
-      System.out.println("Unable to build picking plan for US04: " + ex.getMessage());
-      System.out.println("Tip: Increase trolley capacity or change heuristic/policy.");
-      return;
-    } catch (Exception ex) {
-      System.out.println("Unexpected error while building picking plan: " + ex.getMessage());
-      return;
-    }
+        // 4) Build a picking plan (US03). If impossible, do not crash.
+        PickingPlanner pickingPlanner = new PickingPlanner();
+        PickingResult result;
+        try {
+            result = pickingPlanner.plan(views, unitWeightFn, capKg, heuristic, policy);
+        } catch (IllegalStateException ex) {
+            System.out.println("Unable to build picking plan for US04: " + ex.getMessage());
+            System.out.println("Tip: Increase trolley capacity or change heuristic/policy.");
+            return;
+        } catch (Exception ex) {
+            System.out.println("Unexpected error while building picking plan: " + ex.getMessage());
+            return;
+        }
+        PickingPlan plan = result.getPlan();
+
 
     System.out.println("\n=== US04: Pick Path Sequencing ===");
 
@@ -560,13 +578,13 @@ public class Main {
     int shown = 0;
     int totalTrolleys = plan.getTrolleyCount();
 
-    for (TrolleyBatch tb : plan.getTrolleys()) {
-      try {
-        // Compute both path strategie
-        PickPathResult ascRes =
-            pathPlanner.planForTrolley(tb, PathStrategy.ASCENDING_SWEEP);
-        PickPathResult nnRes =
-            pathPlanner.planForTrolley(tb, PathStrategy.NEAREST_NEIGHBOUR);
+        for (final TrolleyBatch tb : plan.getTrolleys()) {
+            try {
+                // Compute both path strategies
+                PickPathResult ascRes =
+                        pathPlanner.planForTrolley(tb, PathStrategy.ASCENDING_SWEEP);
+                PickPathResult nnRes =
+                        pathPlanner.planForTrolley(tb, PathStrategy.NEAREST_NEIGHBOUR);
 
         int ascDist = ascRes.totalDistance();
         int nnDist = nnRes.totalDistance();

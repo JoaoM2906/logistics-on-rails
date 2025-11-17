@@ -1,18 +1,20 @@
 package warehouse.planning.model;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class TrolleyBatch {
     private final int id;
     private final double capacityKg;
     private double usedKg;
-    private final List<PickingLine> lines = new ArrayList<>();
+    private final List<PickingLine> lines;
 
     public TrolleyBatch(int id, double capacityKg) {
         this.id = id;
         this.capacityKg = capacityKg;
-        this.usedKg = 0.0;
+        usedKg = 0.0;
+        lines = new ArrayList<>();
     }
 
     public final boolean canFit(double weightKg) {
@@ -20,8 +22,8 @@ public class TrolleyBatch {
     }
 
     public final void addLine(PickingLine line) {
-        this.lines.add(line);
-        this.usedKg += line.getWeightKg();
+        lines.add(line);
+        usedKg += line.getTotalWeightKg();
     }
 
     public final double utilisation() {
@@ -32,15 +34,26 @@ public class TrolleyBatch {
     public final int getId() { return id; }
     public final double getCapacityKg() { return capacityKg; }
     public final double getUsedKg() { return usedKg; }
-    public final List<PickingLine> getLines() { return lines; }
+    public final List<PickingLine> getLines() { return Collections.unmodifiableList(lines); }
 
     @Override
     public String toString() {
-        return "TrolleyBatch{" +
-                "id=" + id +
-                ", capacityKg=" + capacityKg +
-                ", usedKg=" + usedKg +
-                ", lines=" + lines +
-                '}';
+        StringBuilder sb = new StringBuilder("TrolleyBatch{");
+        sb.append("id=").append(id)
+                .append(", capacityKg=").append(capacityKg)
+                .append(", usedKg=").append(usedKg)
+                .append(", lines=");
+        if (lines.isEmpty()) {
+            sb.append("[]");
+        } else {
+            sb.append('[');
+            for (int i = 0; i < lines.size(); i++) {
+                if (i > 0) sb.append(", ");
+                sb.append(lines.get(i));
+            }
+            sb.append(']');
+        }
+        sb.append('}');
+        return sb.toString();
     }
 }
