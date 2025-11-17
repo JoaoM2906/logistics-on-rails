@@ -4,6 +4,7 @@ import transport.calc.TravelPlanResult;
 import transport.calc.TravelTimeCalculator;
 import transport.data.SampleRailData;
 import transport.model.*;
+import warehouse.Domain.Station;
 
 import java.util.*;
 import java.util.function.Function;

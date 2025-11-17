@@ -1,5 +1,7 @@
 package transport.model;
 
+import warehouse.Domain.Station;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;

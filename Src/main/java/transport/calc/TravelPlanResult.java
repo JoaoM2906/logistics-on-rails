@@ -1,7 +1,7 @@
 package transport.calc;
 
 import transport.model.Locomotive;
-import transport.model.Station;
+import warehouse.Domain.Station;
 
 import java.util.List;
 
