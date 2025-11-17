@@ -1,103 +1,116 @@
 package warehouse.Domain;
 
-import java.util.Objects;
-
 /**
- * Simple immutable domain model representing a station.
+ * Immutable representation of a railway/airport station.
  * <p>
- * This class is intentionally lightweight and only provides the fields
- * required by the indexing logic: name, country, time zone group,
- * latitude and longitude.
+ * Exactly matches the 9-column stations.csv format:
+ * country;time_zone;time_zone_group;station;latitude;longitude;is_city;is_main_station;is_airport
+ * <p>
+ * All validation is performed in StationCsvMapper — this class trusts its input.
  */
 public class Station {
 
-    private final String name;
-    private final String country;
-    private final String timeZoneGroup;
-    private final double latitude;
-    private final double longitude;
+  private final String country;          // e.g. "FR", "PT"
+  private final String timeZone;         // e.g. "('Europe/Paris',)"
+  private final String timeZoneGroup;    // e.g. "CET", "WET"
+  private final String name;             // e.g. "Lisboa - Santa Apolónia"
+  private final double latitude;
+  private final double longitude;
+  private final boolean isCity;
+  private final boolean isMainStation;
+  private final boolean isAirport;
 
-    /**
-     * Creates a new station.
-     *
-     * @param name          station name
-     * @param country       country code or name
-     * @param timeZoneGroup time zone group (e.g., "Europe/Lisbon")
-     * @param latitude      station latitude in degrees
-     * @param longitude     station longitude in degrees
-     */
-    public Station(String name,
-                   String country,
-                   String timeZoneGroup,
-                   double latitude,
-                   double longitude) {
-        this.name = Objects.requireNonNull(name, "name must not be null");
-        this.country = Objects.requireNonNull(country, "country must not be null");
-        this.timeZoneGroup = Objects.requireNonNull(timeZoneGroup, "timeZoneGroup must not be null");
-        this.latitude = latitude;
-        this.longitude = longitude;
-    }
+  /**
+   * Creates a new Station from a validated CSV row.
+   * <p>
+   * Order and types exactly match StationCsvMapper output.
+   */
+  public Station(String country,
+      String timeZone,
+      String timeZoneGroup,
+      String name,
+      double latitude,
+      double longitude,
+      boolean isCity,
+      boolean isMainStation,
+      boolean isAirport) {
 
-    /**
-     * Name of the station.
-     */
-    public String getName() {
-        return name;
-    }
+    this.country = country;
+    this.timeZone = timeZone;
+    this.timeZoneGroup = timeZoneGroup;
+    this.name = name;
+    this.latitude = latitude;
+    this.longitude = longitude;
+    this.isCity = isCity;
+    this.isMainStation = isMainStation;
+    this.isAirport = isAirport;
+  }
 
-    /**
-     * Country code or name associated with the station.
-     */
-    public String getCountry() {
-        return country;
-    }
+  // --- Getters ---
+  public String getCountry() {
+    return country;
+  }
 
-    /**
-     * Time zone group used for indexing (e.g., "Europe/Lisbon").
-     */
-    public String getTimeZoneGroup() {
-        return timeZoneGroup;
-    }
+  public String getTimeZone() {
+    return timeZone;
+  }
 
-    /**
-     * Latitude in degrees.
-     */
-    public double getLatitude() {
-        return latitude;
-    }
+  public String getTimeZoneGroup() {
+    return timeZoneGroup;
+  }
 
-    /**
-     * Longitude in degrees.
-     */
-    public double getLongitude() {
-        return longitude;
-    }
+  public String getName() {
+    return name;
+  }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Station)) return false;
-        Station station = (Station) o;
-        return Double.compare(station.latitude, latitude) == 0 &&
-                Double.compare(station.longitude, longitude) == 0 &&
-                name.equals(station.name) &&
-                country.equals(station.country) &&
-                timeZoneGroup.equals(station.timeZoneGroup);
-    }
+  public double getLatitude() {
+    return latitude;
+  }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(name, country, timeZoneGroup, latitude, longitude);
-    }
+  public double getLongitude() {
+    return longitude;
+  }
 
-    @Override
-    public String toString() {
-        return "Station{" +
-                "name='" + name + '\'' +
-                ", country='" + country + '\'' +
-                ", timeZoneGroup='" + timeZoneGroup + '\'' +
-                ", latitude=" + latitude +
-                ", longitude=" + longitude +
-                '}';
-    }
+  public boolean isCity() {
+    return isCity;
+  }
+
+  public boolean isMainStation() {
+    return isMainStation;
+  }
+
+  public boolean isAirport() {
+    return isAirport;
+  }
+
+  @Override
+  public String toString() {
+    return String.format("%-45s | %8.5f, %9.5f | %-2s | %-4s | %s%s%s",
+        name, latitude, longitude, country, timeZoneGroup,
+        isMainStation ? " MAIN" : "",
+        isCity ? " CITY" : "",
+        isAirport ? " APT" : "");
+  }
+
+  @Override
+  public boolean equals(Object o) {
+      if (!(o instanceof Station s)) {
+          return false;
+      }
+    return Double.compare(s.latitude, latitude) == 0 &&
+        Double.compare(s.longitude, longitude) == 0 &&
+        isCity == s.isCity &&
+        isMainStation == s.isMainStation &&
+        isAirport == s.isAirport &&
+        country.equals(s.country) &&
+        timeZone.equals(s.timeZone) &&
+        timeZoneGroup.equals(s.timeZoneGroup) &&
+        name.equals(s.name);
+  }
+
+  @Override
+  public int hashCode() {
+    return java.util.Objects.hash(country, timeZone, timeZoneGroup, name,
+        latitude, longitude, isCity, isMainStation, isAirport);
+  }
 }

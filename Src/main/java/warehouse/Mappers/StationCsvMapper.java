@@ -1,0 +1,117 @@
+// src/warehouse/Mappers/StationCsvMapper.java
+package warehouse.Mappers;
+
+import warehouse.Domain.Station;
+import warehouse.Infrastructure.CsvMapper;
+import warehouse.Infrastructure.ValidationError;
+
+import java.util.List;
+
+/**
+ * Maps rows from stations.csv into immutable {@link Station} objects.
+ * <p>
+ * Expected format (9 columns, semicolon-separated):
+ * country;time_zone;time_zone_group;station;latitude;longitude;is_city;is_main_station;is_airport
+ * <p>
+ * Example:
+ * FR;('Europe/Paris');CET;Chateau-Arnoux-St-Auban;44.08179;6.001625;True;False;False
+ *
+ */
+public class StationCsvMapper implements CsvMapper<Station> {
+
+  @Override
+  public Station map(String[] columns, int lineNumber, List<ValidationError> errors, String fileName) {
+
+    // 1. Verify exact column count
+    if (columns.length != 9) {
+      errors.add(new ValidationError(fileName, lineNumber,
+          "Expected exactly 9 columns, found " + columns.length));
+      return null;
+    }
+
+    try {
+      String country       = columns[0].trim();
+      String timeZone      = columns[1].trim();       // e.g. ('Europe/Paris',)
+      String timeZoneGroup = columns[2].trim();       // e.g. CET
+      String stationName   = columns[3].trim();
+      String latStr        = columns[4].trim();
+      String lonStr        = columns[5].trim();
+      String isCityStr     = columns[6].trim();
+      String isMainStr     = columns[7].trim();
+      String isAirportStr  = columns[8].trim();
+
+      // 2. Mandatory field validation
+      if (country.isEmpty()) {
+        errors.add(new ValidationError(fileName, lineNumber, "Country cannot be empty"));
+        return null;
+      }
+      if (timeZoneGroup.isEmpty()) {
+        errors.add(new ValidationError(fileName, lineNumber, "Time zone group cannot be empty"));
+        return null;
+      }
+      if (stationName.isEmpty()) {
+        errors.add(new ValidationError(fileName, lineNumber, "Station name cannot be empty"));
+        return null;
+      }
+
+      // 3. Parse and validate latitude
+      double latitude;
+      try {
+        latitude = Double.parseDouble(latStr);
+        if (latitude < -90.0 || latitude > 90.0) {
+          errors.add(new ValidationError(fileName, lineNumber,
+              "Latitude out of valid range [-90, 90]: " + latStr));
+          return null;
+        }
+      } catch (NumberFormatException e) {
+        errors.add(new ValidationError(fileName, lineNumber, "Invalid latitude: " + latStr));
+        return null;
+      }
+
+      // 4. Parse and validate longitude
+      double longitude;
+      try {
+        longitude = Double.parseDouble(lonStr);
+        if (longitude < -180.0 || longitude > 180.0) {
+          errors.add(new ValidationError(fileName, lineNumber,
+              "Longitude out of valid range [-180, 180]: " + lonStr));
+          return null;
+        }
+      } catch (NumberFormatException e) {
+        errors.add(new ValidationError(fileName, lineNumber, "Invalid longitude: " + lonStr));
+        return null;
+      }
+
+      // 5. Parse boolean flags (True/False strings)
+      boolean isCity, isMainStation, isAirport;
+      try {
+        isCity       = Boolean.parseBoolean(isCityStr);
+        isMainStation = Boolean.parseBoolean(isMainStr);
+        isAirport     = Boolean.parseBoolean(isAirportStr);
+      } catch (Exception e) {
+        errors.add(new ValidationError(fileName, lineNumber,
+            "Invalid boolean values (expected True/False): " + isCityStr + "," + isMainStr + "," + isAirportStr));
+        return null;
+      }
+
+      // 6. All validations passed → create immutable Station
+      return new Station(
+          country,
+          timeZone.isEmpty() ? "('Unknown',)" : timeZone,   // safe fallback
+          timeZoneGroup,
+          stationName,
+          latitude,
+          longitude,
+          isCity,
+          isMainStation,
+          isAirport
+      );
+
+    } catch (Exception e) {
+      // Catch-all for any unexpected error (should never happen with the checks above)
+      errors.add(new ValidationError(fileName, lineNumber,
+          "Unexpected error processing station: " + e.getMessage()));
+      return null;
+    }
+  }
+}
