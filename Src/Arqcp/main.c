@@ -19,6 +19,19 @@ int main(void) {
     ok = encrypt_data("ABC", 0, out);
     printf("invalid key ok=%d out=%s\n", ok, out);
 
+    printf("\n=== USAC03: extract_data TESTS ===\n");
+
+    char str [] =" TEMP & unit : celsius & value :20# HUM & unit : percentage & value :80 ";
+    char token [] =" TEMP " ;
+    char unit [20];
+    int value ;
+    int res = extract_data ( str , token , unit , & value );
+    printf ( "%d :%s ,% d \n" , res , unit , value );
+
+    char token2 [] =" AAA " ;
+    res = extract_data ( str , token2 , unit , & value );
+    printf ( "%d :%s ,% d \n" , res , unit , value );
+
 
     printf("\n=== CIRCULAR BUFFER TESTS (USAC05 & USAC06) ===\n");
 
