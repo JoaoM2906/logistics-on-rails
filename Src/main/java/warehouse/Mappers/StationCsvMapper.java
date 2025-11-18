@@ -82,17 +82,15 @@ public class StationCsvMapper implements CsvMapper<Station> {
         return null;
       }
 
-      // 5. Parse boolean flags (True/False strings)
-      boolean isCity, isMainStation, isAirport;
-      try {
-        isCity       = Boolean.parseBoolean(isCityStr);
-        isMainStation = Boolean.parseBoolean(isMainStr);
-        isAirport     = Boolean.parseBoolean(isAirportStr);
-      } catch (Exception e) {
-        errors.add(new ValidationError(fileName, lineNumber,
-            "Invalid boolean values (expected True/False): " + isCityStr + "," + isMainStr + "," + isAirportStr));
+      // 5. Parse boolean flags (True/False strings) with strict validation
+      Boolean isCity = parseBooleanStrict(isCityStr, "is_city", fileName, lineNumber, errors);
+      Boolean isMainStation = parseBooleanStrict(isMainStr, "is_main_station", fileName, lineNumber, errors);
+      Boolean isAirport = parseBooleanStrict(isAirportStr, "is_airport", fileName, lineNumber, errors);
+
+      if (isCity == null || isMainStation == null || isAirport == null) {
         return null;
       }
+
 
       // 6. All validations passed → create immutable Station
       return new Station(
@@ -114,4 +112,27 @@ public class StationCsvMapper implements CsvMapper<Station> {
       return null;
     }
   }
+  private Boolean parseBooleanStrict(String raw,
+      String fieldName,
+      String fileName,
+      int lineNumber,
+      List<ValidationError> errors) {
+
+    String value = raw.trim();
+
+    if ("True".equalsIgnoreCase(value)) {
+      return Boolean.TRUE;
+    }
+    if ("False".equalsIgnoreCase(value)) {
+      return Boolean.FALSE;
+    }
+
+    errors.add(new ValidationError(
+        fileName,
+        lineNumber,
+        "Invalid boolean value for " + fieldName + " (expected True/False): " + raw
+    ));
+    return null;
+  }
+
 }
