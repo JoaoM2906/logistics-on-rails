@@ -16,11 +16,11 @@ public class StationDatabase {
     this.stationIndex = stationIndex;
   }
 
-  public List<Station> getAllStations() {
+  public final List<Station> getAllStations() {
     return stations;
   }
 
-  public StationIndex getStationIndex() {
+  public final StationIndex getStationIndex() {
     return stationIndex;
   }
 }
