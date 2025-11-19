@@ -108,4 +108,19 @@ public class StationIndex {
         LonKey high = new LonKey(max, "\uffff");
         return byLongitude.rangeSearch(low, high);
     }
+
+    /**
+     * Return all stations ordered by latitude (and by name in case of ties).
+     */
+    public List<Station> getStationsSortedByLatitude() {
+        return byLatitude.inOrderTraversal();
+    }
+
+    /**
+     * Return all stations ordered by longitude (and by name in case of ties).
+     */
+    public List<Station> getStationsSortedByLongitude() {
+        return byLongitude.inOrderTraversal();
+    }
+
 }

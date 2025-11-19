@@ -217,4 +217,32 @@ public class AVLTree<K extends Comparable<K>, V> {
         updateHeight(y);
         return y;
     }
+
+    /**
+     * Performs an in-order traversal of the tree and returns
+     * a list of all values in sorted key order.
+     *
+     * @return list of all values in the tree
+     */
+    public List<V> inOrderTraversal() {
+        List<V> result = new ArrayList<>();
+        inOrderTraversal(root, result);
+        return result;
+    }
+
+    private void inOrderTraversal(AVLNode<K, V> node, List<V> acc) {
+        if (node == null) {
+            return;
+        }
+
+        // 1. left
+        inOrderTraversal(node.left, acc);
+
+        // 2. node itself
+        acc.addAll(node.values);
+
+        // 3. right
+        inOrderTraversal(node.right, acc);
+    }
+
 }

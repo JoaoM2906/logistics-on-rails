@@ -55,30 +55,44 @@ public class StationCsvMapper implements CsvMapper<Station> {
       }
 
       // 3. Parse and validate latitude
+      if (latStr == null || latStr.isEmpty()) {
+        errors.add(new ValidationError(fileName, lineNumber, "Latitude is missing"));
+        return null;
+      }
+
       double latitude;
       try {
         latitude = Double.parseDouble(latStr);
-        if (latitude < -90.0 || latitude > 90.0) {
-          errors.add(new ValidationError(fileName, lineNumber,
-              "Latitude out of valid range [-90, 90]: " + latStr));
-          return null;
-        }
       } catch (NumberFormatException e) {
-        errors.add(new ValidationError(fileName, lineNumber, "Invalid latitude: " + latStr));
+        errors.add(new ValidationError(fileName, lineNumber,
+            "Invalid latitude format: " + latStr));
+        return null;
+      }
+
+      if (latitude < -90.0 || latitude > 90.0) {
+        errors.add(new ValidationError(fileName, lineNumber,
+            "Latitude out of valid range [-90, 90]: " + latStr));
         return null;
       }
 
       // 4. Parse and validate longitude
+      if (lonStr == null || lonStr.isEmpty()) {
+        errors.add(new ValidationError(fileName, lineNumber, "Longitude is missing"));
+        return null;
+      }
+
       double longitude;
       try {
         longitude = Double.parseDouble(lonStr);
-        if (longitude < -180.0 || longitude > 180.0) {
-          errors.add(new ValidationError(fileName, lineNumber,
-              "Longitude out of valid range [-180, 180]: " + lonStr));
-          return null;
-        }
       } catch (NumberFormatException e) {
-        errors.add(new ValidationError(fileName, lineNumber, "Invalid longitude: " + lonStr));
+        errors.add(new ValidationError(fileName, lineNumber,
+            "Invalid longitude format: " + lonStr));
+        return null;
+      }
+
+      if (longitude < -180.0 || longitude > 180.0) {
+        errors.add(new ValidationError(fileName, lineNumber,
+            "Longitude out of valid range [-180, 180]: " + lonStr));
         return null;
       }
 
