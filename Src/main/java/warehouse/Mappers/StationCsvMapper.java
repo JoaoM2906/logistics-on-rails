@@ -55,44 +55,56 @@ public class StationCsvMapper implements CsvMapper<Station> {
       }
 
       // 3. Parse and validate latitude
+      if (latStr == null || latStr.isEmpty()) {
+        errors.add(new ValidationError(fileName, lineNumber, "Latitude is missing"));
+        return null;
+      }
+
       double latitude;
       try {
         latitude = Double.parseDouble(latStr);
-        if (latitude < -90.0 || latitude > 90.0) {
-          errors.add(new ValidationError(fileName, lineNumber,
-              "Latitude out of valid range [-90, 90]: " + latStr));
-          return null;
-        }
       } catch (NumberFormatException e) {
-        errors.add(new ValidationError(fileName, lineNumber, "Invalid latitude: " + latStr));
+        errors.add(new ValidationError(fileName, lineNumber,
+            "Invalid latitude format: " + latStr));
+        return null;
+      }
+
+      if (latitude < -90.0 || latitude > 90.0) {
+        errors.add(new ValidationError(fileName, lineNumber,
+            "Latitude out of valid range [-90, 90]: " + latStr));
         return null;
       }
 
       // 4. Parse and validate longitude
-      double longitude;
-      try {
-        longitude = Double.parseDouble(lonStr);
-        if (longitude < -180.0 || longitude > 180.0) {
-          errors.add(new ValidationError(fileName, lineNumber,
-              "Longitude out of valid range [-180, 180]: " + lonStr));
-          return null;
-        }
-      } catch (NumberFormatException e) {
-        errors.add(new ValidationError(fileName, lineNumber, "Invalid longitude: " + lonStr));
+      if (lonStr == null || lonStr.isEmpty()) {
+        errors.add(new ValidationError(fileName, lineNumber, "Longitude is missing"));
         return null;
       }
 
-      // 5. Parse boolean flags (True/False strings)
-      boolean isCity, isMainStation, isAirport;
+      double longitude;
       try {
-        isCity       = Boolean.parseBoolean(isCityStr);
-        isMainStation = Boolean.parseBoolean(isMainStr);
-        isAirport     = Boolean.parseBoolean(isAirportStr);
-      } catch (Exception e) {
+        longitude = Double.parseDouble(lonStr);
+      } catch (NumberFormatException e) {
         errors.add(new ValidationError(fileName, lineNumber,
-            "Invalid boolean values (expected True/False): " + isCityStr + "," + isMainStr + "," + isAirportStr));
+            "Invalid longitude format: " + lonStr));
         return null;
       }
+
+      if (longitude < -180.0 || longitude > 180.0) {
+        errors.add(new ValidationError(fileName, lineNumber,
+            "Longitude out of valid range [-180, 180]: " + lonStr));
+        return null;
+      }
+
+      // 5. Parse boolean flags (True/False strings) with strict validation
+      Boolean isCity = parseBooleanStrict(isCityStr, "is_city", fileName, lineNumber, errors);
+      Boolean isMainStation = parseBooleanStrict(isMainStr, "is_main_station", fileName, lineNumber, errors);
+      Boolean isAirport = parseBooleanStrict(isAirportStr, "is_airport", fileName, lineNumber, errors);
+
+      if (isCity == null || isMainStation == null || isAirport == null) {
+        return null;
+      }
+
 
       // 6. All validations passed → create immutable Station
       return new Station(
@@ -114,4 +126,27 @@ public class StationCsvMapper implements CsvMapper<Station> {
       return null;
     }
   }
+  private Boolean parseBooleanStrict(String raw,
+      String fieldName,
+      String fileName,
+      int lineNumber,
+      List<ValidationError> errors) {
+
+    String value = raw.trim();
+
+    if ("True".equalsIgnoreCase(value)) {
+      return Boolean.TRUE;
+    }
+    if ("False".equalsIgnoreCase(value)) {
+      return Boolean.FALSE;
+    }
+
+    errors.add(new ValidationError(
+        fileName,
+        lineNumber,
+        "Invalid boolean value for " + fieldName + " (expected True/False): " + raw
+    ));
+    return null;
+  }
+
 }
