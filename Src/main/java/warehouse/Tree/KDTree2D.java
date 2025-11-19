@@ -233,11 +233,46 @@ public class KDTree2D {
 
   public void printReport() {
     System.out.println("\n=== USEI07 – KD-Tree 2D Final Report ===");
-    System.out.println("KD-Tree nodes             : " + nodeCount);
-    System.out.println("Tree height               : " + height + " (balanced)");
-    System.out.println("Distinct geographic points: " + bucketSizes.size());
-    System.out.println("Duplicate coordinates     : preserved and sorted by name");
-    System.out.println("Construction method       : bulk build using USEI06 AVL trees");
+
+    System.out.println("Total distinct geographic nodes : " + nodeCount);
+    System.out.println("Tree height                     : " + height + " (balanced)");
+
+    // Compute bucket statistics
+    int totalBuckets = bucketSizes.size();
+    int maxBucket = 0;
+    int bucketsAbove1 = 0;
+
+    for (int i = 0; i < totalBuckets; i++) {
+      int size = bucketSizes.get(i);
+      if (size > maxBucket) {
+        maxBucket = size;
+      }
+      if (size > 1) {
+        bucketsAbove1++;
+      }
+    }
+
+    System.out.println("Buckets (geographic points)    : " + totalBuckets);
+    System.out.println("Max bucket size                : " + maxBucket);
+
+    if (bucketsAbove1 > 0) {
+      System.out.println("Duplicate-coordinate buckets   : " + bucketsAbove1);
+    } else {
+      System.out.println("Duplicate-coordinate buckets   : none (all unique)");
+    }
+
+    double percentDup = 0.0;
+    if (totalBuckets > 0) {
+      percentDup = (bucketsAbove1 * 100.0) / totalBuckets;
+    }
+
+    System.out.print("Percentage with duplicates     : ");
+    System.out.printf("%.4f%%\n", percentDup);
+
+    System.out.println("Construction method            : bulk-build using USEI06 AVL outputs");
+    System.out.println("Bucket invariant               : stations sorted by name inside each bucket");
+
     System.out.println("===========================================\n");
   }
+
 }
