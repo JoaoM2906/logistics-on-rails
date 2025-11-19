@@ -31,7 +31,7 @@ public class TreeMain {
     System.out.println("Using CSV file: " + csvPath);
     System.out.println("=== USEI06 – Loading CSV ===");
 
-    List<ValidationError> errors = new ArrayList<ValidationError>();
+    List<ValidationError> errors = new ArrayList<>();
     List<Station> stations;
 
     try {
@@ -111,7 +111,7 @@ public class TreeMain {
    */
   private static List<Station> readStationsWithQuotedCsv(String csvPath,
       List<ValidationError> errors) throws IOException {
-    List<Station> stations = new ArrayList<Station>();
+    List<Station> stations = new ArrayList<>();
     File file = new File(csvPath);
     String fileName = file.getName();
 
@@ -160,7 +160,7 @@ public class TreeMain {
       return line.split(String.valueOf(separator), -1);
     }
 
-    List<String> columns = new ArrayList<String>();
+    List<String> columns = new ArrayList<>();
     StringBuilder current = new StringBuilder();
     boolean inQuotes = false;
 
