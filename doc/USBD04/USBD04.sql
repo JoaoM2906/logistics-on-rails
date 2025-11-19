@@ -24,19 +24,6 @@ INSERT INTO Company (ID, VAT_NUMBER, NAME, SHORT_NAME)
 VALUES (8, 'PT503343456', 'Sorefame - Alsthom', 'SO');
 
 
-INSERT INTO Engine_Type (ID, name)
-VALUES ('1', 'eletric');
-
-INSERT INTO Engine_Type (ID, name)
-VALUES('2', 'diesel');
-
-
-INSERT INTO Engine (id, fuel_quantity, voltage, frequency, engine_type_id)
-VALUES (1, NULL, 25, 50, 1 );
-
-INSERT INTO Engine (id, fuel_quantity, voltage, frequency, engine_type_id)
-VALUES (2, 4882, NULL, NULL, 2 );
-
 
 INSERT INTO Wagon_Type (ID, name)
 VALUES ('1', 'Cereal wagon');
@@ -185,11 +172,11 @@ INSERT INTO Station (ID, station_type_id, name, address, latitude, longitude, al
 VALUES (43, 1, 'São Gemil','Rua Dr. António dos Santos', 41.19723, -8.57907, 0, 1, 0);
 
 
-INSERT INTO Locomotive_Model (id, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, company_id, gauge_id, engine_id)
-VALUES (1, 2, 'Bo-Bo', 5600, 19.2, 3, 4.375, 87, 220, 70, 300, 2, 1, 1 );
+INSERT INTO Locomotive_Model (id, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, company_id, gauge_id)
+VALUES (1, 2, 'Bo-Bo', 5600, 19.2, 3, 4.375, 87, 220, 70, 300, 2, 1 );
 
-INSERT INTO Locomotive_Model (id, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, company_id, gauge_id, engine_id)
-VALUES (2, 2, 'Co-Co', 1623, 19.084, 3.062, 4.31, 117, 100, 42.5, 396, 2, 1, 2 );
+INSERT INTO Locomotive_Model (id, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, company_id, gauge_id)
+VALUES (2, 2, 'Co-Co', 1623, 19.084, 3.062, 4.31, 117, 100, 42.5, 396, 2, 1);
 
 
 INSERT INTO Route (ID, name, description, operator_id)
