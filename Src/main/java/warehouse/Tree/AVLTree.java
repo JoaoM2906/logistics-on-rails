@@ -55,7 +55,9 @@ public class AVLTree<K extends Comparable<K>, V> {
      * @throws NullPointerException if {@code key} is null
      */
     public void insert(K key, V value) {
-        Objects.requireNonNull(key, "key must not be null");
+        if (key == null || value == null) {
+            throw new NullPointerException("Key or value cannot be null");
+        }
         root = insertRec(root, key, value);
     }
 

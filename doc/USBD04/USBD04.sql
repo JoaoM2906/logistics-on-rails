@@ -348,7 +348,7 @@ VALUES (1, 'single', 2);
 INSERT INTO Track_Type (id, name, num_tracks)
 VALUES (2, 'double', 4);
 
---atualizar 3 18 30 31 32 33 34 35 36--
+
 INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (1, 1, 2, 1, 8000, 100, 2618, 1);
 
@@ -415,7 +415,7 @@ VALUES (35, 1, 2, 1, 8100, 100, 3597, 1);
 INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (36, 1, 2, 1, 8000, 100, 4334, 2);
 
---atualizar --
+
 INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, gauge_id)
 VALUES (1, 7, 5, 1, 'Ramal São Bento - Campanhã', 1);
 
