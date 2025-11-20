@@ -3,7 +3,6 @@ package warehouse.Tree;
 import warehouse.Domain.Point2D;
 import warehouse.Domain.Station;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -25,7 +24,7 @@ public class KDNode {
     this.right = null;
   }
 
-  public void addStation(Station station) {
+  public final void addStation(Station station) {
     Point2D p = new Point2D(station.getLatitude(), station.getLongitude());
 
     if (!point.equalsWithTolerance(p)) {
@@ -43,11 +42,11 @@ public class KDNode {
     stations.add(insertIndex, station);
   }
 
-  public int bucketSize() {
+  public final int bucketSize() {
     return stations.size();
   }
 
-  public List<Station> getStations() {
+  public final List<Station> getStations() {
     return new ArrayList<Station>(stations);
   }
 }

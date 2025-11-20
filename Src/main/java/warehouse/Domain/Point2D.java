@@ -13,15 +13,15 @@ public class Point2D {
     this.longitude = longitude;
   }
 
-  public double latitude() {
+  public final double latitude() {
     return latitude;
   }
 
-  public double longitude() {
+  public final double longitude() {
     return longitude;
   }
 
-  public boolean equalsWithTolerance(Point2D other) {
+  public final boolean equalsWithTolerance(Point2D other) {
     if (other == null) return false;
     return Math.abs(this.latitude - other.latitude) < EPSILON &&
         Math.abs(this.longitude - other.longitude) < EPSILON;
