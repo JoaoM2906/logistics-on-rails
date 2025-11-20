@@ -26,6 +26,10 @@ public class TimeZoneKey implements Comparable<TimeZoneKey> {
      * @param stationName   station name used as tiebreaker
      */
     public TimeZoneKey(String timeZoneGroup, String country, String stationName) {
+        if (timeZoneGroup == null || country == null || stationName == null) {
+            throw new NullPointerException("TimeZoneKey fields cannot be null");
+        }
+
         this.timeZoneGroup = timeZoneGroup;
         this.country = country;
         this.stationName = stationName;
