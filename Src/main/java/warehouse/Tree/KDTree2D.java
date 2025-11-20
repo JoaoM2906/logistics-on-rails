@@ -44,7 +44,7 @@ public class KDTree2D {
 
     long elapsedMs = (System.nanoTime() - start) / 1_000_000;
     System.out.printf("KD-Tree built in %,d ms | Nodes: %,d | Height: %d%n",
-        elapsedMs, nodeCount, height);
+            elapsedMs, nodeCount, height);
   }
 
   /**
@@ -68,8 +68,8 @@ public class KDTree2D {
    * @param otherAxisList   estações ordenadas pelo outro eixo
    */
   private KDNode buildNode(int depth,
-      List<Station> currentAxisList,
-      List<Station> otherAxisList) {
+                           List<Station> currentAxisList,
+                           List<Station> otherAxisList) {
 
     if (currentAxisList == null || currentAxisList.isEmpty()) {
       return null;
@@ -94,11 +94,11 @@ public class KDTree2D {
 
     // 2. Particionar lista principal: preenche bucket e divide em left/right
     SplitResult primarySplit =
-        splitPrimaryList(currentAxisList, node, medianStation, medianPoint, medianCoord, splitByLatitude);
+            splitPrimaryList(currentAxisList, node, medianStation, medianPoint, medianCoord, splitByLatitude);
 
     // 3. Particionar lista do outro eixo: só divide em left/right
     SplitResult secondarySplit =
-        splitSecondaryList(otherAxisList, medianStation, medianPoint, medianCoord, splitByLatitude);
+            splitSecondaryList(otherAxisList, medianStation, medianPoint, medianCoord, splitByLatitude);
 
     // 4. Próximo nível: alternamos o eixo.
     //    A lista "secondary" é a principal na recursão.
@@ -113,11 +113,11 @@ public class KDTree2D {
    * e adiciona duplicados (mesmas coordenadas) ao bucket do nó.
    */
   private SplitResult splitPrimaryList(List<Station> currentAxisList,
-      KDNode node,
-      Station medianStation,
-      Point2D medianPoint,
-      double medianCoord,
-      boolean splitByLatitude) {
+                                       KDNode node,
+                                       Station medianStation,
+                                       Point2D medianPoint,
+                                       double medianCoord,
+                                       boolean splitByLatitude) {
 
     List<Station> left = new ArrayList<>();
     List<Station> right = new ArrayList<>();
@@ -156,10 +156,10 @@ public class KDTree2D {
    * aplicando a mesma divisão em esquerda/direita.
    */
   private SplitResult splitSecondaryList(List<Station> otherAxisList,
-      Station medianStation,
-      Point2D medianPoint,
-      double medianCoord,
-      boolean splitByLatitude) {
+                                         Station medianStation,
+                                         Point2D medianPoint,
+                                         double medianCoord,
+                                         boolean splitByLatitude) {
 
     List<Station> left = new ArrayList<>();
     List<Station> right = new ArrayList<>();
@@ -214,6 +214,7 @@ public class KDTree2D {
     collectBucketSizes(node.left);
     collectBucketSizes(node.right);
   }
+
   /**
    * Returns ALL DISTINCT bucket sizes (1, 2, 3, ...)
    * Required by USEI07.
@@ -262,6 +263,192 @@ public class KDTree2D {
     return new ArrayList<>(bucketSizes);
   }
 
+  // ============================================================
+  //  USEI08 – Range search por área geográfica (lat/lon) + filtros
+  // ============================================================
+
+  /**
+   * Pesquisa todas as estações dentro de um retângulo geográfico:
+   * lat ∈ [latMin, latMax], lon ∈ [lonMin, lonMax], sem filtros adicionais.
+   *
+   * @param latMin latitude mínima (inclusive)
+   * @param latMax latitude máxima (inclusive)
+   * @param lonMin longitude mínima (inclusive)
+   * @param lonMax longitude máxima (inclusive)
+   * @return lista de estações que estão dentro da área
+   */
+  public List<Station> searchByArea(double latMin,
+                                    double latMax,
+                                    double lonMin,
+                                    double lonMax) {
+    return searchByArea(latMin, latMax, lonMin, lonMax, null, null, null);
+  }
+
+  /**
+   * Pesquisa todas as estações dentro de um retângulo geográfico:
+   * lat ∈ [latMin, latMax], lon ∈ [lonMin, lonMax],
+   * com filtros opcionais:
+   * <ul>
+   *   <li>isCityFilter: se null, não filtra; se true/false, requer isCity == valor</li>
+   *   <li>isMainStationFilter: se null, não filtra; se true/false, requer isMainStation == valor</li>
+   *   <li>countryFilter: se null ou "ALL" (case-insensitive), não filtra; caso contrário, filtra por código de país</li>
+   * </ul>
+   *
+   * "Search by Geographical Area".
+   */
+  public List<Station> searchByArea(double latMin,
+                                    double latMax,
+                                    double lonMin,
+                                    double lonMax,
+                                    Boolean isCityFilter,
+                                    Boolean isMainStationFilter,
+                                    String countryFilter) {
+
+    List<Station> result = new ArrayList<>();
+
+    if (root == null) {
+      return result;
+    }
+
+    // Garantir que min <= max (robustez)
+    if (latMin > latMax) {
+      double tmp = latMin;
+      latMin = latMax;
+      latMax = tmp;
+    }
+    if (lonMin > lonMax) {
+      double tmp = lonMin;
+      lonMin = lonMax;
+      lonMax = tmp;
+    }
+
+    // Normalizar countryFilter: "ALL" ou null => sem filtro
+    String normalizedCountry = null;
+    if (countryFilter != null && !countryFilter.trim().isEmpty()) {
+      String trimmed = countryFilter.trim();
+      if (!trimmed.equalsIgnoreCase("ALL")) {
+        normalizedCountry = trimmed;
+      }
+    }
+
+    rangeSearchRecursive(root, 0,
+            latMin, latMax,
+            lonMin, lonMax,
+            isCityFilter,
+            isMainStationFilter,
+            normalizedCountry,
+            result);
+
+    return result;
+  }
+
+  /**
+   * Função recursiva de range search num KD-Tree 2D com pruning:
+   * <ul>
+   *   <li>Depth par: split por latitude</li>
+   *   <li>Depth ímpar: split por longitude</li>
+   * </ul>
+   */
+  private void rangeSearchRecursive(KDNode node,
+                                    int depth,
+                                    double latMin,
+                                    double latMax,
+                                    double lonMin,
+                                    double lonMax,
+                                    Boolean isCityFilter,
+                                    Boolean isMainStationFilter,
+                                    String countryFilter,
+                                    List<Station> out) {
+
+    if (node == null) {
+      return;
+    }
+
+    boolean splitByLatitude = (depth % 2 == 0);
+    double lat = node.point.latitude();
+    double lon = node.point.longitude();
+
+    // 1) Se o ponto do nó está dentro da área, verificar o bucket
+    if (lat >= latMin && lat <= latMax &&
+            lon >= lonMin && lon <= lonMax) {
+
+      List<Station> bucketStations = node.getStations();
+      for (int i = 0; i < bucketStations.size(); i++) {
+        Station s = bucketStations.get(i);
+        if (matchesFilters(s, isCityFilter, isMainStationFilter, countryFilter)) {
+          out.add(s);
+        }
+      }
+    }
+
+    // 2) Decidir para que lados devemos ir (pruning típico de KD-Tree)
+    if (splitByLatitude) {
+      // Divisão por latitude
+      // Se o intervalo de pesquisa passa para o lado esquerdo (latMin <= lat do nó)
+      if (latMin <= lat) {
+        rangeSearchRecursive(node.left,
+                depth + 1,
+                latMin, latMax, lonMin, lonMax,
+                isCityFilter, isMainStationFilter, countryFilter,
+                out);
+      }
+      // Se o intervalo de pesquisa passa para o lado direito (latMax >= lat do nó)
+      if (latMax >= lat) {
+        rangeSearchRecursive(node.right,
+                depth + 1,
+                latMin, latMax, lonMin, lonMax,
+                isCityFilter, isMainStationFilter, countryFilter,
+                out);
+      }
+    } else {
+      // Divisão por longitude
+      if (lonMin <= lon) {
+        rangeSearchRecursive(node.left,
+                depth + 1,
+                latMin, latMax, lonMin, lonMax,
+                isCityFilter, isMainStationFilter, countryFilter,
+                out);
+      }
+      if (lonMax >= lon) {
+        rangeSearchRecursive(node.right,
+                depth + 1,
+                latMin, latMax, lonMin, lonMax,
+                isCityFilter, isMainStationFilter, countryFilter,
+                out);
+      }
+    }
+  }
+
+  /**
+   * Aplica os filtros opcionais da USEI08 a uma estação.
+   */
+  private boolean matchesFilters(Station s,
+                                 Boolean isCityFilter,
+                                 Boolean isMainStationFilter,
+                                 String countryFilter) {
+
+    if (isCityFilter != null && s.isCity() != isCityFilter.booleanValue()) {
+      return false;
+    }
+
+    if (isMainStationFilter != null && s.isMainStation() != isMainStationFilter.booleanValue()) {
+      return false;
+    }
+
+    if (countryFilter != null) {
+      // Comparação case-insensitive para robustez
+      if (!s.getCountry().equalsIgnoreCase(countryFilter)) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  // ============================================================
+  //  Relatório (USEI07)
+  // ============================================================
+
   public void printReport() {
     System.out.println("\n=== USEI07 – KD-Tree 2D Final Report ===");
 
@@ -300,7 +487,7 @@ public class KDTree2D {
     System.out.print("Percentage with duplicates     : ");
     System.out.printf("%.4f%%\n", percentDup);
 
-    // --- NOVO: distinct bucket sizes, como pede a USEI07 ---
+    // Distinct bucket sizes, como pede a USEI07
     int[] distinct = getDistinctBucketSizes();
     System.out.print("Distinct bucket sizes          : ");
     if (distinct.length == 0) {
@@ -319,7 +506,5 @@ public class KDTree2D {
 
     System.out.println("===========================================\n");
   }
-
-
 
 }

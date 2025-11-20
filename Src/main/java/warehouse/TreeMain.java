@@ -5,7 +5,7 @@ import warehouse.Domain.StationIndex;
 import warehouse.Infrastructure.ValidationError;
 import warehouse.Mappers.StationCsvMapper;
 import warehouse.Application.StationDatabase;
-
+import warehouse.Tree.KDTree2D;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -62,41 +62,93 @@ public class TreeMain {
     System.out.println("\n=== USEI06 – Building Station Index (AVL Trees) ===");
 
     StationIndex index = new StationIndex();
-
-    for (int i = 0; i < stations.size(); i++) {
-      Station s = stations.get(i);
+    for (Station s : stations) {
       index.addStation(s);
     }
 
-    System.out.println("Stations sorted by latitude: " + index.getStationsSortedByLatitude().size());
+    System.out.println("Stations sorted by latitude : " + index.getStationsSortedByLatitude().size());
     System.out.println("Stations sorted by longitude: " + index.getStationsSortedByLongitude().size());
 
-    // Example query:
+    // Small sample for USEI06
     System.out.println("\nStations in latitude range [40, 41]:");
     List<Station> latRange = index.getStationsByLatitudeRange(40.0, 41.0);
-    int maxLat = Math.min(10, latRange.size());
-    for (int i = 0; i < maxLat; i++) {
+    for (int i = 0; i < Math.min(10, latRange.size()); i++) {
       System.out.println(latRange.get(i));
     }
 
     // ============================================================
-    //  USEI07 – BUILD BALANCED KD-TREE
+    //  USEI07 – BUILD KD-TREE
     // ============================================================
 
     StationDatabase db = new StationDatabase(stations, index);
-
     System.out.println("\n=== USEI07 – Building Balanced 2D KD-Tree ===");
 
+    KDIndex kdIndex = new KDIndex();
+    KDTree2D kdTree = kdIndex.buildFrom(db);
 
-    KDIndex kdTree = new KDIndex();
-    kdTree.buildFrom(db);
+    // ============================================================
+    //  USEI08 – RANGE SEARCH QUERIES
+    // ============================================================
 
+    System.out.println("\n=== USEI08 – Search by Geographical Area ===");
+    runUsei08Demo(kdTree);
+  }
+
+  private static void runUsei08Demo(KDTree2D kdTree) {
+
+    double latMinIberia = 36.0;
+    double latMaxIberia = 44.5;
+    double lonMinIberia = -10.0;
+    double lonMaxIberia = 4.0;
+
+    // Query 1
+    System.out.println("\n[USEI08 - Query #1] PT city stations in Iberia:");
+    List<Station> q1 = kdTree.searchByArea(
+            latMinIberia, latMaxIberia,
+            lonMinIberia, lonMaxIberia,
+            Boolean.TRUE,
+            null,
+            "PT"
+    );
+    printQueryResult(q1);
+
+    // Query 2
+    System.out.println("\n[USEI08 - Query #2] ES main stations in Iberia:");
+    List<Station> q2 = kdTree.searchByArea(
+            latMinIberia, latMaxIberia,
+            lonMinIberia, lonMaxIberia,
+            null,
+            Boolean.TRUE,
+            "ES"
+    );
+    printQueryResult(q2);
+
+    // Query 3
+    System.out.println("\n[USEI08 - Query #3] PT+ES main city stations in Iberia:");
+    List<Station> q3 = kdTree.searchByArea(
+            latMinIberia, latMaxIberia,
+            lonMinIberia, lonMaxIberia,
+            Boolean.TRUE,
+            Boolean.TRUE,
+            "ALL"
+    );
+    printQueryResult(q3);
+  }
+
+  private static void printQueryResult(List<Station> stations) {
+    System.out.println("Total stations found: " + stations.size());
+
+    int limit = Math.min(15, stations.size());
+    for (int i = 0; i < limit; i++) {
+      System.out.println(" - " + stations.get(i));
+    }
   }
 
   /**
    * Lê o CSV linha a linha, trata aspas e vírgulas corretamente
    * e usa StationCsvMapper para criar as Station.
    */
+
   private static List<Station> readStationsWithQuotedCsv(String csvPath,
       List<ValidationError> errors) throws IOException {
     List<Station> stations = new ArrayList<>();
