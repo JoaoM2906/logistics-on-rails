@@ -26,7 +26,7 @@ public class KDTree2D {
    * - sortedByLongitude: ordenada por longitude (e nome como tie-breaker)
    */
   public KDTree2D(List<Station> sortedByLatitude, List<Station> sortedByLongitude) {
-    this.bucketSizes = new ArrayList<Integer>();
+    this.bucketSizes = new ArrayList<>();
     this.nodeCount = 0;
 
     if (sortedByLatitude == null || sortedByLatitude.isEmpty()) {
@@ -119,8 +119,8 @@ public class KDTree2D {
       double medianCoord,
       boolean splitByLatitude) {
 
-    List<Station> left = new ArrayList<Station>();
-    List<Station> right = new ArrayList<Station>();
+    List<Station> left = new ArrayList<>();
+    List<Station> right = new ArrayList<>();
 
     for (Station station : currentAxisList) {
       if (station == medianStation) {
@@ -161,8 +161,8 @@ public class KDTree2D {
       double medianCoord,
       boolean splitByLatitude) {
 
-    List<Station> left = new ArrayList<Station>();
-    List<Station> right = new ArrayList<Station>();
+    List<Station> left = new ArrayList<>();
+    List<Station> right = new ArrayList<>();
 
     for (Station station : otherAxisList) {
       if (station == medianStation) {
@@ -214,6 +214,37 @@ public class KDTree2D {
     collectBucketSizes(node.left);
     collectBucketSizes(node.right);
   }
+  /**
+   * Returns ALL DISTINCT bucket sizes (1, 2, 3, ...)
+   * Required by USEI07.
+   */
+  public int[] getDistinctBucketSizes() {
+
+    List<Integer> distinct = new ArrayList<>();
+
+    for (int i = 0; i < bucketSizes.size(); i++) {
+      int size = bucketSizes.get(i);
+
+      boolean exists = false;
+      for (int j = 0; j < distinct.size(); j++) {
+        if (distinct.get(j) == size) {
+          exists = true;
+          break;
+        }
+      }
+
+      if (!exists) {
+        distinct.add(size);
+      }
+    }
+
+    int[] result = new int[distinct.size()];
+    for (int i = 0; i < distinct.size(); i++) {
+      result[i] = distinct.get(i);
+    }
+
+    return result;
+  }
 
   public KDNode root() {
     return root;
@@ -228,7 +259,7 @@ public class KDTree2D {
   }
 
   public List<Integer> bucketSizes() {
-    return new ArrayList<Integer>(bucketSizes);
+    return new ArrayList<>(bucketSizes);
   }
 
   public void printReport() {
@@ -269,10 +300,26 @@ public class KDTree2D {
     System.out.print("Percentage with duplicates     : ");
     System.out.printf("%.4f%%\n", percentDup);
 
+    // --- NOVO: distinct bucket sizes, como pede a USEI07 ---
+    int[] distinct = getDistinctBucketSizes();
+    System.out.print("Distinct bucket sizes          : ");
+    if (distinct.length == 0) {
+      System.out.println("none");
+    } else {
+      for (int i = 0; i < distinct.length; i++) {
+        System.out.print(distinct[i]);
+        if (i < distinct.length - 1) {
+          System.out.print(", ");
+        }
+      }
+      System.out.println();
+    }
     System.out.println("Construction method            : bulk-build using USEI06 AVL outputs");
     System.out.println("Bucket invariant               : stations sorted by name inside each bucket");
 
     System.out.println("===========================================\n");
   }
+
+
 
 }

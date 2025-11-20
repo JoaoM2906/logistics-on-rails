@@ -4,7 +4,8 @@ import warehouse.Domain.Station;
 import warehouse.Domain.StationIndex;
 import warehouse.Infrastructure.ValidationError;
 import warehouse.Mappers.StationCsvMapper;
-import warehouse.Tree.KDTree2D;
+import warehouse.Application.StationDatabase;
+
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -31,7 +32,7 @@ public class TreeMain {
     System.out.println("Using CSV file: " + csvPath);
     System.out.println("=== USEI06 – Loading CSV ===");
 
-    List<ValidationError> errors = new ArrayList<ValidationError>();
+    List<ValidationError> errors = new ArrayList<>();
     List<Station> stations;
 
     try {
@@ -82,27 +83,14 @@ public class TreeMain {
     //  USEI07 – BUILD BALANCED KD-TREE
     // ============================================================
 
+    StationDatabase db = new StationDatabase(stations, index);
+
     System.out.println("\n=== USEI07 – Building Balanced 2D KD-Tree ===");
 
-    List<Station> sortedByLatitude = index.getStationsSortedByLatitude();
-    List<Station> sortedByLongitude = index.getStationsSortedByLongitude();
 
-    KDTree2D kdTree = new KDTree2D(sortedByLatitude, sortedByLongitude);
+    KDIndex kdTree = new KDIndex();
+    kdTree.buildFrom(db);
 
-    System.out.println("\nKD-Tree Report:");
-    kdTree.printReport();
-
-    System.out.println("KD-Tree Height: " + kdTree.height());
-    System.out.println("Total nodes:    " + kdTree.size());
-
-    System.out.println("\nBucket size samples:");
-    List<Integer> buckets = kdTree.bucketSizes();
-    int maxBuckets = Math.min(10, buckets.size());
-    for (int i = 0; i < maxBuckets; i++) {
-      System.out.println(buckets.get(i));
-    }
-
-    System.out.println("\n=== DONE ===");
   }
 
   /**
@@ -111,7 +99,7 @@ public class TreeMain {
    */
   private static List<Station> readStationsWithQuotedCsv(String csvPath,
       List<ValidationError> errors) throws IOException {
-    List<Station> stations = new ArrayList<Station>();
+    List<Station> stations = new ArrayList<>();
     File file = new File(csvPath);
     String fileName = file.getName();
 
@@ -160,7 +148,7 @@ public class TreeMain {
       return line.split(String.valueOf(separator), -1);
     }
 
-    List<String> columns = new ArrayList<String>();
+    List<String> columns = new ArrayList<>();
     StringBuilder current = new StringBuilder();
     boolean inQuotes = false;
 
