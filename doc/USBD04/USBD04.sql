@@ -381,38 +381,38 @@ INSERT INTO Locomotive (id,  operator_company_id,  locomotive_model_id, name, se
 VALUES (5036, 2 ,3, 'Marina', 2017 );
 
 INSERT INTO Locomotive (id,  operator_company_id,  locomotive_model_id, name, service_year)
-VALUES (335.001, 9 ,3, , 2019 );
+VALUES (335.001, 9 ,3, NULL , 2019 );
 
 INSERT INTO Locomotive (id,  operator_company_id,  locomotive_model_id, name, service_year)
-VALUES (335.003, 9,3, , 2019 );
+VALUES (335.003, 9,3, NULL, 2019 );
 
 
 
-INSERT INTO Freight (id, train_id, operator_company_id, total_weight, description, date)
+INSERT INTO Freight (id, train_id, operator_company_id, total_weight, description, starting_date)
 VALUES (2001, 5421,  2,   527, 'simple', TO_DATE('03-10-2025', 'DD-MM-YYYY '));
 
-INSERT INTO Freight (id, train_id, operator_company_id,   total_weight, description, date)
+INSERT INTO Freight (id, train_id, operator_company_id,   total_weight, description, starting_date)
 VALUES (2002, 5421,  2,  400, 'simple', TO_DATE('03-10-2025', 'DD-MM-YYYY' ));
 
-INSERT INTO Freight (id, train_id, operator_company_id,   total_weight, description, date)
+INSERT INTO Freight (id, train_id, operator_company_id,   total_weight, description, starting_date)
 VALUES (2003, 5435,  2,  450, 'simple', TO_DATE('03-10-2025', 'DD-MM-YYYY' ));
 
-INSERT INTO Freight (id, train_id, operator_company_id,   total_weight, description, date)
+INSERT INTO Freight (id, train_id, operator_company_id,   total_weight, description, starting_date)
 VALUES (2004, 5435,  2,  470, 'simple', TO_DATE('03-10-2025', 'DD-MM-YYYY' ));
 
-INSERT INTO Freight (id, train_id, operator_company_id,   total_weight, description, date)
+INSERT INTO Freight (id, train_id, operator_company_id,   total_weight, description, starting_date )
 VALUES (2005, 5435,  2,  200, 'simple', TO_DATE('03-10-2025', 'DD-MM-YYYY' ));
 
-INSERT INTO Freight (id, train_id, operator_company_id,   total_weight, description, date)
+INSERT INTO Freight (id, train_id, operator_company_id,   total_weight, description, starting_date)
 VALUES (2006, 5435,  2,  300, 'simple', TO_DATE('03-10-2025', 'DD-MM-YYYY' ));
 
-INSERT INTO Freight (id, train_id, operator_company_id,   total_weight, description, date)
+INSERT INTO Freight (id, train_id, operator_company_id,   total_weight, description, starting_date)
 VALUES (2007, 5435,  2,  390, 'simple', TO_DATE('03-10-2025', 'DD-MM-YYYY' ));
 
-INSERT INTO Freight (id, train_id, operator_company_id,   total_weight, description, date)
+INSERT INTO Freight (id, train_id, operator_company_id,   total_weight, description, starting_date)
 VALUES (2050, 5435,  2,  420, 'simple', TO_DATE('06-10-2025', 'DD-MM-YYYY' ));
 
-INSERT INTO Freight (id, train_id, operator_company_id,   total_weight, description, date)
+INSERT INTO Freight (id, train_id, operator_company_id,   total_weight, description, starting_date)
 VALUES (2051, 5435,  2,  500, 'simple', TO_DATE('06-10-2025', 'DD-MM-YYYY' ));
 
 
