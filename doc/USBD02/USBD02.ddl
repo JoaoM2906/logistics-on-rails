@@ -23,7 +23,7 @@ CREATE TABLE Route_RailLine
     railline_id number(10) NOT NULL,
     PRIMARY KEY (route_id, railline_id)
 );
-CREATE TABLE LineSegment
+CREATE TABLE Line_Segment
 (
     id               number(10) ,
     owner_company_id number(10) NOT NULL,
@@ -69,7 +69,7 @@ CREATE TABLE Freight
     operator_company_id number(10)       NOT NULL,
     total_weight        double precision NOT NULL,
     description         varchar2(255)    NOT NULL,
-    "date"              number(8)        NOT NULL,
+    starting_date             number(8)        NOT NULL,
     PRIMARY KEY (id)
 );
 CREATE TABLE Train
@@ -264,9 +264,9 @@ CREATE TABLE Wagon_Freight
 );
 ALTER TABLE Route_RailLine
     ADD CONSTRAINT FKRoute_Rail541586 FOREIGN KEY (railline_id) REFERENCES RailLine (id);
-ALTER TABLE LineSegment
+ALTER TABLE Line_Segment
     ADD CONSTRAINT FKLineSegmen340066 FOREIGN KEY (rail_line_id) REFERENCES RailLine (id);
-ALTER TABLE LineSegment
+ALTER TABLE Line_Segment
     ADD CONSTRAINT FKLineSegmen128190 FOREIGN KEY (track_type_id) REFERENCES Track_Type (id);
 ALTER TABLE Station
     ADD CONSTRAINT FKStation931812 FOREIGN KEY (station_type_id) REFERENCES Station_Type (id);
@@ -304,7 +304,7 @@ ALTER TABLE Locomotive
     ADD CONSTRAINT FKLocomotive689008 FOREIGN KEY (operator_company_id) REFERENCES Operator (company_id);
 ALTER TABLE RailLine
     ADD CONSTRAINT FKRailLine860434 FOREIGN KEY (owner_company_id) REFERENCES Owner (company_id);
-ALTER TABLE LineSegment
+ALTER TABLE Line_Segment
     ADD CONSTRAINT FKLineSegmen713264 FOREIGN KEY (owner_company_id) REFERENCES Owner (company_id);
 ALTER TABLE Wagon
     ADD CONSTRAINT FKWagon262545 FOREIGN KEY (operator_company_id) REFERENCES Operator (company_id);
@@ -325,7 +325,7 @@ ALTER TABLE Train_Locomotive
 ALTER TABLE Train_Locomotive
     ADD CONSTRAINT FKTrain_Loco461561 FOREIGN KEY (locomotive_id) REFERENCES Locomotive (id);
 ALTER TABLE Siding
-    ADD CONSTRAINT FKSiding589085 FOREIGN KEY (line_segment_id) REFERENCES LineSegment (id);
+    ADD CONSTRAINT FKSiding589085 FOREIGN KEY (line_segment_id) REFERENCES Line_Segment (id);
 ALTER TABLE Executed_route
     ADD CONSTRAINT FKExecuted_r190499 FOREIGN KEY (route_id) REFERENCES Route (id);
 ALTER TABLE Scheduled_Route
