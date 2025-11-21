@@ -48,7 +48,7 @@ CREATE TABLE Station
     id               number(10) ,
     station_type_id  number(10)       NOT NULL,
     name             varchar2(255)    NOT NULL,
-    adress           varchar2(255)    NOT NULL,
+    address           varchar2(255)    NOT NULL,
     latitude         double precision NOT NULL,
     longitude        double precision NOT NULL,
     allow_loading    number(1)        NOT NULL,
@@ -127,7 +127,7 @@ CREATE TABLE Wagon_Type
 CREATE TABLE Locomotive_Model
 (
     id                 number(10),
-    makerid            number(10)       NOT NULL,
+    maker_id            number(10)       NOT NULL,
     locomotive_type_id number(10)       NOT NULL,
     num_bogies         number(2)        NOT NULL,
     bogie_config       varchar2(255)    NOT NULL,
@@ -191,7 +191,7 @@ CREATE TABLE Maker
 (
     id         number(10) ,
     name       varchar2(255) NOT NULL,
-    short_name number(255)   NOT NULL,
+    short_name varchar2(255)   NOT NULL,
     PRIMARY KEY (id)
 );
 CREATE TABLE Gauge_Wagon_Model
@@ -309,7 +309,7 @@ ALTER TABLE LineSegment
 ALTER TABLE Wagon
     ADD CONSTRAINT FKWagon262545 FOREIGN KEY (operator_company_id) REFERENCES Operator (company_id);
 ALTER TABLE Locomotive_Model
-    ADD CONSTRAINT FKLocomotive140147 FOREIGN KEY (makerid) REFERENCES Maker (id);
+    ADD CONSTRAINT FKLocomotive140147 FOREIGN KEY (maker_id) REFERENCES Maker (id);
 ALTER TABLE Wagon_Model
     ADD CONSTRAINT FKWagon_Mode233873 FOREIGN KEY (maker_id) REFERENCES Maker (id);
 ALTER TABLE Gauge_Wagon_Model
