@@ -1,6 +1,6 @@
 CREATE TABLE Company
 (
-    id         number(10) ,
+    id         number(10),
     vat_number varchar2(255) NOT NULL UNIQUE,
     name       varchar2(255) NOT NULL,
     short_name varchar2(255) NOT NULL,
@@ -8,7 +8,7 @@ CREATE TABLE Company
 );
 CREATE TABLE RailLine
 (
-    id                     number(10) ,
+    id                     number(10),
     origin_station_id      number(10)    NOT NULL,
     destination_station_id number(10)    NOT NULL,
     owner_company_id       number(10)    NOT NULL,
@@ -16,7 +16,8 @@ CREATE TABLE RailLine
     name                   varchar2(255) NOT NULL,
     PRIMARY KEY (id),
     CONSTRAINT chk_origin_not_equal_destination CHECK (origin_station_id <> destination_station_id
-) );
+        )
+);
 CREATE TABLE Route_RailLine
 (
     route_id    number(10) NOT NULL,
@@ -25,7 +26,7 @@ CREATE TABLE Route_RailLine
 );
 CREATE TABLE Line_Segment
 (
-    id               number(10) ,
+    id               number(10),
     owner_company_id number(10) NOT NULL,
     track_type_id    number(10) NOT NULL,
     rail_line_id     number(10) NOT NULL,
@@ -45,10 +46,10 @@ CREATE TABLE Track_Type
 );
 CREATE TABLE Station
 (
-    id               number(10) ,
+    id               number(10),
     station_type_id  number(10)       NOT NULL,
     name             varchar2(255)    NOT NULL,
-    address           varchar2(255)    NOT NULL,
+    address          varchar2(255)    NOT NULL,
     latitude         double precision NOT NULL,
     longitude        double precision NOT NULL,
     allow_loading    number(1)        NOT NULL,
@@ -58,18 +59,18 @@ CREATE TABLE Station
 );
 CREATE TABLE Station_Type
 (
-    id        number(10) ,
+    id        number(10),
     type_name varchar2(255) NOT NULL,
     PRIMARY KEY (id)
 );
 CREATE TABLE Freight
 (
-    id                  number(10) ,
+    id                  number(10),
     train_id            number(10)       NOT NULL,
     operator_company_id number(10)       NOT NULL,
     total_weight        double precision NOT NULL,
     description         varchar2(255)    NOT NULL,
-    starting_date             number(8)        NOT NULL,
+    starting_date       timestamp        NOT NULL,
     PRIMARY KEY (id)
 );
 CREATE TABLE Train
@@ -83,7 +84,7 @@ CREATE TABLE Train
 );
 CREATE TABLE Locomotive
 (
-    id                  number(10) ,
+    id                  number(10),
     operator_company_id number(10) NOT NULL,
     locomotive_model_id number(10) NOT NULL,
     name                varchar2(255),
@@ -92,7 +93,7 @@ CREATE TABLE Locomotive
 );
 CREATE TABLE Wagon
 (
-    id                  number(10) ,
+    id                  number(10),
     operator_company_id number(10)       NOT NULL,
     wagon_model_id      number(10)       NOT NULL,
     wagon_number        number(10)       NOT NULL,
@@ -103,7 +104,7 @@ CREATE TABLE Wagon
 );
 CREATE TABLE Wagon_Model
 (
-    id            number(10) ,
+    id            number(10),
     wagon_type_id number(10)       NOT NULL,
     maker_id      number(10)       NOT NULL,
     model_name    varchar2(255)    NOT NULL,
@@ -120,14 +121,14 @@ CREATE TABLE Wagon_Model
 );
 CREATE TABLE Wagon_Type
 (
-    id   number(10) ,
+    id   number(10),
     name varchar2(255) NOT NULL,
     PRIMARY KEY (id)
 );
 CREATE TABLE Locomotive_Model
 (
     id                 number(10),
-    maker_id            number(10)       NOT NULL,
+    maker_id           number(10)       NOT NULL,
     locomotive_type_id number(10)       NOT NULL,
     num_bogies         number(2)        NOT NULL,
     bogie_config       varchar2(255)    NOT NULL,
@@ -143,7 +144,7 @@ CREATE TABLE Locomotive_Model
 );
 CREATE TABLE Gauge
 (
-    id            number(10) ,
+    id            number(10),
     gauge_type_id number(10) NOT NULL,
     code          number(10) NOT NULL,
     width         number(6)  NOT NULL,
@@ -151,14 +152,14 @@ CREATE TABLE Gauge
 );
 CREATE TABLE Gauge_Type
 (
-    id          number(10) ,
+    id          number(10),
     name        varchar2(255) NOT NULL,
     description varchar2(255) NOT NULL,
     PRIMARY KEY (id)
 );
 CREATE TABLE Locomotive_Type
 (
-    id   number(10) ,
+    id   number(10),
     name varchar2(255) NOT NULL,
     PRIMARY KEY (id)
 );
@@ -189,9 +190,9 @@ CREATE TABLE Operator
 );
 CREATE TABLE Maker
 (
-    id         number(10) ,
+    id         number(10),
     name       varchar2(255) NOT NULL,
-    short_name varchar2(255)   NOT NULL,
+    short_name varchar2(255) NOT NULL,
     PRIMARY KEY (id)
 );
 CREATE TABLE Gauge_Wagon_Model
