@@ -245,7 +245,7 @@ CREATE TABLE Executed_Route_Stop
     executed_route_id  number(10)   NOT NULL,
     station_id         number(10)   NOT NULL,
     executed_arrival   timestamp(0) NOT NULL,
-    executed_departure timestamp(0) NOT NULL,
+    executed_departure timestamp(0) ,
     PRIMARY KEY (sequence_number, executed_route_id)
 );
 CREATE TABLE Scheduled_Route_Stop
@@ -254,7 +254,7 @@ CREATE TABLE Scheduled_Route_Stop
     scheduled_route_id   number(10)   NOT NULL,
     station_id           number(10)   NOT NULL,
     planned_arrival      timestamp(0) NOT NULL,
-    "planned _departure" timestamp(0) NOT NULL,
+    planned_departure timestamp(0) ,
     PRIMARY KEY (sequence_number, scheduled_route_id)
 );
 CREATE TABLE Wagon_Freight

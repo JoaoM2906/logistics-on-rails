@@ -381,11 +381,10 @@ INSERT INTO Locomotive (id,  operator_company_id,  locomotive_model_id, name, se
 VALUES (5036, 2 ,3, 'Marina', 2017 );
 
 INSERT INTO Locomotive (id,  operator_company_id,  locomotive_model_id, name, service_year)
-VALUES (335.001, 9 ,3, NULL , 2019 );
+VALUES (335001, 9 ,3, NULL , 2019 );
 
 INSERT INTO Locomotive (id,  operator_company_id,  locomotive_model_id, name, service_year)
-VALUES (335.003, 9,3, NULL, 2019 );
-
+VALUES (335003, 9,3, NULL, 2019 );
 
 
 INSERT INTO Freight (id, train_id, operator_company_id, total_weight, description, starting_date)
@@ -426,70 +425,110 @@ INSERT INTO Track_Type (id, name, num_tracks)
 VALUES (3, 'quadruple', 4);
 
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_company_id, gauge_id, name)
+VALUES (1, 7, 5, 1, 1, 'Ramal São Bento - Campanhã');
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_company_id, gauge_id, name)
+VALUES (2, 5, 13, 1, 1, 'Ramal Campanhã - Contumil');
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_company_id, gauge_id, name)
+VALUES (3, 13, 20, 1, 1, 'Ramal Contumil - Nine');
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_company_id, gauge_id, name)
+VALUES (4, 20, 8, 1, 1, 'Ramal Nine - Barcelos');
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_company_id, gauge_id, name)
+VALUES (5, 8, 12, 1, 1, 'Ramal Barcelos - Darque');
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_company_id, gauge_id, name)
+VALUES (6, 12, 17, 1, 1, 'Ramal Darque - Viana');
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_company_id, gauge_id, name)
+VALUES (7, 17, 21, 1, 1, 'Ramal Viana - Caminha');
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_company_id, gauge_id, name)
+VALUES (8, 21, 16, 1, 1, 'Ramal Caminha - Torre');
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_company_id, gauge_id, name)
+VALUES (9, 16, 11, 1, 1, 'Ramal Torre - Valença');
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_company_id, gauge_id, name)
+VALUES (21, 13, 43, 1, 1, 'Ramal Contumil - São Gemil');
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_company_id, gauge_id, name)
+VALUES (22, 43, 45, 1, 1, 'Ramal São Gemil - São Mamede de Infesta');
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_company_id, gauge_id, name)
+VALUES (23, 45, 48, 1, 1, 'Ramal São Mamede de Infesta - Leça do Balio');
+
+INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_company_id, gauge_id, name)
+VALUES (24, 48, 50, 1, 1, 'Ramal Leça do Balio - Leixões');
+
+
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (1, 1, 3,1, 1, 8000, 100, 2618, 1);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id, rail_line_id,  eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id, rail_line_id,  eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (3, 1, 3, 2, 1, 8000, 100, 2443, 1);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (10, 1, 2, 3, 1, 8000, 100, 29003, 1);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (11, 1, 2,3, 1, 8000, 100, 10000, 2);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (15, 1, 2,4, 1, 8000, 100, 5286, 1);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (16, 1, 2,4, 1, 8000, 100, 0, 2);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id, rail_line_id,eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id, rail_line_id,eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (14, 1, 2,5, 1, 8000, 100, 10387, 1);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (12, 1, 2,5, 1, 8000, 100, 12000, 2);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (13, 1, 2, 5,1, 6400, 100, 8000, 3);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (20, 1, 2, 6,1, 8000, 100, 6000, 1);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id,  rail_line_id,eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id,  rail_line_id,eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (18, 1, 1,7, 1, 8000, 100, 6000, 1);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (21, 1, 1, 7,1, 8000, 100, 3000, 2);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (22, 1, 1, 7,1, 8000, 100, 15000, 3);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (25, 1, 1,8, 1, 8000, 100, 20829, 1);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (26, 1, 1, 9,1, 8000, 100, 4264, 1);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id,  rail_line_id,eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id,  rail_line_id,eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (30, 1, 2,21, 1, 8000, 100, 3883, 1);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (31, 1, 2,22, 1, 8000, 100, 1174, 1);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id,  rail_line_id,eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id,  rail_line_id,eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (32, 1, 2,22, 1, 8000, 100, 2534, 2);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (33, 1, 2, 23,1, 8000, 100, 1566, 1);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (34, 1, 2,23, 1, 8000, 100, 1453, 2);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (35, 1, 2,24,  1, 8100, 100, 3597, 1);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, owner_company_id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (36, 1, 2,24, 1, 8000, 100, 4334, 2);
 
 
@@ -499,45 +538,6 @@ VALUES (21, 2000, 864);
 INSERT INTO Siding (line_segment_id, siding_position, siding_lenght)
 VALUES (25, 11000, 266);
 
-
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, gauge_id, name)
-VALUES (1, 7, 5, 1, 1, 'Ramal São Bento - Campanhã');
-
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, gauge_id, name)
-VALUES (2, 5, 13, 1, 1, 'Ramal Campanhã - Contumil');
-
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, gauge_id, name)
-VALUES (3, 13, 20, 1, 1, 'Ramal Contumil - Nine');
-
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, gauge_id, name)
-VALUES (4, 20, 8, 1, 1, 'Ramal Nine - Barcelos');
-
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, gauge_id, name)
-VALUES (5, 8, 12, 1, 1, 'Ramal Barcelos - Darque');
-
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, gauge_id, name)
-VALUES (6, 12, 17, 1, 1, 'Ramal Darque - Viana');
-
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, gauge_id, name)
-VALUES (7, 17, 21, 1, 1, 'Ramal Viana - Caminha');
-
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, gauge_id, name)
-VALUES (8, 21, 16, 1, 1, 'Ramal Caminha - Torre');
-
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, gauge_id, name)
-VALUES (9, 16, 11, 1, 1, 'Ramal Torre - Valença');
-
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, gauge_id, name)
-VALUES (21, 13, 43, 1, 1, 'Ramal Contumil - São Gemil');
-
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, gauge_id, name)
-VALUES (22, 43, 45, 1, 1, 'Ramal São Gemil - São Mamede de Infesta');
-
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, gauge_id, name)
-VALUES (23, 45, 48, 1, 1, 'Ramal São Mamede de Infesta - Leça do Balio');
-
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, gauge_id, name)
-VALUES (24, 48, 50, 1, 1, 'Ramal Leça do Balio - Leixões');
 
 
 INSERT INTO Route_RailLine (route_id, RailLine_id)
@@ -561,7 +561,7 @@ INSERT INTO Gauge_Wagon_Model (gauge_id, wagon_model_id)
 VALUES (1, 1245);
 
 INSERT INTO Gauge_Wagon_Model (gauge_id, wagon_model_id)
-VALUES (1, 1270);
+VALUES (1, 1278);
 
 INSERT INTO Gauge_Wagon_Model (gauge_id, wagon_model_id)
 VALUES (1, 1325);
@@ -704,146 +704,146 @@ VALUES (2, 3);
 
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES  (1, 1,  50, '2025-11-21 08:00:00', '2025-11-21 08:02:00');
+VALUES  (1, 1, 50, TO_DATE('2025-11-21 08:00:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 08:02:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES  (2, 1,  48, '2025-11-21 08:17:00', '2025-11-21 08:19:00');
+VALUES  (2, 1, 48, TO_DATE('2025-11-21 08:17:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 08:19:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES  (3, 1,  45, '2025-11-21 08:34:00', '2025-11-21 08:36:00');
+VALUES  (3, 1, 45, TO_DATE('2025-11-21 08:34:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 08:36:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES  (4, 1,  43, '2025-11-21 08:51:00', '2025-11-21 08:53:00');
+VALUES  (4, 1, 43, TO_DATE('2025-11-21 08:51:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 08:53:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES   (5, 1,  13, '2025-11-21 09:08:00', '2025-11-21 09:10:00'),
+VALUES  (5, 1, 13, TO_DATE('2025-11-21 09:08:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 09:10:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES  (6, 1,  20, '2025-11-21 09:25:00', '2025-11-21 09:27:00');
+VALUES  (6, 1, 20, TO_DATE('2025-11-21 09:25:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 09:27:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES  (7, 1,   8, '2025-11-21 09:42:00', '2025-11-21 09:44:00');
+VALUES  (7, 1, 8, TO_DATE('2025-11-21 09:42:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 09:44:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES  (8, 1,  12, '2025-11-21 09:59:00', '2025-11-21 10:01:00');
+VALUES  (8, 1, 12, TO_DATE('2025-11-21 09:59:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 10:01:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES  (9, 1,  17, '2025-11-21 10:16:00', '2025-11-21 10:18:00');
+VALUES  (9, 1, 17, TO_DATE('2025-11-21 10:16:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 10:18:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES  (10,1,  21, '2025-11-21 10:33:00', '2025-11-21 10:35:00');
+VALUES  (10, 1, 21, TO_DATE('2025-11-21 10:33:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 10:35:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES  (11,1,  16, '2025-11-21 10:50:00', '2025-11-21 10:52:00');
+VALUES  (11, 1, 16, TO_DATE('2025-11-21 10:50:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 10:52:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES  (12,1,  11, '2025-11-21 11:07:00', NULL);
+VALUES  (12, 1, 11, TO_DATE('2025-11-21 11:07:00','YYYY-MM-DD HH24:MI:SS'), NULL);
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES (1, 2, 11, '2025-11-21 08:00:00', '2025-11-21 08:02:00');
+VALUES (1, 2, 11, TO_DATE('2025-11-21 08:00:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 08:02:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES (2, 2, 16, '2025-11-21 08:17:00', '2025-11-21 08:19:00');
+VALUES (2, 2, 16, TO_DATE('2025-11-21 08:17:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 08:19:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES (3, 2, 21, '2025-11-21 08:34:00', '2025-11-21 08:36:00');
+VALUES (3, 2, 21, TO_DATE('2025-11-21 08:34:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 08:36:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES (4, 2, 17, '2025-11-21 08:51:00', '2025-11-21 08:53:00');
+VALUES (4, 2, 17, TO_DATE('2025-11-21 08:51:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 08:53:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES (5, 2, 12, '2025-11-21 09:08:00', '2025-11-21 09:10:00');
+VALUES (5, 2, 12, TO_DATE('2025-11-21 09:08:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 09:10:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES (6, 2, 8, '2025-11-21 09:25:00', '2025-11-21 09:27:00');
+VALUES (6, 2, 8, TO_DATE('2025-11-21 09:25:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 09:27:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES (7, 2, 20, '2025-11-21 09:42:00', '2025-11-21 09:44:00');
+VALUES (7, 2, 20, TO_DATE('2025-11-21 09:42:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 09:44:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES (8, 2, 13, '2025-11-21 09:59:00', '2025-11-21 10:01:00');
+VALUES (8, 2, 13, TO_DATE('2025-11-21 09:59:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 10:01:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES (9, 2, 43, '2025-11-21 10:16:00', '2025-11-21 10:18:00');
+VALUES (9, 2, 43, TO_DATE('2025-11-21 10:16:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 10:18:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES (10, 2, 45, '2025-11-21 10:33:00', '2025-11-21 10:35:00');
+VALUES (10, 2, 45, TO_DATE('2025-11-21 10:33:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 10:35:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES (11, 2, 48, '2025-11-21 10:50:00', '2025-11-21 10:52:00');
+VALUES (11, 2, 48, TO_DATE('2025-11-21 10:50:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 10:52:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Executed_Route_Stop (sequence_number, executed_route_id, station_id, executed_arrival, executed_departure)
-VALUES (12, 2, 50, '2025-11-21 11:07:00', NULL);
+VALUES (12, 2, 50, TO_DATE('2025-11-21 11:07:00','YYYY-MM-DD HH24:MI:SS'), NULL);
 
 
 INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (1, 1, 50, '2025-11-21 08:00:00', '2025-11-21 08:02:00');
+VALUES (1, 1, 50, TO_DATE('2025-11-21 08:00:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 08:02:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (2, 1, 48, '2025-11-21 08:17:00', '2025-11-21 08:19:00');
+VALUES (2, 1, 48, TO_DATE('2025-11-21 08:17:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 08:19:00','YYYY-MM-DD HH24:MI:SS'));
+
+INSERT INTO Scheduled_Route_STOP (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
+VALUES (3, 1, 45, TO_DATE('2025-11-21 08:34:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 08:36:00','YYYY-MM-DD HH24:MI:SS'));
+
+INSERT INTO Scheduled_Route_STOP (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
+VALUES (4, 1, 43, TO_DATE('2025-11-21 08:51:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 08:53:00','YYYY-MM-DD HH24:MI:SS'));
+
+INSERT INTO Scheduled_Route_STOP (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
+VALUES (5, 1, 13, TO_DATE('2025-11-21 09:08:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 09:10:00','YYYY-MM-DD HH24:MI:SS'));
+
+INSERT INTO Scheduled_Route_STOP (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
+VALUES (6, 1, 20, TO_DATE('2025-11-21 09:25:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 09:27:00','YYYY-MM-DD HH24:MI:SS'));
+
+INSERT INTO Scheduled_Route_STOP (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
+VALUES (7, 1, 8, TO_DATE('2025-11-21 09:42:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 09:44:00','YYYY-MM-DD HH24:MI:SS'));
+
+INSERT INTO Scheduled_Route_STOP (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
+VALUES (8, 1, 12, TO_DATE('2025-11-21 09:59:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 10:01:00','YYYY-MM-DD HH24:MI:SS'));
+
+INSERT INTO Scheduled_Route_STOP (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
+VALUES (9, 1, 17, TO_DATE('2025-11-21 10:16:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 10:18:00','YYYY-MM-DD HH24:MI:SS'));
+
+INSERT INTO Scheduled_Route_STOP (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
+VALUES (10, 1, 21, TO_DATE('2025-11-21 10:33:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 10:35:00','YYYY-MM-DD HH24:MI:SS'));
+
+INSERT INTO Scheduled_Route_STOP (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
+VALUES (11, 1, 16, TO_DATE('2025-11-21 10:50:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 10:52:00','YYYY-MM-DD HH24:MI:SS'));
+
+INSERT INTO Scheduled_Route_STOP (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
+VALUES (12, 1, 11, TO_DATE('2025-11-21 11:07:00','YYYY-MM-DD HH24:MI:SS'), NULL);
 
 INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (3, 1, 45, '2025-11-21 08:34:00', '2025-11-21 08:36:00');
+VALUES (1, 2, 11, TO_DATE('2025-11-21 08:00:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 08:02:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (4, 1, 43, '2025-11-21 08:51:00', '2025-11-21 08:53:00');
+VALUES (2, 2, 16, TO_DATE('2025-11-21 08:17:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 08:19:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (5, 1, 13, '2025-11-21 09:08:00', '2025-11-21 09:10:00');
+VALUES (3, 2, 21, TO_DATE('2025-11-21 08:34:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 08:36:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (6, 1, 20, '2025-11-21 09:25:00', '2025-11-21 09:27:00');
+VALUES (4, 2, 17, TO_DATE('2025-11-21 08:51:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 08:53:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (7, 1, 8, '2025-11-21 09:42:00', '2025-11-21 09:44:00');
+VALUES (5, 2, 12, TO_DATE('2025-11-21 09:08:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 09:10:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (8, 1, 12, '2025-11-21 09:59:00', '2025-11-21 10:01:00');
+VALUES (6, 2, 8, TO_DATE('2025-11-21 09:25:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 09:27:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (9, 1, 17, '2025-11-21 10:16:00', '2025-11-21 10:18:00');
+VALUES (7, 2, 20, TO_DATE('2025-11-21 09:42:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 09:44:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (10, 1, 21, '2025-11-21 10:33:00', '2025-11-21 10:35:00');
+VALUES (8, 2, 13, TO_DATE('2025-11-21 09:59:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 10:01:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (11, 1, 16, '2025-11-21 10:50:00', '2025-11-21 10:52:00');
+VALUES (9, 2, 43, TO_DATE('2025-11-21 10:16:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 10:18:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (12, 1, 11, '2025-11-21 11:07:00', NULL);
+VALUES (10, 2, 45, TO_DATE('2025-11-21 10:33:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 10:35:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (1, 2, 11, '2025-11-21 08:00:00', '2025-11-21 08:02:00');
+VALUES (11, 2, 48, TO_DATE('2025-11-21 10:50:00','YYYY-MM-DD HH24:MI:SS'), TO_DATE('2025-11-21 10:52:00','YYYY-MM-DD HH24:MI:SS'));
 
 INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (2, 2, 16, '2025-11-21 08:17:00', '2025-11-21 08:19:00');
-
-INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (3, 2, 21, '2025-11-21 08:34:00', '2025-11-21 08:36:00');
-
-INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (4, 2, 17, '2025-11-21 08:51:00', '2025-11-21 08:53:00');
-
-INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (5, 2, 12, '2025-11-21 09:08:00', '2025-11-21 09:10:00');
-
-INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (6, 2, 8, '2025-11-21 09:25:00', '2025-11-21 09:27:00');
-
-INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (7, 2, 20, '2025-11-21 09:42:00', '2025-11-21 09:44:00');
-
-INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (8, 2, 13, '2025-11-21 09:59:00', '2025-11-21 10:01:00');
-
-INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (9, 2, 43, '2025-11-21 10:16:00', '2025-11-21 10:18:00');
-
-INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (10, 2, 45, '2025-11-21 10:33:00', '2025-11-21 10:35:00');
-
-INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (11, 2, 48, '2025-11-21 10:50:00', '2025-11-21 10:52:00');
-
-INSERT INTO Scheduled_Route_Stop (sequence_number, scheduled_route_id, station_id, planned_arrival, planned_departure)
-VALUES (12, 2, 50, '2025-11-21 11:07:00', NULL);
+VALUES (12, 2, 50, TO_DATE('2025-11-21 11:07:00','YYYY-MM-DD HH24:MI:SS'), NULL);
