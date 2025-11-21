@@ -130,7 +130,7 @@ public class NearestNTest {
 
         List<Station> res = nearest.findNearestN(qLat, qLon, 100, null, null, null, null);
         assertNotNull(res);
-        // We added 5 stations in setUp
+
         assertEquals(5, res.size(), "Requesting more than available should return all stations");
     }
 }
