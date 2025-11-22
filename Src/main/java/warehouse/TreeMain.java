@@ -3,11 +3,15 @@ package warehouse;
 import warehouse.Application.StationDatabase;
 import warehouse.Domain.Station;
 import warehouse.Domain.StationIndex;
+import warehouse.Domain.DistanceKey;
 import warehouse.Infrastructure.ValidationError;
 import warehouse.Mappers.StationCsvMapper;
 import warehouse.Tree.KDTree2D;
 import warehouse.Tree.KDTreeRangeSearch;
 import warehouse.Tree.NearestN;
+import warehouse.Tree.RadiusSearch;
+import warehouse.Tree.RadiusSearch.CountryStats;
+import warehouse.Tree.RadiusSearch.Result;
 import warehouse.util.GeoUtils;
 
 import java.io.BufferedReader;
@@ -16,6 +20,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 public class TreeMain {
@@ -93,7 +98,7 @@ public class TreeMain {
         KDTreeRangeSearch rangeSearch = new KDTreeRangeSearch(kdTree);
 
         // ============================================================
-        //  MENU INTERATIVO (USEI08 / USEI09)
+        //  MENU INTERATIVO (USEI08 / USEI09 / USEI10)
         // ============================================================
 
         boolean running = true;
@@ -101,14 +106,16 @@ public class TreeMain {
             System.out.println("\n==== MENU ====");
             System.out.println("1 - USEI08 (range search demo)");
             System.out.println("2 - USEI09 (nearest-N search)");
-            System.out.println("3 - Exit");
+            System.out.println("3 - USEI10 (radius search + density summary)");
+            System.out.println("4 - Exit");
             System.out.print("Choose an option: ");
 
             String opt = scanner.nextLine().trim();
             switch (opt) {
                 case "1" -> runUsei08Demo(rangeSearch);
                 case "2" -> runUsei09Interactive(kdTree);
-                case "3" -> {
+                case "3" -> runUsei10Interactive(kdTree);
+                case "4" -> {
                     running = false;
                     System.out.println("Exiting...");
                 }
@@ -226,6 +233,72 @@ public class TreeMain {
 
         } catch (Exception e) {
             System.out.println("Error during USEI09 search: " + e.getMessage());
+        }
+    }
+
+    // ============================================================
+    //                     USEI10
+    // ============================================================
+
+    private static void runUsei10Interactive(KDTree2D kdTree) {
+        Scanner scanner = new Scanner(System.in);
+
+        try {
+            System.out.println("\n=== USEI10 – Radius Search & Density Summary ===");
+
+            System.out.print("Enter target latitude: ");
+            double lat = Double.parseDouble(scanner.nextLine().trim());
+
+            System.out.print("Enter target longitude: ");
+            double lon = Double.parseDouble(scanner.nextLine().trim());
+
+            System.out.print("Enter radius in km: ");
+            double radiusKm = Double.parseDouble(scanner.nextLine().trim());
+
+            RadiusSearch radiusSearch = new RadiusSearch(kdTree);
+            Result result = radiusSearch.searchWithinRadius(lat, lon, radiusKm);
+
+            var tree = result.getStationsTree();
+            var orderedStations = tree.inOrderTraversal(); // Stations sorted by distance ASC, name DESC
+
+            System.out.println("\nStations within " + radiusKm
+                    + " km (sorted by distance ASC, name DESC):");
+
+            int index = 1;
+            for (Station s : orderedStations) {
+                double d = GeoUtils.haversine(
+                        lat, lon,
+                        s.getLatitude(), s.getLongitude()
+                );
+
+                System.out.printf("%2d) %-40s | %8.5f, %9.5f | %6.2f km | country=%s | isCity=%s%n",
+                        index++,
+                        s.getName(),
+                        s.getLatitude(),
+                        s.getLongitude(),
+                        d,
+                        s.getCountry(),
+                        s.isCity());
+            }
+
+            System.out.println("\nTotal stations found: " + orderedStations.size());
+
+            System.out.println("\nDensity summary by country (total / city / non-city):");
+            for (Map.Entry<String, CountryStats> e
+                    : result.getStatsByCountry().entrySet()) {
+
+                String country = e.getKey();
+                CountryStats stats = e.getValue();
+
+                System.out.printf(" - %-3s : total=%d, city=%d, non-city=%d%n",
+                        country,
+                        stats.getTotal(),
+                        stats.getCityCount(),
+                        stats.getNonCityCount());
+            }
+
+        } catch (Exception e) {
+            System.out.println("Error during USEI10 search: " + e.getMessage());
         }
     }
 
