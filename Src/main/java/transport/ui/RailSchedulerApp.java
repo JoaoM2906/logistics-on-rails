@@ -46,12 +46,28 @@ public class RailSchedulerApp extends Application {
         primaryStage.setScene(scene);
         primaryStage.show();
 
-        // default screen
-        screenManager.showDashboard();
+        // default screen -> main menu moderno
+        screenManager.showMainMenu();
     }
 
     private MenuBar createMainMenuBar(ScreenManager screenManager, Stage stage) {
         MenuBar menuBar = new MenuBar();
+
+        // --- App / Navigation ---
+        Menu appMenu = new Menu("App");
+        MenuItem homeItem = new MenuItem("Main Menu");
+        homeItem.setOnAction(e -> screenManager.showMainMenu());
+
+        MenuItem dashboardItem = new MenuItem("Dashboard");
+        dashboardItem.setOnAction(e -> screenManager.showDashboard());
+
+        MenuItem simulationItem = new MenuItem("Traffic Simulation");
+        simulationItem.setOnAction(e -> screenManager.showSimulation());
+
+        MenuItem dispatchItem = new MenuItem("Train Dispatch (soon)");
+        dispatchItem.setOnAction(e -> screenManager.showTrainDispatch());
+
+        appMenu.getItems().addAll(homeItem, dashboardItem, simulationItem, dispatchItem);
 
         // --- File ---
         Menu fileMenu = new Menu("File");
@@ -59,26 +75,15 @@ public class RailSchedulerApp extends Application {
         exitItem.setOnAction(e -> stage.close());
         fileMenu.getItems().add(exitItem);
 
-        // --- View ---
-        Menu viewMenu = new Menu("View");
-        MenuItem dashboardItem = new MenuItem("Dashboard");
-        dashboardItem.setOnAction(e -> screenManager.showDashboard());
-
-        MenuItem simulationItem = new MenuItem("Traffic Simulation");
-        simulationItem.setOnAction(e -> screenManager.showSimulation());
-
-        viewMenu.getItems().addAll(dashboardItem, simulationItem);
-
         // --- Help ---
         Menu helpMenu = new Menu("Help");
         MenuItem aboutItem = new MenuItem("About");
         aboutItem.setOnAction(e -> {
-            // Aqui podes mais tarde abrir um dialog "Sobre a aplicação"
             System.out.println("Rail Freight Scheduler - Prototype");
         });
         helpMenu.getItems().add(aboutItem);
 
-        menuBar.getMenus().addAll(fileMenu, viewMenu, helpMenu);
+        menuBar.getMenus().addAll(appMenu, fileMenu, helpMenu);
         return menuBar;
     }
 
