@@ -1,4 +1,3 @@
-
 INSERT INTO Company (ID, VAT_NUMBER, NAME, SHORT_NAME)
 VALUES (1, 'PT503933813', 'Infraestruturas de Portugal, SA', 'IP');
 
@@ -24,6 +23,19 @@ INSERT INTO Company (ID, VAT_NUMBER, NAME, SHORT_NAME)
 VALUES (8, 'PT503343456', 'Sorefame - Alsthom', 'SO');
 
 
+INSERT INTO Engine_Type (ID, name)
+VALUES ('1', 'eletric');
+
+INSERT INTO Engine_Type (ID, name)
+VALUES('2', 'diesel');
+
+
+INSERT INTO Engine (id, fuel_quantity, voltage, frequency, engine_type_id)
+VALUES (1, NULL, 25, 50, 1 );
+
+INSERT INTO Engine (id, fuel_quantity, voltage, frequency, engine_type_id)
+VALUES (2, 4882, NULL, NULL, 2 );
+
 
 INSERT INTO Wagon_Type (ID, name)
 VALUES ('1', 'Cereal wagon');
@@ -48,7 +60,7 @@ VALUES (1, 10, 1668, 1);
 INSERT INTO Gauge (id, code, width, gauge_type_id)
 VALUES (2, 10, 1435, 1);
 
---atualizar ultimos 3--
+
 INSERT INTO Wagon_Model (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout, gauge_id)
 VALUES (1245, 1, 3, 'Tadgs 32 94 082 3', 56, 75, 24 , 3072, 17240, 4270, 120, 2, 'Duplo', 1 );
 
@@ -70,14 +82,6 @@ VALUES (987, 3, 6, 'Sgnss 12 94 455 2', 68.4, 76.3, 21.6 , 2950, 18116, 1030, 12
 INSERT INTO Wagon_Model (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout, gauge_id)
 VALUES (988, 3, 6, 'Sgnss 12 94 455 2', 68.4, 76.3, 21.6 , 2950, 18116, 1030, 120, 2, 'Duplo', 2 );
 
-INSERT INTO Wagon_Model (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout, gauge_id)
-VALUES (1525, 3, 6, 'Zaes 81 94 788', 57.1, 64.6, 22.9 , 2950, 13800, 1030, 120, 2, 'Duplo', 2 );
-
-INSERT INTO Wagon_Model (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout, gauge_id)
-VALUES (1523, 3, 6, 'Zaes 81 94 788', 57.1, 64.6, 22.9 , 2950, 13800, 1030, 120, 2, 'Duplo', 2 );
-
-INSERT INTO Wagon_Model (ID, wagon_type_id, company_id, model_name, payload, volume, tare, width, length, height, max_speed, num_bogies, bogies_layout, gauge_id)
-VALUES (1212, 3, 6, 'Kbs 41 94 333', 25.8, 62.7, 14.2 , 2842, 14020, 1030, 120, 2, 'Simples', 2 );
 
 INSERT INTO Station_Type (ID, type_name)
 VALUES ('1', 'Station');
@@ -157,26 +161,13 @@ VALUES (22, 3, 'Carvalha','Rua das Carreiras', '41.97984 ', '-8.70251 ', 0, 0, 1
 
 INSERT INTO Station (ID, station_type_id, name, address, latitude, longitude, allow_loading, allow_sorting, allow_assembling)
 VALUES (23, 1, 'Carreço','Rua da Estação', '41.750408 ', '-8.863376 ', 0, 1, 0 );
---atualizar 50 45 48 43--
-
-INSERT INTO Station (ID, station_type_id, name, address, latitude, longitude, allow_loading, allow_sorting, allow_assembling)
-VALUES (50, 1, 'Leixões','Avenida Dr. Antunes Guimarães', 41.19205, -8.68494, 0, 1, 0);
-
-INSERT INTO Station (ID, station_type_id, name, address, latitude, longitude, allow_loading, allow_sorting, allow_assembling)
-VALUES (45, 1, 'São Mamede de Infesta','Rua da Estação', 41.19031, -8.61331, 0, 1, 0);
-
-INSERT INTO Station (ID, station_type_id, name, address, latitude, longitude, allow_loading, allow_sorting, allow_assembling)
-VALUES (48, 1, 'Leça do Balio','Rua da Estação', 41.21224, -8.63390, 0, 1, 0);
-
-INSERT INTO Station (ID, station_type_id, name, address, latitude, longitude, allow_loading, allow_sorting, allow_assembling)
-VALUES (43, 1, 'São Gemil','Rua Dr. António dos Santos', 41.19723, -8.57907, 0, 1, 0);
 
 
-INSERT INTO Locomotive_Model (id, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, company_id, gauge_id)
-VALUES (1, 2, 'Bo-Bo', 5600, 19.2, 3, 4.375, 87, 220, 70, 300, 2, 1 );
+INSERT INTO Locomotive_Model (id, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, company_id, gauge_id, engine_id)
+VALUES (1, 2, 'Bo-Bo', 5600, 19.2, 3, 4.375, 87, 220, 70, 300, 2, 1, 1 );
 
-INSERT INTO Locomotive_Model (id, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, company_id, gauge_id)
-VALUES (2, 2, 'Co-Co', 1623, 19.084, 3.062, 4.31, 117, 100, 42.5, 396, 2, 1);
+INSERT INTO Locomotive_Model (id, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction, company_id, gauge_id, engine_id)
+VALUES (2, 2, 'Co-Co', 1623, 19.084, 3.062, 4.31, 117, 100, 42.5, 396, 2, 1, 2 );
 
 
 INSERT INTO Route (ID, name, description, operator_id)
@@ -191,6 +182,7 @@ VALUES (1, 2, 'ready', TO_DATE('23-10-2025', 'DD-MM-YYYY'),1);
 
 INSERT INTO Train (id, operator_id, current_status, created_at, gauge_id)
 VALUES (2, 2, 'waiting', TO_DATE('27-09-2025', 'DD-MM-YYYY') ,1 );
+
 
 INSERT INTO Wagon (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
 VALUES (1, 1, 2, 1104, 3563077, 1987, 'water', 327  );
@@ -284,38 +276,8 @@ VALUES (30, 1, 2, 1325, 1811013, 1977, 'soap', 492);
 
 INSERT INTO Wagon (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
 VALUES (31, 1, 2, 1325, 1811014, 1977, 'bags', 367);
---atualizar 32 - 41--
-INSERT INTO Wagon (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (32, 1, 2, 1325, 3330001, 2005, 'toys', 367);
 
-INSERT INTO Wagon (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (33, 1, 2, 1325, 3330002, 2005, 'silver', 367);
 
-INSERT INTO Wagon (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (34, 1, 2, 1325, 3330003, 2005, 'work gloves', 367);
-
-INSERT INTO Wagon (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (35, 1, 2, 1325, 3330004, 2005, 'tarps', 367);
-
-INSERT INTO Wagon (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (36, 1, 2, 1325, 3330005, 2005, 'wooden pallets', 367);
-
-INSERT INTO Wagon (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (37, 1, 2, 1325, 3330006, 2005, 'wooden pallets', 367);
-
-INSERT INTO Wagon (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (38, 1, 2, 1325, 3330007, 2005, 'metal hooks', 367);
-
-INSERT INTO Wagon (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (39, 1, 2, 1325, 3330008, 2005, 'flashlight', 367);
-
-INSERT INTO Wagon (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (40, 1, 2, 1325, 3330009, 2005, 'tool box', 367);
-
-INSERT INTO Wagon (id, train_id, operator_id, wagon_model_id, wagon_number, service_year, cargo_desc, cargo_weight)
-VALUES (41, 1, 2, 1325, 3330010, 2005, 'tool box', 367);
-
---atualizar ultimoss 2--
 INSERT INTO Locomotive (id, name, train_id, locomotive_model_id, service_year, operator_id)
 VALUES (5621, 'Inês', 1, 1, 1995, 2 );
 
@@ -327,12 +289,6 @@ VALUES (5630, 'Helena', 1, 1, 1996, 2 );
 
 INSERT INTO Locomotive (id, name, train_id, locomotive_model_id, service_year, operator_id)
 VALUES (1903, 'Eva', 2, 2, 1981, 2 );
-
-INSERT INTO Locomotive (id, name, train_id, locomotive_model_id, service_year, operator_id)
-VALUES (5034, 'Adriana', 2, 2, 2017, 2 );
-
-INSERT INTO Locomotive (id, name, train_id, locomotive_model_id, service_year, operator_id)
-VALUES (5036, 'Mariana', 2, 2, 2017, 2 );
 
 
 INSERT INTO Freight (id, train_id, route_id, operator_id, departure_time, arrival_time, total_weight, description)
@@ -351,9 +307,6 @@ VALUES (2, 'double', 4);
 
 INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (1, 1, 2, 1, 8000, 100, 2618, 1);
-
-INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
-VALUES (3, 1, 2, 1, 8000, 100, 2443, 1);
 
 INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (10, 1, 1, 1, 8000, 100, 29003, 1);
@@ -380,9 +333,6 @@ INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, m
 VALUES (20, 1, 1, 1, 8000, 100, 6000, 1);
 
 INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
-VALUES (18, 1, 2, 1, 8000, 100, 6000, 1);
-
-INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (21, 1, 1, 1, 8000, 100, 3000, 2);
 
 INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
@@ -394,66 +344,67 @@ VALUES (25, 1, 1, 1, 8000, 100, 20829, 1);
 INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
 VALUES (26, 1, 1, 1, 8000, 100, 4264, 1);
 
-INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
-VALUES (30, 1, 2, 1, 8000, 100, 3883, 1);
-
-INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
-VALUES (31, 1, 2, 1, 8000, 100, 1174, 1);
-
-INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
-VALUES (32, 1, 2, 1, 8000, 100, 2534, 2);
-
-INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
-VALUES (33, 1, 2, 1, 8000, 100, 1566, 1);
-
-INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
-VALUES (34, 1, 2, 1, 8000, 100, 1453, 2);
-
-INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
-VALUES (35, 1, 2, 1, 8100, 100, 3597, 1);
-
-INSERT INTO Line_Segment (id, owner_id, track_type_id, eletrified, max_weight, max_speed, length, sequence_order)
-VALUES (36, 1, 2, 1, 8000, 100, 4334, 2);
-
 
 INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, gauge_id)
 VALUES (1, 7, 5, 1, 'Ramal São Bento - Campanhã', 1);
 
 INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, gauge_id)
-VALUES (2, 5, 13, 1, 'Ramal Campanhã - Contumil', 1);
+VALUES (2, 5, 20, 1, 'Ramal Camapanhã - Nine', 1);
 
 INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, gauge_id)
-VALUES (3, 13, 20, 1, 'Ramal Contumil - Nine', 1);
+VALUES (3, 20, 8, 1, 'Ramal Nine - Barcelos', 1);
 
 INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, gauge_id)
-VALUES (4, 20, 8, 1, 'Ramal Nine - Barcelos', 1);
+VALUES (4, 8, 17, 1, 'Ramal Barcelos - Viana', 1);
 
 INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, gauge_id)
-VALUES (5, 8, 12, 1, 'Ramal Barcelos - Darque', 1);
+VALUES (5, 17, 21, 1, 'Ramal viana - Caminha', 1);
 
 INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, gauge_id)
-VALUES (6, 12, 17, 1, 'Ramal Darque - Viana', 1);
+VALUES (6, 21, 16, 1, 'Ramal Caminha - Torre', 1);
 
 INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, gauge_id)
-VALUES (7, 17, 21, 1, 'Ramal Viana - Caminha', 1);
+VALUES (7, 16, 11, 1, 'Ramal Torre - Valença', 1);
 
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, gauge_id)
-VALUES (8, 21, 16, 1, 'Ramal Caminha - Torre', 1);
 
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, gauge_id)
-VALUES (9, 16, 11, 1, 'Ramal Torre - Valença', 1);
+INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
+VALUES (1, 1 );
 
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, gauge_id)
-VALUES (21, 13, 43, 1, 'Ramal Contumil - São Gemil', 1);
+INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
+VALUES (2, 10 );
 
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, gauge_id)
-VALUES (22, 43, 45, 1, 'Ramal São Gemil - São Mamede de Infesta', 1);
+INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
+VALUES (2, 11 );
 
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, gauge_id)
-VALUES (23, 45, 48, 1, 'Ramal São Mamede de Infesta - Leça do Balio', 1);
+INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
+VALUES (3, 15 );
 
-INSERT INTO RailLine (id, origin_station_id, destination_station_id, owner_id, name, gauge_id)
-VALUES (24, 48, 50, 1, 'Ramal Leça do Balio - Leixões', 1);
+INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
+VALUES (3, 16 );
+
+INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
+VALUES (4, 14 );
+
+INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
+VALUES (4, 12 );
+
+INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
+VALUES (4, 13 );
+
+INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
+VALUES (5, 20 );
+
+INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
+VALUES (5, 21 );
+
+INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
+VALUES (5, 22 );
+
+INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
+VALUES (6, 25 );
+
+INSERT INTO RailLine_LineSegment (RailLine_id, Line_Segment_id)
+VALUES (7, 26 );
 
 
 INSERT INTO Route_RailLine (route_id, RailLine_id)
