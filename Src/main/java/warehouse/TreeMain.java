@@ -1,13 +1,15 @@
 package warehouse;
 
+import warehouse.Application.StationDatabase;
 import warehouse.Domain.Station;
 import warehouse.Domain.StationIndex;
 import warehouse.Infrastructure.ValidationError;
 import warehouse.Mappers.StationCsvMapper;
-import warehouse.Application.StationDatabase;
 import warehouse.Tree.KDTree2D;
+import warehouse.Tree.KDTreeRangeSearch;
 import warehouse.Tree.NearestN;
 import warehouse.util.GeoUtils;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -15,7 +17,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
-
 
 public class TreeMain {
 
@@ -58,7 +59,7 @@ public class TreeMain {
         printErrorSummary(errors);
 
         // ============================================================
-        //  USEI06 – BUILD STATION INDEX
+        //  USEI06 – BUILD STATION INDEX (AVL Trees)
         // ============================================================
 
         System.out.println("\n=== USEI06 – Building Station Index (AVL Trees) ===");
@@ -88,21 +89,24 @@ public class TreeMain {
         KDIndex kdIndex = new KDIndex();
         KDTree2D kdTree = kdIndex.buildFrom(db);
 
+        // Serviço da USEI08
+        KDTreeRangeSearch rangeSearch = new KDTreeRangeSearch(kdTree);
+
         // ============================================================
-        //  Interactive menu (USEI08 / USEI09)
+        //  MENU INTERATIVO (USEI08 / USEI09)
         // ============================================================
 
         boolean running = true;
         while (running) {
             System.out.println("\n==== MENU ====");
             System.out.println("1 - USEI08 (range search demo)");
-            System.out.println("2 - USEI09 (nearest-N search with filters)");
+            System.out.println("2 - USEI09 (nearest-N search)");
             System.out.println("3 - Exit");
             System.out.print("Choose an option: ");
 
             String opt = scanner.nextLine().trim();
             switch (opt) {
-                case "1" -> runUsei08Demo(kdTree);
+                case "1" -> runUsei08Demo(rangeSearch);
                 case "2" -> runUsei09Interactive(kdTree);
                 case "3" -> {
                     running = false;
@@ -115,48 +119,44 @@ public class TreeMain {
         scanner.close();
     }
 
-
     // ============================================================
-    //                     USEI08 DEMO
+    //                     USEI08 Demo
     // ============================================================
 
-    private static void runUsei08Demo(KDTree2D kdTree) {
+    private static void runUsei08Demo(KDTreeRangeSearch rangeSearch) {
 
         double latMinIberia = 36.0;
         double latMaxIberia = 44.5;
         double lonMinIberia = -10.0;
         double lonMaxIberia = 4.0;
 
-        // Query 1
         System.out.println("\n[USEI08 - Query #1] PT city stations in Iberia:");
-        List<Station> q1 = kdTree.searchByArea(
+        List<Station> q1 = rangeSearch.searchByArea(
                 latMinIberia, latMaxIberia,
                 lonMinIberia, lonMaxIberia,
-                Boolean.TRUE,
-                null,
+                Boolean.TRUE,     // isCity
+                null,             // isMainStation
                 "PT"
         );
         printQueryResult(q1);
 
-        // Query 2
         System.out.println("\n[USEI08 - Query #2] ES main stations in Iberia:");
-        List<Station> q2 = kdTree.searchByArea(
+        List<Station> q2 = rangeSearch.searchByArea(
                 latMinIberia, latMaxIberia,
                 lonMinIberia, lonMaxIberia,
-                null,
-                Boolean.TRUE,
+                null,             // isCity
+                Boolean.TRUE,     // isMain
                 "ES"
         );
         printQueryResult(q2);
 
-        // Query 3
         System.out.println("\n[USEI08 - Query #3] PT+ES main city stations in Iberia:");
-        List<Station> q3 = kdTree.searchByArea(
+        List<Station> q3 = rangeSearch.searchByArea(
                 latMinIberia, latMaxIberia,
                 lonMinIberia, lonMaxIberia,
                 Boolean.TRUE,
                 Boolean.TRUE,
-                "ALL"
+                "ALL"             // no country filter
         );
         printQueryResult(q3);
     }
@@ -164,16 +164,13 @@ public class TreeMain {
 
     private static void printQueryResult(List<Station> stations) {
         System.out.println("Total stations found: " + stations.size());
-
-        int limit = Math.min(15, stations.size());
-        for (int i = 0; i < limit; i++) {
-            System.out.println(" - " + stations.get(i));
+        for (Station s : stations) {
+            System.out.println(" - " + s);
         }
     }
 
-
     // ============================================================
-    //                     USEI09 Interactive
+    //                     USEI09
     // ============================================================
 
     private static void runUsei09Interactive(KDTree2D kdTree) {
@@ -182,82 +179,63 @@ public class TreeMain {
         try {
             System.out.println("\n=== USEI09 – Nearest-N Search ===");
 
-
             System.out.print("Enter target latitude: ");
-            double targetLat = Double.parseDouble(scanner.nextLine().trim());
+            double lat = Double.parseDouble(scanner.nextLine().trim());
 
             System.out.print("Enter target longitude: ");
-            double targetLon = Double.parseDouble(scanner.nextLine().trim());
+            double lon = Double.parseDouble(scanner.nextLine().trim());
 
-
-            System.out.print("Enter N nearest stations you want: ");
+            System.out.print("Enter N: ");
             int n = Integer.parseInt(scanner.nextLine().trim());
-            if (n <= 0) {
-                System.out.println("N must be > 0");
-                return;
-            }
 
+            System.out.print("Filter is_city? (true/false/empty): ");
+            String rawCity = scanner.nextLine().trim();
+            Boolean isCity = rawCity.isEmpty() ? null : Boolean.parseBoolean(rawCity);
 
-            System.out.print("Filter is_city? (true / false / empty to skip): ");
-            String sIsCity = scanner.nextLine().trim();
-            Boolean isCityFilter = sIsCity.isEmpty() ? null : Boolean.parseBoolean(sIsCity);
+            System.out.print("Filter is_main_station? (true/false/empty): ");
+            String rawMain = scanner.nextLine().trim();
+            Boolean isMain = rawMain.isEmpty() ? null : Boolean.parseBoolean(rawMain);
 
+            System.out.print("Filter country? (PT/ES/ALL/empty): ");
+            String rawCountry = scanner.nextLine().trim();
+            String country = rawCountry.isEmpty() ? null : rawCountry.toUpperCase();
 
-            System.out.print("Filter is_main_station? (true / false / empty to skip): ");
-            String sIsMain = scanner.nextLine().trim();
-            Boolean isMainFilter = sIsMain.isEmpty() ? null : Boolean.parseBoolean(sIsMain);
+            NearestN finder = new NearestN(kdTree);
 
-
-            System.out.print("Filter country? (PT / ES / ALL / empty to skip): ");
-            String countryFilter = scanner.nextLine().trim();
-            if (countryFilter.isEmpty()) countryFilter = null;
-            else countryFilter = countryFilter.toUpperCase();
-
-
-            NearestN searcher = new NearestN(kdTree);
-
-            List<Station> results = searcher.findNearestN(
-                    targetLat, targetLon, n,
-                    isCityFilter, isMainFilter, countryFilter, null
+            List<Station> nearest = finder.findNearestN(
+                    lat, lon, n,
+                    isCity, isMain, country, null
             );
 
+            System.out.println("\nNearest " + n + " stations:");
+            int limit = Math.min(n, nearest.size());
 
-            System.out.println("\nNearest " + n + " stations (sorted by distance):");
-
-            int limit = Math.min(results.size(), n);
             for (int i = 0; i < limit; i++) {
-                Station st = results.get(i);
+                Station s = nearest.get(i);
+                double d = GeoUtils.haversine(lat, lon, s.getLatitude(), s.getLongitude());
 
-                double dist = GeoUtils.haversine(
-                        targetLat, targetLon,
-                        st.getLatitude(), st.getLongitude()
-                );
-
-                System.out.printf("%2d) %-45s | %8.5f, %9.5f | %7.3f km\n",
+                System.out.printf("%2d) %-40s | %8.5f, %9.5f | %.2f km%n",
                         i + 1,
-                        st.getName(),
-                        st.getLatitude(),
-                        st.getLongitude(),
-                        dist
-                );
+                        s.getName(),
+                        s.getLatitude(),
+                        s.getLongitude(),
+                        d);
             }
 
-            System.out.println("Total returned: " + results.size());
+            System.out.println("Total returned: " + nearest.size());
 
-        } catch (NumberFormatException ex) {
-            System.out.println("Invalid numeric input: " + ex.getMessage());
-        } catch (Exception ex) {
-            System.out.println("Error during search: " + ex.getMessage());
+        } catch (Exception e) {
+            System.out.println("Error during USEI09 search: " + e.getMessage());
         }
     }
 
-
     // ============================================================
-    //                     CSV LOADING
+    //                     CSV LOADING (USEI06)
     // ============================================================
 
-    private static List<Station> readStationsWithQuotedCsv(String csvPath,
-                                                           List<ValidationError> errors) throws IOException {
+    private static List<Station> readStationsWithQuotedCsv(
+            String csvPath, List<ValidationError> errors) throws IOException {
+
         List<Station> stations = new ArrayList<>();
         File file = new File(csvPath);
         String fileName = file.getName();
@@ -265,6 +243,7 @@ public class TreeMain {
         StationCsvMapper mapper = new StationCsvMapper();
 
         BufferedReader reader = null;
+
         try {
             reader = new BufferedReader(new FileReader(file));
             String line;
@@ -279,93 +258,69 @@ public class TreeMain {
                     continue;
                 }
 
-                String[] columns = parseCsvLineWithQuotes(line, ',');
+                String[] cols = parseCsvLineWithQuotes(line, ',');
 
-                Station station = mapper.map(columns, lineNumber, errors, fileName);
-                if (station != null) {
-                    stations.add(station);
-                }
+                Station st = mapper.map(cols, lineNumber, errors, fileName);
+                if (st != null) stations.add(st);
             }
 
         } finally {
-            if (reader != null) {
-                reader.close();
-            }
+            if (reader != null) reader.close();
         }
 
         return stations;
     }
 
+    private static String[] parseCsvLineWithQuotes(String line, char sep) {
 
-    private static String[] parseCsvLineWithQuotes(String line, char separator) {
+        if (!line.contains("\""))
+            return line.split(String.valueOf(sep), -1);
 
-        if (line.indexOf('"') == -1) {
-            return line.split(String.valueOf(separator), -1);
-        }
-
-        List<String> columns = new ArrayList<>();
-        StringBuilder current = new StringBuilder();
+        List<String> cols = new ArrayList<>();
+        StringBuilder cur = new StringBuilder();
         boolean inQuotes = false;
 
-        int length = line.length();
-        for (int i = 0; i < length; i++) {
-            char c = line.charAt(i);
-
+        for (char c : line.toCharArray()) {
             if (c == '"') {
                 inQuotes = !inQuotes;
-            } else if (c == separator && !inQuotes) {
-                columns.add(current.toString());
-                current.setLength(0);
+            } else if (c == sep && !inQuotes) {
+                cols.add(cur.toString());
+                cur.setLength(0);
             } else {
-                current.append(c);
+                cur.append(c);
             }
         }
 
-        columns.add(current.toString());
+        cols.add(cur.toString());
 
-        String[] result = new String[columns.size()];
-        for (int i = 0; i < columns.size(); i++) {
-            result[i] = columns.get(i);
-        }
-        return result;
+        return cols.toArray(new String[0]);
     }
-
 
     private static void printErrorSummary(List<ValidationError> errors) {
 
-        int missingLat = 0;
-        int missingLon = 0;
-        int invalidLatFormat = 0;
-        int invalidLonFormat = 0;
-        int latOutOfRange = 0;
-        int lonOutOfRange = 0;
+        int missingLat = 0, missingLon = 0;
+        int invalidLatFmt = 0, invalidLonFmt = 0;
+        int latRange = 0, lonRange = 0;
 
-        for (int i = 0; i < errors.size(); i++) {
-            String text = errors.get(i).toString();
+        for (ValidationError e : errors) {
+            String msg = e.toString();
 
-            if (text.contains("Latitude is missing")) {
-                missingLat++;
-            } else if (text.contains("Longitude is missing")) {
-                missingLon++;
-            } else if (text.contains("Invalid latitude format")) {
-                invalidLatFormat++;
-            } else if (text.contains("Invalid longitude format")) {
-                invalidLonFormat++;
-            } else if (text.contains("Latitude out of valid range")) {
-                latOutOfRange++;
-            } else if (text.contains("Longitude out of valid range")) {
-                lonOutOfRange++;
-            }
+            if (msg.contains("Latitude is missing")) missingLat++;
+            else if (msg.contains("Longitude is missing")) missingLon++;
+            else if (msg.contains("Invalid latitude format")) invalidLatFmt++;
+            else if (msg.contains("Invalid longitude format")) invalidLonFmt++;
+            else if (msg.contains("Latitude out of valid range")) latRange++;
+            else if (msg.contains("Longitude out of valid range")) lonRange++;
         }
 
         System.out.println("\n=== Validation Summary ===");
         System.out.println("Total errors                : " + errors.size());
         System.out.println(" - Missing latitude         : " + missingLat);
         System.out.println(" - Missing longitude        : " + missingLon);
-        System.out.println(" - Invalid latitude format  : " + invalidLatFormat);
-        System.out.println(" - Invalid longitude format : " + invalidLonFormat);
-        System.out.println(" - Latitude out of range    : " + latOutOfRange);
-        System.out.println(" - Longitude out of range   : " + lonOutOfRange);
+        System.out.println(" - Invalid latitude format  : " + invalidLatFmt);
+        System.out.println(" - Invalid longitude format : " + invalidLonFmt);
+        System.out.println(" - Latitude out of range    : " + latRange);
+        System.out.println(" - Longitude out of range   : " + lonRange);
         System.out.println("==========================");
     }
 }
