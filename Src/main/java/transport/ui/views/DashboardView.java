@@ -1,9 +1,11 @@
 package transport.ui.views;
 
+import java.util.List;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
-import javafx.scene.control.Button;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -16,24 +18,29 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.stage.Stage;
+import javafx.scene.web.WebEngine;
+import javafx.scene.web.WebView;
 import transport.app.SchedulingAppService;
+import transport.domain.infrastructure.Station;
+import transport.domain.memory.MemoryDb;
 
 /**
- * Main dashboard of the application:
- * - Header with title and subtitle
- * - KPI cards (mock values for now)
- * - Action buttons (navigation placeholders)
- * - Table with upcoming trains (mock)
+ * Main dashboard view.
  *
- * All text is in English; styling aims for a modern look.
+ * - Left side: high-level KPIs (placeholder cards)
+ * - Right side: Upcoming trains table
+ * - Infrastructure card: opens a map window with stations plotted on a Europe map.
  */
 public class DashboardView {
 
     private final SchedulingAppService appService;
+    private final MemoryDb db;
     private final BorderPane root;
 
     public DashboardView(SchedulingAppService appService) {
         this.appService = appService;
+        this.db = MemoryDb.getInstance();
         this.root = buildUi();
     }
 
@@ -44,265 +51,327 @@ public class DashboardView {
     private BorderPane buildUi() {
         BorderPane pane = new BorderPane();
         pane.setPadding(new Insets(24));
+        pane.setStyle("-fx-background-color: linear-gradient(to bottom right, #020617, #0b1120);");
 
-        // Dark background, slightly bluish
-        pane.setStyle(
-                "-fx-background-color: linear-gradient(to bottom, #020617, #020617 40%, #0f172a);"
-        );
-
-        // ---------- TOP: header ----------
-        VBox headerBox = new VBox(6);
-        headerBox.setAlignment(Pos.TOP_LEFT);
-
-        Label title = new Label("Rail Freight Scheduler");
+        // --- Top: title + subtitle ---
+        VBox header = new VBox(4);
+        Label title = new Label("Dashboard");
         title.setTextFill(Color.WHITE);
         title.setFont(Font.font("System", FontWeight.BOLD, 28));
 
-        Label subtitle = new Label("Plan train dispatches, simulate traffic and manage conflicts.");
-        subtitle.setTextFill(Color.web("#cbd5f5"));
+        Label subtitle = new Label("Operational overview of freight trains and infrastructure.");
+        subtitle.setTextFill(Color.web("#9ca3af"));
         subtitle.setFont(Font.font("System", 14));
 
-        headerBox.getChildren().addAll(title, subtitle);
+        header.getChildren().addAll(title, subtitle);
+        pane.setTop(header);
+        BorderPane.setMargin(header, new Insets(0, 0, 16, 0));
 
-        pane.setTop(headerBox);
-        BorderPane.setMargin(headerBox, new Insets(0, 0, 20, 0));
+        // --- Center: main content layout ---
+        HBox mainContent = new HBox(24);
+        mainContent.setAlignment(Pos.TOP_LEFT);
 
-        // ---------- CENTER: KPIs + action buttons + table ----------
-        VBox centerBox = new VBox(20);
+        VBox leftColumn = buildKpiColumn();
+        VBox rightColumn = buildRightColumn();
 
-        // KPIs row
-        HBox kpiRow = new HBox(16);
-        kpiRow.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(leftColumn, Priority.NEVER);
+        HBox.setHgrow(rightColumn, Priority.ALWAYS);
 
-        kpiRow.getChildren().addAll(
-                createKpiCard("Active trains", "2"),
-                createKpiCard("Routes with conflicts", "0"),
-                createKpiCard("Next dispatch", "Today 08:00")
-        );
+        mainContent.getChildren().addAll(leftColumn, rightColumn);
 
-        // Action buttons row (beige style)
-        HBox actionsRow = new HBox(16);
-        actionsRow.setAlignment(Pos.CENTER_LEFT);
-
-        Button dispatchButton = createPrimaryActionButton("Dispatch trains");
-        Button simulationButton = createPrimaryActionButton("Run traffic simulation");
-        Button conflictsButton = createPrimaryActionButton("Conflicts & crossings");
-        Button infraButton = createSecondaryActionButton("Infrastructure");
-
-        // NOTE: for now these buttons are placeholders.
-        // Later you can wire them to ScreenManager (e.g. screenManager.showDispatch()).
-        dispatchButton.setOnAction(e -> {
-            System.out.println("[UI] Dispatch trains clicked (navigation placeholder)");
-        });
-        simulationButton.setOnAction(e -> {
-            System.out.println("[UI] Run traffic simulation clicked (navigation placeholder)");
-        });
-        conflictsButton.setOnAction(e -> {
-            System.out.println("[UI] Conflicts & crossings clicked (navigation placeholder)");
-        });
-        infraButton.setOnAction(e -> {
-            System.out.println("[UI] Infrastructure clicked (navigation placeholder)");
-        });
-
-        actionsRow.getChildren().addAll(dispatchButton, simulationButton, conflictsButton, infraButton);
-
-        // Stretch spacer for KPIs row
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        kpiRow.getChildren().add(spacer);
-
-        // Table card
-        VBox tableCard = new VBox(10);
-        tableCard.setPadding(new Insets(16));
-        tableCard.setStyle(
-                "-fx-background-color: rgba(15,23,42,0.9);" +
-                        "-fx-background-radius: 18;" +
-                        "-fx-border-radius: 18;" +
-                        "-fx-border-color: rgba(148,163,184,0.4);" +
-                        "-fx-border-width: 1;"
-        );
-
-        Label tableTitle = new Label("Upcoming trains");
-        tableTitle.setTextFill(Color.WHITE);
-        tableTitle.setFont(Font.font("System", FontWeight.SEMI_BOLD, 16));
-
-        TableView<TrainRow> table = createUpcomingTrainsTable();
-
-        tableCard.getChildren().addAll(tableTitle, table);
-        VBox.setVgrow(table, Priority.ALWAYS);
-
-        centerBox.getChildren().addAll(kpiRow, actionsRow, tableCard);
-        VBox.setVgrow(tableCard, Priority.ALWAYS);
-
-        pane.setCenter(centerBox);
+        pane.setCenter(mainContent);
 
         return pane;
     }
 
-    // --- KPI card with dark background and soft border ---
-    private VBox createKpiCard(String label, String value) {
-        VBox box = new VBox(4);
-        box.setPadding(new Insets(14, 18, 14, 18));
-        box.setStyle(
-                "-fx-background-color: rgba(15,23,42,0.95);" +
+    private VBox buildKpiColumn() {
+        VBox column = new VBox(16);
+        column.setAlignment(Pos.TOP_LEFT);
+        column.setPrefWidth(260);
+
+        Label sectionTitle = new Label("Overview");
+        sectionTitle.setTextFill(Color.web("#e5e7eb"));
+        sectionTitle.setFont(Font.font("System", FontWeight.SEMI_BOLD, 16));
+
+        Region spacer = new Region();
+        spacer.setPrefHeight(4);
+
+        VBox kpiGrid = new VBox(12);
+
+        kpiGrid.getChildren().add(createKpiCard("Total Trains Today", "12", "All dispatched services"));
+        kpiGrid.getChildren().add(createKpiCard("Conflicts Detected", "3", "Before resolution"));
+        kpiGrid.getChildren().add(createKpiCard("Average Delay", "7 min", "After conflict resolution"));
+
+        column.getChildren().addAll(sectionTitle, spacer, kpiGrid);
+        return column;
+    }
+
+    private VBox createKpiCard(String title, String value, String description) {
+        VBox card = new VBox(6);
+        card.setPadding(new Insets(14));
+        card.setStyle(
+                "-fx-background-color: rgba(15,23,42,0.9);" +
                         "-fx-background-radius: 18;" +
                         "-fx-border-radius: 18;" +
-                        "-fx-border-color: rgba(148,163,184,0.4);" +
+                        "-fx-border-color: rgba(148,163,184,0.6);" +
                         "-fx-border-width: 1;"
         );
 
-        Label valueLabel = new Label(value);
-        valueLabel.setTextFill(Color.WHITE);
-        valueLabel.setFont(Font.font("System", FontWeight.BOLD, 22));
+        Label titleLbl = new Label(title);
+        titleLbl.setTextFill(Color.web("#9ca3af"));
+        titleLbl.setFont(Font.font("System", FontWeight.SEMI_BOLD, 13));
 
-        Label nameLabel = new Label(label);
-        nameLabel.setTextFill(Color.web("#9ca3af"));
-        nameLabel.setFont(Font.font("System", 12));
+        Label valueLbl = new Label(value);
+        valueLbl.setTextFill(Color.web("#e5e7eb"));
+        valueLbl.setFont(Font.font("System", FontWeight.BOLD, 20));
 
-        box.getChildren().addAll(valueLabel, nameLabel);
-        return box;
+        Label descLbl = new Label(description);
+        descLbl.setTextFill(Color.web("#6b7280"));
+        descLbl.setFont(Font.font("System", 11));
+
+        card.getChildren().addAll(titleLbl, valueLbl, descLbl);
+
+        return card;
     }
 
-    // --- Primary beige button (for main actions) ---
-    private Button createPrimaryActionButton(String text) {
-        Button btn = new Button(text);
-        btn.setAlignment(Pos.CENTER);
-        btn.setPadding(new Insets(10, 18, 10, 18));
-        btn.setFont(Font.font("System", FontWeight.SEMI_BOLD, 13));
+    private VBox buildRightColumn() {
+        VBox right = new VBox(20);
+        right.setAlignment(Pos.TOP_LEFT);
 
-        // Beige style
-        btn.setStyle(
-                "-fx-background-color: linear-gradient(to bottom, #f8ead5, #f0ddc0);" + // beige gradient
-                        "-fx-text-fill: #3f2f23;" +
-                        "-fx-background-radius: 20;" +
-                        "-fx-border-radius: 20;" +
-                        "-fx-border-color: rgba(120,95,70,0.5);" +
-                        "-fx-border-width: 1;" +
-                        "-fx-cursor: hand;"
+        // Upcoming trains card
+        VBox upcomingCard = new VBox(10);
+        upcomingCard.setPadding(new Insets(16));
+        upcomingCard.setStyle(
+                "-fx-background-color: rgba(15,23,42,0.95);" +
+                        "-fx-background-radius: 18;" +
+                        "-fx-border-radius: 18;" +
+                        "-fx-border-color: rgba(148,163,184,0.5);" +
+                        "-fx-border-width: 1;"
         );
 
-        btn.setOnMouseEntered(e -> btn.setStyle(
-                "-fx-background-color: linear-gradient(to bottom, #f5e0c1, #ecd1a5);" +
-                        "-fx-text-fill: #3f2f23;" +
-                        "-fx-background-radius: 20;" +
-                        "-fx-border-radius: 20;" +
-                        "-fx-border-color: rgba(120,95,70,0.8);" +
-                        "-fx-border-width: 1;" +
-                        "-fx-cursor: hand;"
-        ));
+        Label upcomingTitle = new Label("Upcoming Trains");
+        upcomingTitle.setTextFill(Color.web("#e5e7eb"));
+        upcomingTitle.setFont(Font.font("System", FontWeight.SEMI_BOLD, 16));
 
-        btn.setOnMouseExited(e -> btn.setStyle(
-                "-fx-background-color: linear-gradient(to bottom, #f8ead5, #f0ddc0);" +
-                        "-fx-text-fill: #3f2f23;" +
-                        "-fx-background-radius: 20;" +
-                        "-fx-border-radius: 20;" +
-                        "-fx-border-color: rgba(120,95,70,0.5);" +
-                        "-fx-border-width: 1;" +
-                        "-fx-cursor: hand;"
-        ));
+        TableView<UpcomingTrainRow> table = createUpcomingTrainsTable();
+        VBox.setVgrow(table, Priority.ALWAYS);
 
-        return btn;
-    }
+        upcomingCard.getChildren().addAll(upcomingTitle, table);
 
-    // --- Secondary beige-outline button (less emphasis) ---
-    private Button createSecondaryActionButton(String text) {
-        Button btn = new Button(text);
-        btn.setAlignment(Pos.CENTER);
-        btn.setPadding(new Insets(10, 18, 10, 18));
-        btn.setFont(Font.font("System", FontWeight.NORMAL, 13));
-
-        btn.setStyle(
-                "-fx-background-color: transparent;" +
-                        "-fx-text-fill: #f8ead5;" +
-                        "-fx-background-radius: 20;" +
-                        "-fx-border-radius: 20;" +
-                        "-fx-border-color: #f8ead5;" +
-                        "-fx-border-width: 1;" +
-                        "-fx-cursor: hand;"
+        // Infrastructure card
+        VBox infraCard = new VBox(10);
+        infraCard.setPadding(new Insets(16));
+        infraCard.setStyle(
+                "-fx-background-color: rgba(15,23,42,0.95);" +
+                        "-fx-background-radius: 18;" +
+                        "-fx-border-radius: 18;" +
+                        "-fx-border-color: rgba(148,163,184,0.5);" +
+                        "-fx-border-width: 1;"
         );
 
-        btn.setOnMouseEntered(e -> btn.setStyle(
-                "-fx-background-color: rgba(248,234,213,0.08);" +
-                        "-fx-text-fill: #f8ead5;" +
-                        "-fx-background-radius: 20;" +
-                        "-fx-border-radius: 20;" +
-                        "-fx-border-color: #f8ead5;" +
+        Label infraTitle = new Label("Infrastructure");
+        infraTitle.setTextFill(Color.web("#e5e7eb"));
+        infraTitle.setFont(Font.font("System", FontWeight.SEMI_BOLD, 16));
+
+        Label infraDesc = new Label("Open an interactive map of the rail network stations.");
+        infraDesc.setTextFill(Color.web("#9ca3af"));
+        infraDesc.setFont(Font.font("System", 12));
+
+        javafx.scene.control.Button mapButton =
+                new javafx.scene.control.Button("Open Infrastructure Map");
+        mapButton.setStyle(
+                "-fx-background-color: rgba(245,230,211,0.10);" +
+                        "-fx-background-radius: 14;" +
+                        "-fx-border-radius: 14;" +
+                        "-fx-border-color: rgba(224,201,166,0.9);" +
                         "-fx-border-width: 1;" +
+                        "-fx-text-fill: #f9fafb;" +
+                        "-fx-font-size: 13px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-padding: 8 14 8 14;"
+        );
+        mapButton.setOnMouseEntered(e -> mapButton.setStyle(
+                "-fx-background-color: rgba(245,230,211,0.22);" +
+                        "-fx-background-radius: 14;" +
+                        "-fx-border-radius: 14;" +
+                        "-fx-border-color: rgba(224,201,166,1.0);" +
+                        "-fx-border-width: 1;" +
+                        "-fx-text-fill: #f9fafb;" +
+                        "-fx-font-size: 13px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-padding: 8 14 8 14;" +
                         "-fx-cursor: hand;"
         ));
-
-        btn.setOnMouseExited(e -> btn.setStyle(
-                "-fx-background-color: transparent;" +
-                        "-fx-text-fill: #f8ead5;" +
-                        "-fx-background-radius: 20;" +
-                        "-fx-border-radius: 20;" +
-                        "-fx-border-color: #f8ead5;" +
+        mapButton.setOnMouseExited(e -> mapButton.setStyle(
+                "-fx-background-color: rgba(245,230,211,0.10);" +
+                        "-fx-background-radius: 14;" +
+                        "-fx-border-radius: 14;" +
+                        "-fx-border-color: rgba(224,201,166,0.9);" +
                         "-fx-border-width: 1;" +
-                        "-fx-cursor: hand;"
+                        "-fx-text-fill: #f9fafb;" +
+                        "-fx-font-size: 13px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-padding: 8 14 8 14;"
         ));
 
-        return btn;
+        mapButton.setOnAction(e -> openInfrastructureMapWindow());
+
+        infraCard.getChildren().addAll(infraTitle, infraDesc, mapButton);
+
+        right.getChildren().addAll(upcomingCard, infraCard);
+        VBox.setVgrow(upcomingCard, Priority.ALWAYS);
+
+        return right;
     }
 
-    private TableView<TrainRow> createUpcomingTrainsTable() {
-        TableView<TrainRow> table = new TableView<>();
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        table.setPrefHeight(400);
+    private TableView<UpcomingTrainRow> createUpcomingTrainsTable() {
+        TableView<UpcomingTrainRow> table = new TableView<>();
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        table.setPrefHeight(300);
 
         table.setStyle(
-                "-fx-background-color: transparent;" +
+                "-fx-background-color: rgba(15,23,42,1.0);" +
                         "-fx-table-cell-border-color: transparent;" +
-                        "-fx-control-inner-background: transparent;" +
-                        "-fx-control-inner-background-alt: transparent;" +
-                        "-fx-text-background-color: #e5e7eb;"
+                        "-fx-text-fill: #e5e7eb;" +
+                        "-fx-table-header-border-color: transparent;"
         );
 
-        TableColumn<TrainRow, String> colId = new TableColumn<>("Train");
-        colId.setCellValueFactory(new PropertyValueFactory<>("trainId"));
+        TableColumn<UpcomingTrainRow, String> trainCol = new TableColumn<>("Train");
+        trainCol.setCellValueFactory(new PropertyValueFactory<>("trainId"));
 
-        TableColumn<TrainRow, String> colRoute = new TableColumn<>("Route");
-        colRoute.setCellValueFactory(new PropertyValueFactory<>("routeName"));
+        TableColumn<UpcomingTrainRow, String> routeCol = new TableColumn<>("Route");
+        routeCol.setCellValueFactory(new PropertyValueFactory<>("routeName"));
 
-        TableColumn<TrainRow, String> colCompany = new TableColumn<>("Operator");
-        colCompany.setCellValueFactory(new PropertyValueFactory<>("company"));
+        TableColumn<UpcomingTrainRow, String> departureCol = new TableColumn<>("Departure");
+        departureCol.setCellValueFactory(new PropertyValueFactory<>("departureTime"));
 
-        TableColumn<TrainRow, String> colDeparture = new TableColumn<>("Departure");
-        colDeparture.setCellValueFactory(new PropertyValueFactory<>("departureTime"));
+        TableColumn<UpcomingTrainRow, String> etaCol = new TableColumn<>("ETA");
+        etaCol.setCellValueFactory(new PropertyValueFactory<>("eta"));
 
-        TableColumn<TrainRow, String> colStatus = new TableColumn<>("Status");
-        colStatus.setCellValueFactory(new PropertyValueFactory<>("status"));
+        TableColumn<UpcomingTrainRow, String> statusCol = new TableColumn<>("Status");
+        statusCol.setCellValueFactory(new PropertyValueFactory<>("status"));
 
-        table.getColumns().addAll(colId, colRoute, colCompany, colDeparture, colStatus);
+        table.getColumns().addAll(trainCol, routeCol, departureCol, etaCol, statusCol);
 
-        // Placeholder/mock data – later we will replace with real SchedulingAppService calls
-        table.getItems().addAll(
-                new TrainRow("5421", "Douro Route", "Medway", "Today 08:00", "Planned"),
-                new TrainRow("5435", "Minho Route", "Medway", "Today 09:30", "Planned"),
-                new TrainRow("6001", "North Line", "CP Carga", "Today 10:15", "Pending")
-        );
+        table.getItems().add(new UpcomingTrainRow("5421", "Rota do Douro",
+                "21-Nov-2025 08:00", "21-Nov-2025 10:07", "On time"));
+        table.getItems().add(new UpcomingTrainRow("5435", "Rota do Minho",
+                "21-Nov-2025 09:30", "21-Nov-2025 12:07", "Delayed 12 min"));
+        table.getItems().add(new UpcomingTrainRow("5501", "Iberian Corridor",
+                "21-Nov-2025 11:15", "21-Nov-2025 14:42", "Planned"));
 
         return table;
     }
 
-    /**
-     * Simple row model for the "Upcoming trains" table.
-     */
-    public static class TrainRow {
+    private void openInfrastructureMapWindow() {
+        Stage mapStage = new Stage();
+        mapStage.setTitle("Infrastructure Map");
+
+        WebView webView = new WebView();
+        WebEngine engine = webView.getEngine();
+
+        String html = buildMapHtml();
+        engine.loadContent(html, "text/html");
+
+        Scene scene = new Scene(webView, 1000, 700);
+        mapStage.setScene(scene);
+        mapStage.show();
+    }
+
+    private String buildMapHtml() {
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("<!DOCTYPE html>");
+        sb.append("<html><head><meta charset='UTF-8'>");
+        sb.append("<title>Infrastructure Map</title>");
+        sb.append("<meta name='viewport' content='width=device-width, initial-scale=1.0'>");
+
+        // Leaflet CSS
+        sb.append("<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css' ");
+        sb.append("integrity='sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=' crossorigin=''/>");
+
+        // Night-blue style
+        sb.append("<style>");
+        sb.append("html, body {margin:0; padding:0; height:100%; background:#020617;}");
+        sb.append("#map {height:100%; width:100%;}");
+
+        // Filtro para transformar OSM normal em modo noite azul:
+        // - invert(1) -> escurece fundo, ilumina estradas/cidades
+        // - hue-rotate(215deg) -> puxa para azul
+        // - brightness/contrast -> afina luminosidade
+        sb.append(".leaflet-tile {");
+        sb.append("  filter: invert(1) hue-rotate(215deg) saturate(1.4) ");
+        sb.append("          brightness(0.75) contrast(1.1);");
+        sb.append("}");
+        sb.append("</style>");
+
+        sb.append("</head><body>");
+        sb.append("<div id='map'></div>");
+
+        // Leaflet JS
+        sb.append("<script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js' ");
+        sb.append("integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=' crossorigin=''></script>");
+
+        sb.append("<script>");
+        // Focar Portugal
+        sb.append("var map = L.map('map', {zoomControl:true}).setView([39.6, -8.0], 6);");
+
+        // OSM base (depois o filtro CSS faz o night-mode)
+        sb.append("L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {");
+        sb.append("  maxZoom: 19,");
+        sb.append("  attribution: '&copy; OpenStreetMap contributors'");
+        sb.append("}).addTo(map);");
+
+        // Marcadores das estações: pequenos pontos azul-ciano, discretos
+        java.util.List<transport.domain.infrastructure.Station> stations = db.findAllStations();
+        for (transport.domain.infrastructure.Station s : stations) {
+            double lat = s.getLatitude();
+            double lon = s.getLongitude();
+            String name = (s.getName() == null) ? ("Station " + s.getId()) : s.getName();
+
+            sb.append("L.circleMarker([")
+                    .append(lat).append(",").append(lon).append("], {")
+                    .append("radius: 4,")                     // mais pequeno
+                    .append("color: '#38bdf8',")              // contorno ciano suave
+                    .append("weight: 1,")
+                    .append("fillColor: '#0ea5e9',")          // azul ciano
+                    .append("fillOpacity: 0.75")
+                    .append("})")
+                    .append(".addTo(map)")
+                    .append(".bindPopup('Station ")
+                    .append(escapeJs(name))
+                    .append("');");
+        }
+
+        sb.append("</script>");
+        sb.append("</body></html>");
+
+        return sb.toString();
+    }
+
+    private String escapeJs(String input) {
+        if (input == null) {
+            return "";
+        }
+        return input.replace("'", "\\'");
+    }
+
+    public static class UpcomingTrainRow {
         private final String trainId;
         private final String routeName;
-        private final String company;
         private final String departureTime;
+        private final String eta;
         private final String status;
 
-        public TrainRow(String trainId,
-                        String routeName,
-                        String company,
-                        String departureTime,
-                        String status) {
+        public UpcomingTrainRow(String trainId,
+                                String routeName,
+                                String departureTime,
+                                String eta,
+                                String status) {
             this.trainId = trainId;
             this.routeName = routeName;
-            this.company = company;
             this.departureTime = departureTime;
+            this.eta = eta;
             this.status = status;
         }
 
@@ -314,12 +383,12 @@ public class DashboardView {
             return routeName;
         }
 
-        public String getCompany() {
-            return company;
-        }
-
         public String getDepartureTime() {
             return departureTime;
+        }
+
+        public String getEta() {
+            return eta;
         }
 
         public String getStatus() {
