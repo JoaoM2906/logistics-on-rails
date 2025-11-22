@@ -1,8 +1,7 @@
-package transport.domain.operations;
+package transport.calc;
 
 import transport.domain.infrastructure.LineSegment;
-import transport.domain.rollingstock.Locomotive;
-import transport.domain.rollingstock.Wagon;
+import transport.domain.operations.Train;
 
 /**
  * Calculates the effective speed of a train on a given line segment, considering
