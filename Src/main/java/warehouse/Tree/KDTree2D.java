@@ -37,7 +37,6 @@ public class KDTree2D {
 
     long start = System.nanoTime();
 
-    // Nível 0: dividimos por latitude
     this.root = buildNode(0, sortedByLatitude, sortedByLongitude);
 
     analyzeTree();

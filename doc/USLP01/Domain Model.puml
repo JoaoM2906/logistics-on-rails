@@ -182,8 +182,9 @@ Wagon "1" --> "1..*" Container: "carries"
 OffRailTransports "1" --> "1..*" Container: "carries"
 OffRailTransports "1" --> "1..*" Facilities: "stops at"
 LineSegment "1" --> "0..1" Siding: "has"
-LocomotiveModel "1" --> "1..*": "is compatible with"
-WagonModel "1" --> "1..*": "is compatible with"
+LineSegment "1" --> "1" TrackType: "has"
+LocomotiveModel "1" --> "1..*" Gauge: "is compatible with"
+WagonModel "1" --> "1..*" Gauge: "is compatible with"
 
 LocomotiveModel "1" --> "1..*" Locomotive: "can be used by"
 Engine "1" --> "1..*" LocomotiveModel: "belongs to"
@@ -212,7 +213,6 @@ Warehouse "1" --> "1..*" Order: "arrives"
 WagonModel <|-- WagonType
 Engine <|-- CombustionEngine
 Engine <|-- EletricEngine
-LineSegment <|-- TrackType
 
 
 
