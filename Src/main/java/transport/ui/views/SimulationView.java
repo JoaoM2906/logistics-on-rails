@@ -25,6 +25,7 @@ import transport.calc.SegmentConflict;
 import transport.calc.StationTimetableEntry;
 import transport.calc.SegmentTimetableEntry;
 import transport.calc.TrainStartRequest;
+import transport.domain.operations.Route;
 import transport.domain.operations.Train;
 
 /**
