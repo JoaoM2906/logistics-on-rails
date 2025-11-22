@@ -195,28 +195,18 @@ public class TreeMain {
             System.out.print("Enter N: ");
             int n = Integer.parseInt(scanner.nextLine().trim());
 
-            System.out.print("Filter is_city? (true/false/empty): ");
-            String rawCity = scanner.nextLine().trim();
-            Boolean isCity =
-                    (rawCity.isEmpty() || rawCity.equalsIgnoreCase("empty"))
-                            ? null
-                            : Boolean.parseBoolean(rawCity);
+            System.out.print("Filter is_city? (true/false): ");
+            Boolean isCity = Boolean.parseBoolean(scanner.nextLine().trim());
 
-            System.out.print("Filter is_main_station? (true/false/empty): ");
-            String rawMain = scanner.nextLine().trim();
-            Boolean isMain =
-                    (rawMain.isEmpty() || rawMain.equalsIgnoreCase("empty"))
-                            ? null
-                            : Boolean.parseBoolean(rawMain);
+            System.out.print("Filter is_main_station? (true/false): ");
+            Boolean isMain = Boolean.parseBoolean(scanner.nextLine().trim());
 
-            System.out.print("Filter country? (PT/ES/ALL/empty): ");
+            System.out.print("Filter country? (PT/ES/all): ");
             String rawCountry = scanner.nextLine().trim();
-            String country =
-                    (rawCountry.isEmpty() || rawCountry.equalsIgnoreCase("empty"))
-                            ? null
-                            : rawCountry.equalsIgnoreCase("ALL")
-                            ? null
-                            : rawCountry.toUpperCase();
+            String country = rawCountry.equalsIgnoreCase("all")
+                    ? null
+                    : rawCountry.toUpperCase();
+
 
             NearestN finder = new NearestN(kdTree);
 
