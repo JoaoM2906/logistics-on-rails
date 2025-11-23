@@ -42,9 +42,9 @@ public class TreeMain {
 
         List<ValidationError> errors = new ArrayList<>();
         List<Station> stations;
-
+        StationCsvMapper mapper = new StationCsvMapper();
         try {
-            stations = readStationsWithQuotedCsv(csvPath, errors);
+            stations = mapper.readStationsWithQuotedCsv(csvPath, errors);
         } catch (IOException e) {
             System.err.println("Erro ao ler CSV: " + e.getMessage());
             return;
@@ -312,69 +312,6 @@ public class TreeMain {
     // ============================================================
     //                     CSV LOADING (USEI06)
     // ============================================================
-
-    private static List<Station> readStationsWithQuotedCsv(
-            String csvPath, List<ValidationError> errors) throws IOException {
-
-        List<Station> stations = new ArrayList<>();
-        File file = new File(csvPath);
-        String fileName = file.getName();
-
-        StationCsvMapper mapper = new StationCsvMapper();
-
-        BufferedReader reader = null;
-
-        try {
-            reader = new BufferedReader(new FileReader(file));
-            String line;
-            int lineNumber = 0;
-            boolean skipHeader = true;
-
-            while ((line = reader.readLine()) != null) {
-                lineNumber++;
-
-                if (skipHeader) {
-                    skipHeader = false;
-                    continue;
-                }
-
-                String[] cols = parseCsvLineWithQuotes(line, ',');
-
-                Station st = mapper.map(cols, lineNumber, errors, fileName);
-                if (st != null) stations.add(st);
-            }
-
-        } finally {
-            if (reader != null) reader.close();
-        }
-
-        return stations;
-    }
-
-    private static String[] parseCsvLineWithQuotes(String line, char sep) {
-
-        if (!line.contains("\""))
-            return line.split(String.valueOf(sep), -1);
-
-        List<String> cols = new ArrayList<>();
-        StringBuilder cur = new StringBuilder();
-        boolean inQuotes = false;
-
-        for (char c : line.toCharArray()) {
-            if (c == '"') {
-                inQuotes = !inQuotes;
-            } else if (c == sep && !inQuotes) {
-                cols.add(cur.toString());
-                cur.setLength(0);
-            } else {
-                cur.append(c);
-            }
-        }
-
-        cols.add(cur.toString());
-
-        return cols.toArray(new String[0]);
-    }
 
     private static void printErrorSummary(List<ValidationError> errors) {
 
