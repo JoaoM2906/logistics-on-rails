@@ -182,3 +182,65 @@ BEGIN
     CLOSE c;
 END;
 /
+-------------------------------------------------------------------------------
+-- SCENARIO 5 PREPARATION
+-- Captrain also has a multi-gauge locomotive with the same model (900)
+-------------------------------------------------------------------------------
+
+INSERT INTO Locomotive (id, operator_company_id, locomotive_model_id, name, service_year)
+VALUES (8006, 9, 900, 'Captrain_MultiGauge', 2022);
+
+-------------------------------------------------------------------------------
+-- SCENARIO 5A
+-- Medway should NOT see the Captrain locomotive (8006)
+-------------------------------------------------------------------------------
+
+DECLARE
+    c        SYS_REFCURSOR;
+    v_id     NUMBER;
+    v_name   VARCHAR2(100);
+    v_model  NUMBER;
+    v_op     VARCHAR2(50);
+    v_gauges NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('--- SCENARIO 5A: Medway should NOT see loco 8006 ---');
+
+    c := fn_multi_gauge_locomotives('Medway');
+
+    LOOP
+        FETCH c INTO v_id, v_name, v_model, v_op, v_gauges;
+        EXIT WHEN c%NOTFOUND;
+
+        DBMS_OUTPUT.PUT_LINE('LOCO_ID=' || v_id ||' OP='     || v_op ||' GAUGES=' || v_gauges);
+    END LOOP;
+
+    CLOSE c;
+END;
+/
+-------------------------------------------------------------------------------
+-- SCENARIO 5B
+-- Captrain should now see ONLY its own multi-gauge locomotive (8006)
+-------------------------------------------------------------------------------
+
+DECLARE
+    c        SYS_REFCURSOR;
+    v_id     NUMBER;
+    v_name   VARCHAR2(100);
+    v_model  NUMBER;
+    v_op     VARCHAR2(50);
+    v_gauges NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('--- SCENARIO 5B: Captrain should see loco 8006 ---');
+
+    c := fn_multi_gauge_locomotives('Captrain');
+
+    LOOP
+        FETCH c INTO v_id, v_name, v_model, v_op, v_gauges;
+        EXIT WHEN c%NOTFOUND;
+
+        DBMS_OUTPUT.PUT_LINE('LOCO_ID=' || v_id ||' OP='     || v_op ||' GAUGES=' || v_gauges);
+    END LOOP;
+
+    CLOSE c;
+END;
+/
