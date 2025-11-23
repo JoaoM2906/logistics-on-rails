@@ -23,9 +23,6 @@ public class KDTreeRangeSearch {
         this.tree = tree;
     }
 
-    // ============================================================
-    //  API PÚBLICA USEI08
-    // ============================================================
 
     /**
      * Pesquisa todas as estações dentro de um retângulo geográfico:
