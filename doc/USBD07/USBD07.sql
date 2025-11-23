@@ -10,7 +10,8 @@ SELECT
     ls.eletrified,
     tt.name AS track_type
 FROM LINE_SEGMENT ls
-         INNER JOIN COMPANY c ON c.ID = ls.owner_company_id
+         INNER JOIN OWNER o ON o.company_id = ls.owner_company_id
+         INNER JOIN COMPANY c ON c.id = o.company_id
          INNER JOIN RAILLINE rl ON rl.ID = ls.RAIL_LINE_ID
          INNER JOIN TRACK_TYPE tt ON tt.ID = ls.TRACK_TYPE_ID
 WHERE

@@ -1,4 +1,3 @@
-// src/warehouse/Application/KDIndex.java
 package warehouse;
 
 import java.util.List;

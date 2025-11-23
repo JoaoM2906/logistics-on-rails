@@ -7,11 +7,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * KD-Tree 2D balanceada construída em bulk a partir de listas pré-ordenadas
- * por latitude e longitude (vindas das árvores AVL da USEI06).
+ * Balanced 2D KD-Tree built in bulk from pre-sorted lists
+ * by latitude and longitude (coming from the USEI06 AVL trees).
  * <p>
- * Estações com coordenadas iguais ficam no mesmo nó (bucket),
- * ordenadas por nome de estação.
+ * Stations with the same coordinates are stored in the same node (bucket),
+ * sorted by station name.
  */
 public class KDTree2D {
 
@@ -21,9 +21,9 @@ public class KDTree2D {
   private final List<Integer> bucketSizes;
 
   /**
-   * Constrói a KD-Tree a partir de duas listas:
-   * - sortedByLatitude: ordenada por latitude (e nome como tie-breaker)
-   * - sortedByLongitude: ordenada por longitude (e nome como tie-breaker)
+   * Builds the KD-Tree from two lists:
+   * - sortedByLatitude: sorted by latitude (and name as tie-breaker)
+   * - sortedByLongitude: sorted by longitude (and name as tie-breaker)
    */
   public KDTree2D(List<Station> sortedByLatitude, List<Station> sortedByLongitude) {
     this.bucketSizes = new ArrayList<>();
@@ -43,11 +43,11 @@ public class KDTree2D {
 
     long elapsedMs = (System.nanoTime() - start) / 1_000_000;
     System.out.printf("KD-Tree built in %,d ms | Nodes: %,d | Height: %d%n",
-            elapsedMs, nodeCount, height);
+        elapsedMs, nodeCount, height);
   }
 
   /**
-   * Estrutura auxiliar para representar o resultado de uma partição em esquerda/direita.
+   * Auxiliary structure to represent the result of a left/right partition.
    */
   private static final class SplitResult {
     private final List<Station> left;
@@ -60,15 +60,15 @@ public class KDTree2D {
   }
 
   /**
-   * Constrói recursivamente um nó da KD-tree.
+   * Recursively builds a node of the KD-tree.
    *
-   * @param depth           profundidade atual (0 na raiz)
-   * @param currentAxisList estações ordenadas pelo eixo usado neste nível
-   * @param otherAxisList   estações ordenadas pelo outro eixo
+   * @param depth           current depth (0 at the root)
+   * @param currentAxisList stations sorted by the axis used at this level
+   * @param otherAxisList   stations sorted by the other axis
    */
   private KDNode buildNode(int depth,
-                           List<Station> currentAxisList,
-                           List<Station> otherAxisList) {
+      List<Station> currentAxisList,
+      List<Station> otherAxisList) {
 
     if (currentAxisList == null || currentAxisList.isEmpty()) {
       return null;
@@ -76,7 +76,6 @@ public class KDTree2D {
 
     boolean splitByLatitude = (depth % 2 == 0);
 
-    // 1. Escolher mediana
     int medianIndex = currentAxisList.size() / 2;
     Station medianStation = currentAxisList.get(medianIndex);
 
@@ -91,16 +90,13 @@ public class KDTree2D {
       medianCoord = medianStation.getLongitude();
     }
 
-    // 2. Particionar lista principal: preenche bucket e divide em left/right
     SplitResult primarySplit =
-            splitPrimaryList(currentAxisList, node, medianStation, medianPoint, medianCoord, splitByLatitude);
+        splitPrimaryList(currentAxisList, node, medianStation, medianPoint, medianCoord, splitByLatitude);
 
-    // 3. Particionar lista do outro eixo: só divide em left/right
     SplitResult secondarySplit =
-            splitSecondaryList(otherAxisList, medianStation, medianPoint, medianCoord, splitByLatitude);
+        splitSecondaryList(otherAxisList, medianStation, medianPoint, medianCoord, splitByLatitude);
 
-    // 4. Próximo nível: alternamos o eixo.
-    //    A lista "secondary" é a principal na recursão.
+
     node.left = buildNode(depth + 1, secondarySplit.left, primarySplit.left);
     node.right = buildNode(depth + 1, secondarySplit.right, primarySplit.right);
 
@@ -108,15 +104,15 @@ public class KDTree2D {
   }
 
   /**
-   * Particiona a lista principal (ordenada pelo eixo atual) em esquerda/direita
-   * e adiciona duplicados (mesmas coordenadas) ao bucket do nó.
+   * Partitions the primary list (sorted by the current axis) into left/right
+   * and adds duplicates (same coordinates) to the node's bucket.
    */
   private SplitResult splitPrimaryList(List<Station> currentAxisList,
-                                       KDNode node,
-                                       Station medianStation,
-                                       Point2D medianPoint,
-                                       double medianCoord,
-                                       boolean splitByLatitude) {
+      KDNode node,
+      Station medianStation,
+      Point2D medianPoint,
+      double medianCoord,
+      boolean splitByLatitude) {
 
     List<Station> left = new ArrayList<>();
     List<Station> right = new ArrayList<>();
@@ -129,7 +125,6 @@ public class KDTree2D {
       Point2D p = new Point2D(station.getLatitude(), station.getLongitude());
 
       if (medianPoint.equalsWithTolerance(p)) {
-        // Mesmas coordenadas: entra no bucket deste nó.
         node.addStation(station);
       } else {
         double coord;
@@ -151,14 +146,14 @@ public class KDTree2D {
   }
 
   /**
-   * Particiona a lista ordenada pelo outro eixo (sem reordenar),
-   * aplicando a mesma divisão em esquerda/direita.
+   * Partitions the list sorted by the other axis (without reordering),
+   * applying the same left/right division.
    */
   private SplitResult splitSecondaryList(List<Station> otherAxisList,
-                                         Station medianStation,
-                                         Point2D medianPoint,
-                                         double medianCoord,
-                                         boolean splitByLatitude) {
+      Station medianStation,
+      Point2D medianPoint,
+      double medianCoord,
+      boolean splitByLatitude) {
 
     List<Station> left = new ArrayList<>();
     List<Station> right = new ArrayList<>();
@@ -170,7 +165,6 @@ public class KDTree2D {
 
       Point2D p = new Point2D(station.getLatitude(), station.getLongitude());
       if (medianPoint.equalsWithTolerance(p)) {
-        // Duplicado já tratado na lista principal.
         continue;
       }
 

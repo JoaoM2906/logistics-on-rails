@@ -1,6 +1,11 @@
 // src/warehouse/Mappers/StationCsvMapper.java
 package warehouse.Mappers;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.ArrayList;
 import warehouse.Domain.Station;
 import warehouse.Infrastructure.CsvMapper;
 import warehouse.Infrastructure.ValidationError;
@@ -148,5 +153,66 @@ public class StationCsvMapper implements CsvMapper<Station> {
     ));
     return null;
   }
+  public static List<Station> readStationsWithQuotedCsv(
+      String csvPath, List<ValidationError> errors) throws IOException {
 
+    List<Station> stations = new ArrayList<>();
+    File file = new File(csvPath);
+    String fileName = file.getName();
+
+    StationCsvMapper mapper = new StationCsvMapper();
+
+    BufferedReader reader = null;
+
+    try {
+      reader = new BufferedReader(new FileReader(file));
+      String line;
+      int lineNumber = 0;
+      boolean skipHeader = true;
+
+      while ((line = reader.readLine()) != null) {
+        lineNumber++;
+
+        if (skipHeader) {
+          skipHeader = false;
+          continue;
+        }
+
+        String[] cols = parseCsvLineWithQuotes(line, ',');
+
+        Station st = mapper.map(cols, lineNumber, errors, fileName);
+        if (st != null) stations.add(st);
+      }
+
+    } finally {
+      if (reader != null) reader.close();
+    }
+
+    return stations;
+  }
+
+  private static String[] parseCsvLineWithQuotes(String line, char sep) {
+
+    if (!line.contains("\""))
+      return line.split(String.valueOf(sep), -1);
+
+    List<String> cols = new ArrayList<>();
+    StringBuilder cur = new StringBuilder();
+    boolean inQuotes = false;
+
+    for (char c : line.toCharArray()) {
+      if (c == '"') {
+        inQuotes = !inQuotes;
+      } else if (c == sep && !inQuotes) {
+        cols.add(cur.toString());
+        cur.setLength(0);
+      } else {
+        cur.append(c);
+      }
+    }
+
+    cols.add(cur.toString());
+
+    return cols.toArray(new String[0]);
+  }
 }
