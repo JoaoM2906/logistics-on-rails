@@ -42,9 +42,9 @@ public class TreeMain {
 
         List<ValidationError> errors = new ArrayList<>();
         List<Station> stations;
-        StationCsvMapper mapper = new StationCsvMapper();
+
         try {
-            stations = mapper.readStationsWithQuotedCsv(csvPath, errors);
+            stations = StationCsvMapper.readStationsWithQuotedCsv(csvPath, errors);
         } catch (IOException e) {
             System.err.println("Erro ao ler CSV: " + e.getMessage());
             return;
@@ -94,11 +94,11 @@ public class TreeMain {
         KDIndex kdIndex = new KDIndex();
         KDTree2D kdTree = kdIndex.buildFrom(db);
 
-        // USEI08 service
+        // Serviço da USEI08
         KDTreeRangeSearch rangeSearch = new KDTreeRangeSearch(kdTree);
 
         // ============================================================
-        //  INTERACTIVE MENU (USEI08 / USEI09 / USEI10)
+        //  MENU INTERATIVO (USEI08 / USEI09 / USEI10)
         // ============================================================
 
         boolean running = true;
@@ -139,31 +139,31 @@ public class TreeMain {
 
         System.out.println("\n[USEI08 - Query #1] PT city stations in Iberia:");
         List<Station> q1 = rangeSearch.searchByArea(
-                latMinIberia, latMaxIberia,
-                lonMinIberia, lonMaxIberia,
-                Boolean.TRUE,     // isCity
-                null,             // isMainStation
-                "PT"
+            latMinIberia, latMaxIberia,
+            lonMinIberia, lonMaxIberia,
+            Boolean.TRUE,     // isCity
+            null,             // isMainStation
+            "PT"
         );
         printQueryResult(q1);
 
         System.out.println("\n[USEI08 - Query #2] ES main stations in Iberia:");
         List<Station> q2 = rangeSearch.searchByArea(
-                latMinIberia, latMaxIberia,
-                lonMinIberia, lonMaxIberia,
-                null,             // isCity
-                Boolean.TRUE,     // isMain
-                "ES"
+            latMinIberia, latMaxIberia,
+            lonMinIberia, lonMaxIberia,
+            null,             // isCity
+            Boolean.TRUE,     // isMain
+            "ES"
         );
         printQueryResult(q2);
 
         System.out.println("\n[USEI08 - Query #3] PT+ES main city stations in Iberia:");
         List<Station> q3 = rangeSearch.searchByArea(
-                latMinIberia, latMaxIberia,
-                lonMinIberia, lonMaxIberia,
-                Boolean.TRUE,
-                Boolean.TRUE,
-                "ALL"             // no country filter
+            latMinIberia, latMaxIberia,
+            lonMinIberia, lonMaxIberia,
+            Boolean.TRUE,
+            Boolean.TRUE,
+            "ALL"             // no country filter
         );
         printQueryResult(q3);
     }
@@ -204,8 +204,8 @@ public class TreeMain {
             System.out.print("Filter country? (PT/ES/all): ");
             String rawCountry = scanner.nextLine().trim();
             String country = rawCountry.equalsIgnoreCase("all")
-                    ? null
-                    : rawCountry.toUpperCase();
+                ? null
+                : rawCountry.toUpperCase();
 
             System.out.print("Filter time zone? (e.g., UTC, UTC+1, UTC-2, all): ");
             String rawTZ = scanner.nextLine().trim();
@@ -216,8 +216,8 @@ public class TreeMain {
             NearestN finder = new NearestN(kdTree);
 
             List<Station> nearest = finder.findNearestN(
-                    lat, lon, n,
-                    isCity, isMain, country, null
+                lat, lon, n,
+                isCity, isMain, country, null
             );
 
             System.out.println("\nNearest " + n + " stations:");
@@ -228,11 +228,11 @@ public class TreeMain {
                 double d = GeoUtils.haversine(lat, lon, s.getLatitude(), s.getLongitude());
 
                 System.out.printf("%2d) %-40s | %8.5f, %9.5f | %.2f km%n",
-                        i + 1,
-                        s.getName(),
-                        s.getLatitude(),
-                        s.getLongitude(),
-                        d);
+                    i + 1,
+                    s.getName(),
+                    s.getLatitude(),
+                    s.getLongitude(),
+                    d);
             }
 
             System.out.println("Total returned: " + nearest.size());
@@ -269,39 +269,39 @@ public class TreeMain {
             var orderedStations = tree.inOrderTraversal(); // Stations sorted by distance ASC, name DESC
 
             System.out.println("\nStations within " + radiusKm
-                    + " km (sorted by distance ASC, name DESC):");
+                + " km (sorted by distance ASC, name DESC):");
 
             int index = 1;
             for (Station s : orderedStations) {
                 double d = GeoUtils.haversine(
-                        lat, lon,
-                        s.getLatitude(), s.getLongitude()
+                    lat, lon,
+                    s.getLatitude(), s.getLongitude()
                 );
 
                 System.out.printf("%2d) %-40s | %8.5f, %9.5f | %6.2f km | country=%s | isCity=%s%n",
-                        index++,
-                        s.getName(),
-                        s.getLatitude(),
-                        s.getLongitude(),
-                        d,
-                        s.getCountry(),
-                        s.isCity());
+                    index++,
+                    s.getName(),
+                    s.getLatitude(),
+                    s.getLongitude(),
+                    d,
+                    s.getCountry(),
+                    s.isCity());
             }
 
             System.out.println("\nTotal stations found: " + orderedStations.size());
 
             System.out.println("\nDensity summary by country (total / city / non-city):");
             for (Map.Entry<String, CountryStats> e
-                    : result.getStatsByCountry().entrySet()) {
+                : result.getStatsByCountry().entrySet()) {
 
                 String country = e.getKey();
                 CountryStats stats = e.getValue();
 
                 System.out.printf(" - %-3s : total=%d, city=%d, non-city=%d%n",
-                        country,
-                        stats.getTotal(),
-                        stats.getCityCount(),
-                        stats.getNonCityCount());
+                    country,
+                    stats.getTotal(),
+                    stats.getCityCount(),
+                    stats.getNonCityCount());
             }
 
         } catch (Exception e) {
@@ -309,9 +309,7 @@ public class TreeMain {
         }
     }
 
-    // ============================================================
-    //                     CSV LOADING (USEI06)
-    // ============================================================
+
 
     private static void printErrorSummary(List<ValidationError> errors) {
 

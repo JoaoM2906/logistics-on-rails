@@ -215,5 +215,4 @@ public class StationCsvMapper implements CsvMapper<Station> {
 
     return cols.toArray(new String[0]);
   }
-
 }
