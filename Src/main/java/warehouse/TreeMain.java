@@ -94,11 +94,11 @@ public class TreeMain {
         KDIndex kdIndex = new KDIndex();
         KDTree2D kdTree = kdIndex.buildFrom(db);
 
-        // Serviço da USEI08
+        // USEI08 service
         KDTreeRangeSearch rangeSearch = new KDTreeRangeSearch(kdTree);
 
         // ============================================================
-        //  MENU INTERATIVO (USEI08 / USEI09 / USEI10)
+        //  INTERACTIVE MENU (USEI08 / USEI09 / USEI10)
         // ============================================================
 
         boolean running = true;

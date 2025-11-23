@@ -25,9 +25,6 @@ public class NearestNTest {
         // Build a small in-memory station index
         StationIndex index = new StationIndex();
 
-        // Station(String country, String timeZone, String timeZoneGroup,
-        //         String name, double latitude, double longitude,
-        //         boolean isCity, boolean isMainStation, boolean isAirport)
 
         index.addStation(new Station("PT", "Europe/Lisbon", "WET",
                 "Lisboa-Oriente", 38.7670, -9.0990, true, true, false));
@@ -66,7 +63,7 @@ public class NearestNTest {
         assertNotNull(res);
         assertEquals(n, res.size(), "Should return exactly N results");
 
-        // verify distances are non-decreasing
+
         for (int i = 1; i < res.size(); i++) {
             double dPrev = GeoUtils.haversine(qLat, qLon, res.get(i-1).getLatitude(), res.get(i-1).getLongitude());
             double dCur  = GeoUtils.haversine(qLat, qLon, res.get(i).getLatitude(), res.get(i).getLongitude());

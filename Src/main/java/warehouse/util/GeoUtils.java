@@ -30,18 +30,12 @@ public class GeoUtils {
         return EARTH_RADIUS_KM * c;
     }
 
-    /**
-     * Approximate minimal distance in km from (tLat,tLon) to the infinite latitude line lat = splitLat.
-     * Implemented as haversine(tLat,tLon, splitLat, tLon) — minimal along same longitude.
-     */
+
     public static double distanceToLatitudeLineKm(double tLat, double tLon, double splitLat) {
         return haversine(tLat, tLon, splitLat, tLon);
     }
 
-    /**
-     * Approximate minimal distance in km from (tLat,tLon) to the infinite longitude line lon = splitLon.
-     * Implemented as haversine(tLat,tLon, tLat, splitLon).
-     */
+
     public static double distanceToLongitudeLineKm(double tLat, double tLon, double splitLon) {
         return haversine(tLat, tLon, tLat, splitLon);
     }
