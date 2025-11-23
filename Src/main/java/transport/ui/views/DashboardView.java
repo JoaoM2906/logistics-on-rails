@@ -1,6 +1,12 @@
 package transport.ui.views;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -22,17 +28,34 @@ import javafx.stage.Stage;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import transport.app.SchedulingAppService;
+import transport.calc.ConflictResolutionDecision;
+import transport.calc.ConflictResolutionResult;
+import transport.calc.FullTimetable;
+import transport.calc.SegmentTimetableEntry;
+import transport.calc.StationTimetableEntry;
 import transport.domain.infrastructure.Station;
 import transport.domain.memory.MemoryDb;
+import transport.domain.infrastructure.LineSegment;
+import transport.domain.infrastructure.RailLine;
+import transport.domain.infrastructure.Siding;
+import transport.domain.operations.Route;
+import transport.domain.operations.Train;
 
 /**
  * Main dashboard view.
  *
- * - Left side: high-level KPIs (placeholder cards)
- * - Right side: Upcoming trains table
- * - Infrastructure card: opens a map window with stations plotted on a Europe map.
+ * Left side:
+ *   - KPIs (real data from last simulation + network summary).
+ *
+ * Right side:
+ *   - Upcoming trains table (from last simulation result, not mocks).
+ *   - Delay overview (on-time / delayed / max / avg).
+ *   - Infrastructure card with interactive map.
  */
 public class DashboardView {
+
+    private static final DateTimeFormatter TABLE_TIME_FORMATTER =
+            DateTimeFormatter.ofPattern("dd-MMM-yyyy HH:mm", Locale.ENGLISH);
 
     private final SchedulingAppService appService;
     private final MemoryDb db;
@@ -47,6 +70,10 @@ public class DashboardView {
     public Parent getRoot() {
         return root;
     }
+
+    // -------------------------------------------------------------------------
+    // UI
+    // -------------------------------------------------------------------------
 
     private BorderPane buildUi() {
         BorderPane pane = new BorderPane();
@@ -78,11 +105,14 @@ public class DashboardView {
         HBox.setHgrow(rightColumn, Priority.ALWAYS);
 
         mainContent.getChildren().addAll(leftColumn, rightColumn);
-
         pane.setCenter(mainContent);
 
         return pane;
     }
+
+    // -------------------------------------------------------------------------
+    // LEFT COLUMN – KPIs
+    // -------------------------------------------------------------------------
 
     private VBox buildKpiColumn() {
         VBox column = new VBox(16);
@@ -98,9 +128,34 @@ public class DashboardView {
 
         VBox kpiGrid = new VBox(12);
 
-        kpiGrid.getChildren().add(createKpiCard("Total Trains Today", "12", "All dispatched services"));
-        kpiGrid.getChildren().add(createKpiCard("Conflicts Detected", "3", "Before resolution"));
-        kpiGrid.getChildren().add(createKpiCard("Average Delay", "7 min", "After conflict resolution"));
+        // 1) Trains scheduled today (based on last simulation)
+        int trainsToday = appService.getLastSimulationTrainsScheduledToday();
+        kpiGrid.getChildren().add(createKpiCard(
+                "Trains Scheduled Today",
+                String.valueOf(trainsToday),
+                "Number of services with departure date = today"));
+
+        // 2) Conflicts detected (real)
+        int conflicts = appService.getLastSimulationConflicts();
+        kpiGrid.getChildren().add(createKpiCard(
+                "Conflicts Detected",
+                String.valueOf(conflicts),
+                "Number of original conflicts in last simulation"));
+
+        // 3) Average delay (min)
+        long avgDelay = appService.getLastSimulationAverageDelayMinutes();
+        kpiGrid.getChildren().add(createKpiCard(
+                "Average Delay (min)",
+                String.valueOf(avgDelay),
+                "Average delay per delayed train in last simulation"));
+
+        // 4) Last simulation summary (run time, trains, lines)
+        VBox lastSimCard = createLastSimulationCard();
+        kpiGrid.getChildren().add(lastSimCard);
+
+        // 5) Network summary
+        VBox networkCard = createNetworkSummaryCard();
+        kpiGrid.getChildren().add(networkCard);
 
         column.getChildren().addAll(sectionTitle, spacer, kpiGrid);
         return column;
@@ -134,6 +189,85 @@ public class DashboardView {
         return card;
     }
 
+    private VBox createLastSimulationCard() {
+        VBox card = new VBox(6);
+        card.setPadding(new Insets(14));
+        card.setStyle(
+                "-fx-background-color: rgba(15,23,42,0.9);" +
+                        "-fx-background-radius: 18;" +
+                        "-fx-border-radius: 18;" +
+                        "-fx-border-color: rgba(148,163,184,0.6);" +
+                        "-fx-border-width: 1;"
+        );
+
+        Label titleLbl = new Label("Last Simulation");
+        titleLbl.setTextFill(Color.web("#9ca3af"));
+        titleLbl.setFont(Font.font("System", FontWeight.SEMI_BOLD, 13));
+
+        String runAt = appService.getLastSimulationRunAtFormatted();
+        int trainsSimulated = appService.getLastSimulationTrainsSimulated();
+        int railLinesUsed = appService.getLastSimulationRailLinesUsed();
+
+        Label l1 = new Label("Run at: " + runAt);
+        l1.setTextFill(Color.web("#e5e7eb"));
+        l1.setFont(Font.font("System", 12));
+
+        Label l2 = new Label("Trains simulated: " + trainsSimulated);
+        l2.setTextFill(Color.web("#e5e7eb"));
+        l2.setFont(Font.font("System", 12));
+
+        Label l3 = new Label("Rail lines used: " + railLinesUsed);
+        l3.setTextFill(Color.web("#e5e7eb"));
+        l3.setFont(Font.font("System", 12));
+
+        card.getChildren().addAll(titleLbl, l1, l2, l3);
+        return card;
+    }
+
+    private VBox createNetworkSummaryCard() {
+        VBox card = new VBox(6);
+        card.setPadding(new Insets(14));
+        card.setStyle(
+                "-fx-background-color: rgba(15,23,42,0.9);" +
+                        "-fx-background-radius: 18;" +
+                        "-fx-border-radius: 18;" +
+                        "-fx-border-color: rgba(148,163,184,0.6);" +
+                        "-fx-border-width: 1;"
+        );
+
+        Label titleLbl = new Label("Network Summary");
+        titleLbl.setTextFill(Color.web("#9ca3af"));
+        titleLbl.setFont(Font.font("System", FontWeight.SEMI_BOLD, 13));
+
+        int stationsCount = db.findAllStations().size();
+        int railLineCount = db.findAllRailLines().size();
+        int segmentCount = db.findAllLineSegments().size();
+        int sidingCount = db.findAllSidings().size();
+
+        Label l1 = new Label("Stations: " + stationsCount);
+        l1.setTextFill(Color.web("#e5e7eb"));
+        l1.setFont(Font.font("System", 12));
+
+        Label l2 = new Label("Rail lines: " + railLineCount);
+        l2.setTextFill(Color.web("#e5e7eb"));
+        l2.setFont(Font.font("System", 12));
+
+        Label l3 = new Label("Line segments: " + segmentCount);
+        l3.setTextFill(Color.web("#e5e7eb"));
+        l3.setFont(Font.font("System", 12));
+
+        Label l4 = new Label("Sidings: " + sidingCount);
+        l4.setTextFill(Color.web("#e5e7eb"));
+        l4.setFont(Font.font("System", 12));
+
+        card.getChildren().addAll(titleLbl, l1, l2, l3, l4);
+        return card;
+    }
+
+    // -------------------------------------------------------------------------
+    // RIGHT COLUMN – Table + delays + infra
+    // -------------------------------------------------------------------------
+
     private VBox buildRightColumn() {
         VBox right = new VBox(20);
         right.setAlignment(Pos.TOP_LEFT);
@@ -149,16 +283,24 @@ public class DashboardView {
                         "-fx-border-width: 1;"
         );
 
-        Label upcomingTitle = new Label("Upcoming Trains");
+        Label upcomingTitle = new Label("Upcoming Trains (Last Simulation)");
         upcomingTitle.setTextFill(Color.web("#e5e7eb"));
         upcomingTitle.setFont(Font.font("System", FontWeight.SEMI_BOLD, 16));
 
         TableView<UpcomingTrainRow> table = createUpcomingTrainsTable();
         VBox.setVgrow(table, Priority.ALWAYS);
 
-        upcomingCard.getChildren().addAll(upcomingTitle, table);
+        // small "details" hint below the table
+        Label hint = new Label("Select a train in the table to see details.");
+        hint.setTextFill(Color.web("#64748b"));
+        hint.setFont(Font.font("System", 11));
 
-        // Infrastructure card
+        // delay overview
+        VBox delayOverview = createDelayOverviewCard();
+
+        upcomingCard.getChildren().addAll(upcomingTitle, table, hint, delayOverview);
+
+        // Infrastructure card (map button)
         VBox infraCard = new VBox(10);
         infraCard.setPadding(new Insets(16));
         infraCard.setStyle(
@@ -227,7 +369,7 @@ public class DashboardView {
     private TableView<UpcomingTrainRow> createUpcomingTrainsTable() {
         TableView<UpcomingTrainRow> table = new TableView<>();
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
-        table.setPrefHeight(300);
+        table.setPrefHeight(260);
 
         table.setStyle(
                 "-fx-background-color: rgba(15,23,42,1.0);" +
@@ -242,6 +384,9 @@ public class DashboardView {
         TableColumn<UpcomingTrainRow, String> routeCol = new TableColumn<>("Route");
         routeCol.setCellValueFactory(new PropertyValueFactory<>("routeName"));
 
+        TableColumn<UpcomingTrainRow, String> operatorCol = new TableColumn<>("Operator");
+        operatorCol.setCellValueFactory(new PropertyValueFactory<>("operatorName"));
+
         TableColumn<UpcomingTrainRow, String> departureCol = new TableColumn<>("Departure");
         departureCol.setCellValueFactory(new PropertyValueFactory<>("departureTime"));
 
@@ -251,17 +396,178 @@ public class DashboardView {
         TableColumn<UpcomingTrainRow, String> statusCol = new TableColumn<>("Status");
         statusCol.setCellValueFactory(new PropertyValueFactory<>("status"));
 
-        table.getColumns().addAll(trainCol, routeCol, departureCol, etaCol, statusCol);
+        table.getColumns().addAll(trainCol, routeCol, operatorCol, departureCol, etaCol, statusCol);
 
-        table.getItems().add(new UpcomingTrainRow("5421", "Rota do Douro",
-                "21-Nov-2025 08:00", "21-Nov-2025 10:07", "On time"));
-        table.getItems().add(new UpcomingTrainRow("5435", "Rota do Minho",
-                "21-Nov-2025 09:30", "21-Nov-2025 12:07", "Delayed 12 min"));
-        table.getItems().add(new UpcomingTrainRow("5501", "Iberian Corridor",
-                "21-Nov-2025 11:15", "21-Nov-2025 14:42", "Planned"));
+        // preencher com dados REAIS da última simulação
+        List<UpcomingTrainRow> rows = buildTrainRowsFromLastSimulation();
+        table.getItems().addAll(rows);
 
         return table;
     }
+
+    private VBox createDelayOverviewCard() {
+        VBox card = new VBox(4);
+        card.setPadding(new Insets(12, 8, 8, 8));
+        card.setStyle(
+                "-fx-background-color: rgba(15,23,42,0.9);" +
+                        "-fx-background-radius: 14;" +
+                        "-fx-border-radius: 14;" +
+                        "-fx-border-color: rgba(51,65,85,0.8);" +
+                        "-fx-border-width: 1;"
+        );
+
+        Label title = new Label("Delays Overview");
+        title.setTextFill(Color.web("#cbd5f5"));
+        title.setFont(Font.font("System", FontWeight.SEMI_BOLD, 13));
+
+        ConflictResolutionResult result = appService.getLastSimulationResult();
+
+        int onTime = 0;
+        int delayed = 0;
+        long maxDelay = 0;
+        long avgDelay = 0;
+
+        if (result != null) {
+            Map<Long, Long> totalDelayPerTrain = computeTotalDelayPerTrain(result);
+            delayed = 0;
+            onTime = 0;
+            long sum = 0;
+            for (FullTimetable ft : result.getFinalTimetables()) {
+                if (ft.getSegmentEntries().isEmpty()) {
+                    continue;
+                }
+                long id = ft.getSegmentEntries().get(0).getTrain().getId();
+                long d = totalDelayPerTrain.getOrDefault(id, 0L);
+                if (d > 0) {
+                    delayed++;
+                    sum += d;
+                    if (d > maxDelay) {
+                        maxDelay = d;
+                    }
+                } else {
+                    onTime++;
+                }
+            }
+            if (delayed > 0) {
+                avgDelay = sum / delayed;
+            }
+        }
+
+        Label l1 = new Label("On time: " + onTime);
+        l1.setTextFill(Color.web("#e5e7eb"));
+        l1.setFont(Font.font("System", 11));
+
+        Label l2 = new Label("Delayed: " + delayed);
+        l2.setTextFill(Color.web("#e5e7eb"));
+        l2.setFont(Font.font("System", 11));
+
+        Label l3 = new Label("Max delay: " + maxDelay + " min");
+        l3.setTextFill(Color.web("#e5e7eb"));
+        l3.setFont(Font.font("System", 11));
+
+        Label l4 = new Label("Avg delay: " + avgDelay + " min");
+        l4.setTextFill(Color.web("#e5e7eb"));
+        l4.setFont(Font.font("System", 11));
+
+        card.getChildren().addAll(title, l1, l2, l3, l4);
+        return card;
+    }
+
+    // -------------------------------------------------------------------------
+    // BUILD TRAIN ROWS FROM REAL SIMULATION RESULT
+    // -------------------------------------------------------------------------
+
+    private List<UpcomingTrainRow> buildTrainRowsFromLastSimulation() {
+        List<UpcomingTrainRow> rows = new ArrayList<>();
+
+        ConflictResolutionResult result = appService.getLastSimulationResult();
+        if (result == null) {
+            return rows;
+        }
+
+        Map<Long, Long> totalDelayPerTrain = computeTotalDelayPerTrain(result);
+
+        for (FullTimetable ft : result.getFinalTimetables()) {
+            List<SegmentTimetableEntry> segs = ft.getSegmentEntries();
+            if (segs.isEmpty()) {
+                continue;
+            }
+
+            SegmentTimetableEntry first = segs.get(0);
+            SegmentTimetableEntry last = segs.get(segs.size() - 1);
+
+            Train train = first.getTrain();
+            Route route = train.getRoute();
+
+            String trainIdStr = String.valueOf(train.getId());
+            String routeName = (route != null && route.getName() != null)
+                    ? route.getName()
+                    : "?";
+
+            String operatorName = "?";
+            if (train.getOperator() != null) {
+                if (train.getOperator().getShortName() != null) {
+                    operatorName = train.getOperator().getShortName();
+                } else if (train.getOperator().getName() != null) {
+                    operatorName = train.getOperator().getName();
+                }
+            }
+
+            LocalDateTime dep = first.getDepartureTime();
+            LocalDateTime arr = last.getArrivalTime();
+
+            String depStr = dep != null ? formatDateTime(dep) : "-";
+            String arrStr = arr != null ? formatDateTime(arr) : "-";
+
+            long delayMinutes = totalDelayPerTrain.getOrDefault(train.getId(), 0L);
+            String status = delayMinutes <= 0 ? "On time" : "Delayed " + delayMinutes + " min";
+
+            rows.add(new UpcomingTrainRow(
+                    trainIdStr,
+                    routeName,
+                    operatorName,
+                    depStr,
+                    arrStr,
+                    status
+            ));
+        }
+
+        return rows;
+    }
+
+    private Map<Long, Long> computeTotalDelayPerTrain(ConflictResolutionResult result) {
+        Map<Long, Long> map = new HashMap<>();
+        if (result == null) {
+            return map;
+        }
+        for (ConflictResolutionDecision d : result.getDecisions()) {
+            if (d.getDelay() == null) {
+                continue;
+            }
+            long minutes = d.getDelay().toMinutes();
+            if (minutes <= 0) {
+                continue;
+            }
+            long id = d.getDelayedTrain().getId();
+            Long current = map.get(id);
+            if (current == null) {
+                current = 0L;
+            }
+            map.put(id, current + minutes);
+        }
+        return map;
+    }
+
+    private String formatDateTime(LocalDateTime dt) {
+        if (dt == null) {
+            return "-";
+        }
+        return dt.format(TABLE_TIME_FORMATTER); // e.g. 21-Nov-2025 09:25
+    }
+
+    // -------------------------------------------------------------------------
+    // MAP
+    // -------------------------------------------------------------------------
 
     private void openInfrastructureMapWindow() {
         Stage mapStage = new Stage();
@@ -286,19 +592,12 @@ public class DashboardView {
         sb.append("<title>Infrastructure Map</title>");
         sb.append("<meta name='viewport' content='width=device-width, initial-scale=1.0'>");
 
-        // Leaflet CSS
         sb.append("<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css' ");
         sb.append("integrity='sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=' crossorigin=''/>");
 
-        // Night-blue style
         sb.append("<style>");
         sb.append("html, body {margin:0; padding:0; height:100%; background:#020617;}");
         sb.append("#map {height:100%; width:100%;}");
-
-        // Filtro para transformar OSM normal em modo noite azul:
-        // - invert(1) -> escurece fundo, ilumina estradas/cidades
-        // - hue-rotate(215deg) -> puxa para azul
-        // - brightness/contrast -> afina luminosidade
         sb.append(".leaflet-tile {");
         sb.append("  filter: invert(1) hue-rotate(215deg) saturate(1.4) ");
         sb.append("          brightness(0.75) contrast(1.1);");
@@ -308,33 +607,28 @@ public class DashboardView {
         sb.append("</head><body>");
         sb.append("<div id='map'></div>");
 
-        // Leaflet JS
         sb.append("<script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js' ");
         sb.append("integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=' crossorigin=''></script>");
 
         sb.append("<script>");
-        // Focar Portugal
         sb.append("var map = L.map('map', {zoomControl:true}).setView([39.6, -8.0], 6);");
-
-        // OSM base (depois o filtro CSS faz o night-mode)
         sb.append("L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {");
         sb.append("  maxZoom: 19,");
         sb.append("  attribution: '&copy; OpenStreetMap contributors'");
         sb.append("}).addTo(map);");
 
-        // Marcadores das estações: pequenos pontos azul-ciano, discretos
-        java.util.List<transport.domain.infrastructure.Station> stations = db.findAllStations();
-        for (transport.domain.infrastructure.Station s : stations) {
+        List<Station> stations = db.findAllStations();
+        for (Station s : stations) {
             double lat = s.getLatitude();
             double lon = s.getLongitude();
             String name = (s.getName() == null) ? ("Station " + s.getId()) : s.getName();
 
             sb.append("L.circleMarker([")
                     .append(lat).append(",").append(lon).append("], {")
-                    .append("radius: 4,")                     // mais pequeno
-                    .append("color: '#38bdf8',")              // contorno ciano suave
+                    .append("radius: 4,")
+                    .append("color: '#38bdf8',")
                     .append("weight: 1,")
-                    .append("fillColor: '#0ea5e9',")          // azul ciano
+                    .append("fillColor: '#0ea5e9',")
                     .append("fillOpacity: 0.75")
                     .append("})")
                     .append(".addTo(map)")
@@ -356,20 +650,27 @@ public class DashboardView {
         return input.replace("'", "\\'");
     }
 
+    // -------------------------------------------------------------------------
+    // DTO for table
+    // -------------------------------------------------------------------------
+
     public static class UpcomingTrainRow {
         private final String trainId;
         private final String routeName;
+        private final String operatorName;
         private final String departureTime;
         private final String eta;
         private final String status;
 
         public UpcomingTrainRow(String trainId,
                                 String routeName,
+                                String operatorName,
                                 String departureTime,
                                 String eta,
                                 String status) {
             this.trainId = trainId;
             this.routeName = routeName;
+            this.operatorName = operatorName;
             this.departureTime = departureTime;
             this.eta = eta;
             this.status = status;
@@ -381,6 +682,10 @@ public class DashboardView {
 
         public String getRouteName() {
             return routeName;
+        }
+
+        public String getOperatorName() {
+            return operatorName;
         }
 
         public String getDepartureTime() {

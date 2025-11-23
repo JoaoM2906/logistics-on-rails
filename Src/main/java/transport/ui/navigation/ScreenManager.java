@@ -1,14 +1,14 @@
 package transport.ui.navigation;
 
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
-import javafx.geometry.Pos;
 import transport.app.SchedulingAppService;
 import transport.ui.views.DashboardView;
 import transport.ui.views.MainMenuView;
-import transport.ui.views.SimulationView;  // AGORA vamos usar mesmo esta
+import transport.ui.views.SimulationView;
 
 /**
  * Manages which screen (view) is visible in the center of the app.
@@ -17,11 +17,6 @@ public class ScreenManager {
 
     private final SchedulingAppService appService;
     private final BorderPane contentRoot;
-
-    // guardamos instâncias para evitar recriar sempre
-    private MainMenuView mainMenuView;
-    private DashboardView dashboardView;
-    private SimulationView simulationView;
 
     public ScreenManager(SchedulingAppService appService) {
         this.appService = appService;
@@ -36,35 +31,29 @@ public class ScreenManager {
      * Show the modern main menu screen.
      */
     public void showMainMenu() {
-        if (mainMenuView == null) {
-            mainMenuView = new MainMenuView(appService, this);
-        }
-        contentRoot.setCenter(mainMenuView.getRoot());
+        MainMenuView view = new MainMenuView(appService, this);
+        contentRoot.setCenter(view.getRoot());
     }
 
     /**
      * Show dashboard.
      */
     public void showDashboard() {
-        if (dashboardView == null) {
-            dashboardView = new DashboardView(appService);
-        }
-        contentRoot.setCenter(dashboardView.getRoot());
+        DashboardView view = new DashboardView(appService);
+        contentRoot.setCenter(view.getRoot());
     }
 
     /**
-     * Show traffic simulation view (real UI, not placeholder).
+     * Show traffic simulation view.
      */
     public void showSimulation() {
-        if (simulationView == null) {
-            simulationView = new SimulationView(appService);
-        }
-        contentRoot.setCenter(simulationView);
+        SimulationView view = new SimulationView(appService);
+        contentRoot.setCenter(view.getRoot());
     }
 
     /**
      * Show train dispatch screen.
-     * Por enquanto, continua placeholder até criarmos a TrainDispatchView.
+     * For now, just a placeholder.
      */
     public void showTrainDispatch() {
         StackPane placeholder = new StackPane();
