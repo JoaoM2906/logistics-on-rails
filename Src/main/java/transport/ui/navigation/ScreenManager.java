@@ -8,8 +8,7 @@ import javafx.geometry.Pos;
 import transport.app.SchedulingAppService;
 import transport.ui.views.DashboardView;
 import transport.ui.views.MainMenuView;
-// import transport.ui.views.SimulationView;  // quando tiveres
-// import transport.ui.views.TrainDispatchView; // quando tiveres
+import transport.ui.views.SimulationView;  // AGORA vamos usar mesmo esta
 
 /**
  * Manages which screen (view) is visible in the center of the app.
@@ -18,6 +17,11 @@ public class ScreenManager {
 
     private final SchedulingAppService appService;
     private final BorderPane contentRoot;
+
+    // guardamos instâncias para evitar recriar sempre
+    private MainMenuView mainMenuView;
+    private DashboardView dashboardView;
+    private SimulationView simulationView;
 
     public ScreenManager(SchedulingAppService appService) {
         this.appService = appService;
@@ -32,39 +36,40 @@ public class ScreenManager {
      * Show the modern main menu screen.
      */
     public void showMainMenu() {
-        MainMenuView view = new MainMenuView(appService, this);
-        contentRoot.setCenter(view.getRoot());
+        if (mainMenuView == null) {
+            mainMenuView = new MainMenuView(appService, this);
+        }
+        contentRoot.setCenter(mainMenuView.getRoot());
     }
 
     /**
      * Show dashboard.
      */
     public void showDashboard() {
-        DashboardView view = new DashboardView(appService);
-        contentRoot.setCenter(view.getRoot());
+        if (dashboardView == null) {
+            dashboardView = new DashboardView(appService);
+        }
+        contentRoot.setCenter(dashboardView.getRoot());
     }
 
     /**
-     * Show traffic simulation view.
-     * For já, se não tiveres SimulationView, mostramos um placeholder.
+     * Show traffic simulation view (real UI, not placeholder).
      */
     public void showSimulation() {
-        // TODO: substituir por SimulationView quando estiver implementada
-        StackPane placeholder = new StackPane();
-        placeholder.setAlignment(Pos.CENTER);
-        placeholder.getChildren().add(new Label("Traffic Simulation view (por implementar)"));
-        contentRoot.setCenter(placeholder);
+        if (simulationView == null) {
+            simulationView = new SimulationView(appService);
+        }
+        contentRoot.setCenter(simulationView);
     }
 
     /**
      * Show train dispatch screen.
-     * Por enquanto, só um placeholder.
+     * Por enquanto, continua placeholder até criarmos a TrainDispatchView.
      */
     public void showTrainDispatch() {
-        // TODO: substituir por TrainDispatchView quando estiver implementada
         StackPane placeholder = new StackPane();
         placeholder.setAlignment(Pos.CENTER);
-        placeholder.getChildren().add(new Label("Train Dispatch view (por implementar)"));
+        placeholder.getChildren().add(new Label("Train Dispatch view (to be implemented)"));
         contentRoot.setCenter(placeholder);
     }
 }

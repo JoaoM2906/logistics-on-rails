@@ -1,23 +1,21 @@
 package transport.app;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 import transport.calc.ConflictResolutionResult;
-import transport.calc.TrafficSimulator;
-import transport.calc.FullTimetable;
 import transport.calc.TimetableService;
+import transport.calc.TrafficSimulator;
 import transport.calc.TrainStartRequest;
 import transport.domain.memory.MemoryDb;
 import transport.domain.operations.Train;
 
 /**
- * High-level application service used by the UI layer.
+ * Application service facade for the UI layer.
  *
- * This class is the single entry point from JavaFX into the domain:
- * - hides MemoryDb and calc classes
- * - exposes only use-cases needed by the UI
+ * Responsibilities:
+ * - Provide read-only access to basic domain data (trains, routes, etc.)
+ * - Expose high-level operations (run simulation, get last result, ...)
+ * - Hide MemoryDb, TrafficSimulator and TimetableService details from the UI.
  */
 public class SchedulingAppService {
 
@@ -25,9 +23,11 @@ public class SchedulingAppService {
     private final TimetableService timetableService;
     private final TrafficSimulator trafficSimulator;
 
+    private ConflictResolutionResult lastSimulationResult;
+
     public SchedulingAppService(MemoryDb db,
-                                TimetableService timetableService,
-                                TrafficSimulator trafficSimulator) {
+        TimetableService timetableService,
+        TrafficSimulator trafficSimulator) {
         if (db == null) {
             throw new IllegalArgumentException("db must not be null");
         }
@@ -42,28 +42,48 @@ public class SchedulingAppService {
         this.trafficSimulator = trafficSimulator;
     }
 
-    /**
-     * Returns all trains known in the system.
-     * UI uses this to populate lists/combo boxes.
-     */
+    // -------------------------------------------------------------------------
+    // Read-only accessors used by the UI
+    // -------------------------------------------------------------------------
+
+    /** Returns all trains from the in-memory database. */
     public List<Train> listAllTrains() {
-        // assumes you add MemoryDb.findAllTrains() similar to findAllSidings()
-        return new ArrayList<Train>(db.findAllTrains());
+        return db.findAllTrains();
     }
 
-    /**
-     * Builds a full timetable (segments + stations) for a single train.
-     */
-    public FullTimetable buildTimetable(long trainId,
-                                        LocalDateTime startDepartureTime) {
-        return timetableService.buildTimetableForTrain(trainId, startDepartureTime);
+    /** Alias if quiseres usar outro nome noutros sítios. */
+    public List<Train> getAllTrains() {
+        return listAllTrains();
     }
 
+    public Train findTrainById(long trainId) {
+        return db.findTrainById(trainId);
+    }
+
+    public MemoryDb getDb() {
+        return db;
+    }
+
+    // -------------------------------------------------------------------------
+    // Simulation operations
+    // -------------------------------------------------------------------------
+
     /**
-     * Runs the full traffic simulation for a list of train start requests.
-     * Returns conflicts + decisions + final timetables.
+     * Runs the traffic simulation for the given list of train start requests.
+     *
+     * Used by SimulationView (simulateTraffic) and, mais tarde, por TrainDispatchView.
      */
     public ConflictResolutionResult simulateTraffic(List<TrainStartRequest> requests) {
-        return trafficSimulator.simulate(requests);
+        if (requests == null || requests.isEmpty()) {
+            throw new IllegalArgumentException("requests must not be null or empty");
+        }
+        ConflictResolutionResult result = trafficSimulator.simulate(requests);
+        this.lastSimulationResult = result;
+        return result;
+    }
+
+    /** Optional: direct access to the last result (for dashboard KPIs, etc.). */
+    public ConflictResolutionResult getLastSimulationResult() {
+        return lastSimulationResult;
     }
 }
