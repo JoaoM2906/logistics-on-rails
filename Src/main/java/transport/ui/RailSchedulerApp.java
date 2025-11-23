@@ -64,7 +64,7 @@ public class RailSchedulerApp extends Application {
         MenuItem simulationItem = new MenuItem("Traffic Simulation");
         simulationItem.setOnAction(e -> screenManager.showSimulation());
 
-        MenuItem dispatchItem = new MenuItem("Train Dispatch (soon)");
+        MenuItem dispatchItem = new MenuItem("Train Dispatch");
         dispatchItem.setOnAction(e -> screenManager.showTrainDispatch());
 
         appMenu.getItems().addAll(homeItem, dashboardItem, simulationItem, dispatchItem);

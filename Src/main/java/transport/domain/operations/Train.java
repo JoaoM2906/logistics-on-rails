@@ -11,7 +11,7 @@ public class Train {
 
   private final long id;
   private final Company operator;
-  private final Route route;
+  private Route route;
   private final TrainStatus status;
   private final LocalDateTime createdAt;
   private final List<Locomotive> locomotives;
@@ -59,5 +59,13 @@ public class Train {
 
   public List<Wagon> getWagons() {
     return Collections.unmodifiableList(wagons);
+  }
+  /**
+   * Allows changing the route of this train during the dispatch phase.
+   * This is used by the UI / scheduler when the Freight Manager manually
+   * selects the path to be used for a given run (USLP07).
+   */
+  public void setRoute(Route route) {
+    this.route = route;
   }
 }

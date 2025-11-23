@@ -36,18 +36,22 @@ import transport.domain.operations.Train;
 /**
  * Train Dispatch screen:
  * - Allows the Freight Manager to dispatch a LIST of trains (not just 2).
- * - Each row = Train + Planned departure datetime.
+ * - Each row = Train + Route (manual selection) + Planned departure datetime.
  * - Calls SchedulingAppService.simulateTraffic(...) with all rows.
+ *
+ * NOTE: For now, the scheduler still uses the Train's route in the domain.
+ * The Route ComboBox lets the Freight Manager manually select the intended path,
+ * which can later be wired into the timetable/traffic engine if needed.
  */
 public class TrainDispatchView extends BorderPane {
 
     private static final DateTimeFormatter ISO_NO_SECONDS =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+        DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
     private final SchedulingAppService appService;
 
     private final VBox rowsContainer;
-    private final List<DispatchRow> rows = new ArrayList<>();
+    private final List<DispatchRow> rows = new ArrayList<DispatchRow>();
 
     private final Label errorLabel;
     private final Label summaryLabel;
@@ -67,8 +71,9 @@ public class TrainDispatchView extends BorderPane {
         title.setFont(Font.font("System", FontWeight.BOLD, 28));
 
         Label subtitle = new Label(
-                "Build a dispatch list with multiple trains and planned departure times,\n" +
-                        "then run the scheduler to compute timetables and conflicts.");
+            "Build a dispatch list with multiple trains, choose their routes and planned departure times,\n" +
+                "then run the scheduler to compute timetables and conflicts."
+        );
         subtitle.setTextFill(Color.web("#9ca3af"));
         subtitle.setFont(Font.font("System", 13));
 
@@ -78,11 +83,11 @@ public class TrainDispatchView extends BorderPane {
         VBox card = new VBox(18);
         card.setPadding(new Insets(18));
         card.setStyle(
-                "-fx-background-color: rgba(15,23,42,0.96);" +
-                        "-fx-background-radius: 18;" +
-                        "-fx-border-radius: 18;" +
-                        "-fx-border-color: rgba(148,163,184,0.5);" +
-                        "-fx-border-width: 1;"
+            "-fx-background-color: rgba(15,23,42,0.96);" +
+                "-fx-background-radius: 18;" +
+                "-fx-border-radius: 18;" +
+                "-fx-border-color: rgba(148,163,184,0.5);" +
+                "-fx-border-width: 1;"
         );
 
         // Header row (column names)
@@ -91,26 +96,30 @@ public class TrainDispatchView extends BorderPane {
         headerRow.setVgap(4);
         headerRow.setPadding(new Insets(0, 0, 6, 0));
         headerRow.setStyle(
-                "-fx-background-color: rgba(15,23,42,1.0);" +
-                        "-fx-border-color: rgba(30,64,175,0.6);" +
-                        "-fx-border-width: 0 0 1 0;"
+            "-fx-background-color: rgba(15,23,42,1.0);" +
+                "-fx-border-color: rgba(30,64,175,0.6);" +
+                "-fx-border-width: 0 0 1 0;"
         );
 
         ColumnConstraints hc1 = new ColumnConstraints();
-        hc1.setPercentWidth(45);
+        hc1.setPercentWidth(35); // Train
         ColumnConstraints hc2 = new ColumnConstraints();
-        hc2.setPercentWidth(35);
+        hc2.setPercentWidth(30); // Route
         ColumnConstraints hc3 = new ColumnConstraints();
-        hc3.setPercentWidth(20);
-        headerRow.getColumnConstraints().addAll(hc1, hc2, hc3);
+        hc3.setPercentWidth(25); // Departure
+        ColumnConstraints hc4 = new ColumnConstraints();
+        hc4.setPercentWidth(10); // Actions
+        headerRow.getColumnConstraints().addAll(hc1, hc2, hc3, hc4);
 
         Label colTrain = createHeaderLabel("Train");
+        Label colRoute = createHeaderLabel("Route");
         Label colDeparture = createHeaderLabel("Departure Date/Time");
         Label colActions = createHeaderLabel("Actions");
 
         headerRow.add(colTrain, 0, 0);
-        headerRow.add(colDeparture, 1, 0);
-        headerRow.add(colActions, 2, 0);
+        headerRow.add(colRoute, 1, 0);
+        headerRow.add(colDeparture, 2, 0);
+        headerRow.add(colActions, 3, 0);
 
         // Rows container in a scroll pane
         rowsContainer = new VBox(8);
@@ -121,14 +130,14 @@ public class TrainDispatchView extends BorderPane {
         rowsScroll.setFitToHeight(true);
         rowsScroll.setPrefHeight(260);
         rowsScroll.setStyle(
-                "-fx-background: transparent;" +
-                        "-fx-background-color: transparent;" +
-                        "-fx-control-inner-background: transparent;"
+            "-fx-background: transparent;" +
+                "-fx-background-color: transparent;" +
+                "-fx-control-inner-background: transparent;"
         );
 
         // Buttons row
         Button addButton = createBeigeButton("Add Train");
-        addButton.setOnAction(e -> addRow(null, null));
+        addButton.setOnAction(e -> addRow(null, null, null));
 
         Button sampleButton = createGhostButton("Load Sample Dispatch");
         sampleButton.setOnAction(e -> loadSampleDispatch());
@@ -166,7 +175,7 @@ public class TrainDispatchView extends BorderPane {
         setCenter(main);
 
         // start with one empty row
-        addRow(null, null);
+        addRow(null, null, null);
     }
 
     public Parent getRoot() {
@@ -180,43 +189,55 @@ public class TrainDispatchView extends BorderPane {
     private static class DispatchRow {
         private final GridPane root;
         private final ComboBox<Train> trainCombo;
+        private final ComboBox<Route> routeCombo;
         private final TextField departureField;
         private final Button removeButton;
 
         DispatchRow(GridPane root,
-                    ComboBox<Train> trainCombo,
-                    TextField departureField,
-                    Button removeButton) {
+            ComboBox<Train> trainCombo,
+            ComboBox<Route> routeCombo,
+            TextField departureField,
+            Button removeButton) {
             this.root = root;
             this.trainCombo = trainCombo;
+            this.routeCombo = routeCombo;
             this.departureField = departureField;
             this.removeButton = removeButton;
         }
     }
 
-    private void addRow(Train preselectedTrain, String defaultDateTime) {
+    /**
+     * Adds a new row to the dispatch list.
+     *
+     * @param preselectedTrain  train to pre-select (optional)
+     * @param preselectedRoute  route to pre-select (optional, can be null)
+     * @param defaultDateTime   departure date/time text (optional)
+     */
+    private void addRow(Train preselectedTrain, Route preselectedRoute, String defaultDateTime) {
         GridPane row = new GridPane();
         row.setHgap(10);
         row.setVgap(4);
         row.setPadding(new Insets(4, 0, 4, 0));
         row.setStyle(
-                "-fx-background-color: rgba(15,23,42,0.90);" +
-                        "-fx-background-radius: 10;" +
-                        "-fx-border-radius: 10;" +
-                        "-fx-border-color: rgba(30,64,175,0.35);" +
-                        "-fx-border-width: 1;"
+            "-fx-background-color: rgba(15,23,42,0.90);" +
+                "-fx-background-radius: 10;" +
+                "-fx-border-radius: 10;" +
+                "-fx-border-color: rgba(30,64,175,0.35);" +
+                "-fx-border-width: 1;"
         );
 
         ColumnConstraints c1 = new ColumnConstraints();
-        c1.setPercentWidth(45);
+        c1.setPercentWidth(35);
         ColumnConstraints c2 = new ColumnConstraints();
-        c2.setPercentWidth(35);
+        c2.setPercentWidth(30);
         ColumnConstraints c3 = new ColumnConstraints();
-        c3.setPercentWidth(20);
-        row.getColumnConstraints().addAll(c1, c2, c3);
+        c3.setPercentWidth(25);
+        ColumnConstraints c4 = new ColumnConstraints();
+        c4.setPercentWidth(10);
+        row.getColumnConstraints().addAll(c1, c2, c3, c4);
 
         // Train ComboBox
-        ComboBox<Train> trainCombo = new ComboBox<>();
+        ComboBox<Train> trainCombo = new ComboBox<Train>();
         styleTrainCombo(trainCombo);
         trainCombo.setItems(FXCollections.observableArrayList(appService.listAllTrains()));
         if (preselectedTrain != null) {
@@ -225,6 +246,36 @@ public class TrainDispatchView extends BorderPane {
             trainCombo.getSelectionModel().select(0);
         }
         GridPane.setHgrow(trainCombo, Priority.ALWAYS);
+
+        // Route ComboBox (manual route definition)
+        ComboBox<Route> routeCombo = new ComboBox<Route>();
+        styleRouteCombo(routeCombo);
+        routeCombo.setItems(FXCollections.observableArrayList(appService.listAllRoutes()));
+        GridPane.setHgrow(routeCombo, Priority.ALWAYS);
+
+        // default selection for route:
+        // 1) if explicit preselectedRoute != null -> that
+        // 2) else if train has a route -> select that
+        // 3) else first route in list
+        Route initialRoute = preselectedRoute;
+        if (initialRoute == null && trainCombo.getValue() != null) {
+            initialRoute = trainCombo.getValue().getRoute();
+        }
+        if (initialRoute != null && routeCombo.getItems().contains(initialRoute)) {
+            routeCombo.getSelectionModel().select(initialRoute);
+        } else if (!routeCombo.getItems().isEmpty()) {
+            routeCombo.getSelectionModel().select(0);
+        }
+
+        // When train changes, auto-align route to that train's route if present
+        trainCombo.valueProperty().addListener((obs, oldTrain, newTrain) -> {
+            if (newTrain != null && newTrain.getRoute() != null) {
+                Route r = newTrain.getRoute();
+                if (routeCombo.getItems().contains(r)) {
+                    routeCombo.getSelectionModel().select(r);
+                }
+            }
+        });
 
         // Departure field
         TextField depField = new TextField();
@@ -242,11 +293,12 @@ public class TrainDispatchView extends BorderPane {
         removeButton.setMaxWidth(Double.MAX_VALUE);
 
         row.add(trainCombo, 0, 0);
-        row.add(depField, 1, 0);
-        row.add(removeButton, 2, 0);
+        row.add(routeCombo, 1, 0);
+        row.add(depField, 2, 0);
+        row.add(removeButton, 3, 0);
 
         rowsContainer.getChildren().add(row);
-        rows.add(new DispatchRow(row, trainCombo, depField, removeButton));
+        rows.add(new DispatchRow(row, trainCombo, routeCombo, depField, removeButton));
     }
 
     private void removeRow(GridPane rowNode) {
@@ -267,7 +319,8 @@ public class TrainDispatchView extends BorderPane {
 
     /**
      * Fills the list with 3–4 sample trains departing today
-     * at 08:00, 10:00, 12:00, 14:00 (if enough trains exist).
+     * at 08:00, 10:00, 12:00, 14:00 (if enough trains exist),
+     * with their own default routes selected.
      */
     private void loadSampleDispatch() {
         errorLabel.setText("");
@@ -278,7 +331,6 @@ public class TrainDispatchView extends BorderPane {
             return;
         }
 
-        // clear only rows, but keep summary label readable
         rowsContainer.getChildren().clear();
         rows.clear();
 
@@ -290,7 +342,9 @@ public class TrainDispatchView extends BorderPane {
             Train t = trains.get(i);
             LocalDateTime dt = now.withHour(hours[i]).withMinute(0).withSecond(0).withNano(0);
             String formatted = dt.format(ISO_NO_SECONDS);
-            addRow(t, formatted);
+            // use the train's route as default
+            Route r = t.getRoute();
+            addRow(t, r, formatted);
         }
 
         summaryLabel.setText("Sample dispatch loaded for today (" + count + " trains).");
@@ -309,10 +363,11 @@ public class TrainDispatchView extends BorderPane {
             return;
         }
 
-        List<TrainStartRequest> requests = new ArrayList<>();
+        List<TrainStartRequest> requests = new ArrayList<TrainStartRequest>();
 
         for (DispatchRow row : rows) {
             Train train = row.trainCombo.getValue();
+            Route route = row.routeCombo.getValue(); // manual route (for now mostly informational)
             String txt = row.departureField.getText();
 
             if (train == null) {
@@ -329,12 +384,14 @@ public class TrainDispatchView extends BorderPane {
                 dt = LocalDateTime.parse(txt.trim());
             } catch (DateTimeParseException ex) {
                 errorLabel.setText(
-                        "Invalid date/time format in at least one row. Use: yyyy-MM-ddTHH:mm (e.g. 2025-11-21T08:00)."
+                    "Invalid date/time format in at least one row. " +
+                        "Use: yyyy-MM-ddTHH:mm (e.g. 2025-11-21T08:00)."
                 );
                 return;
             }
 
-            requests.add(new TrainStartRequest(train, dt));
+            requests.add(new TrainStartRequest(train, route, dt));
+
         }
 
         if (requests.isEmpty()) {
@@ -349,8 +406,8 @@ public class TrainDispatchView extends BorderPane {
             int conflicts = result.getOriginalConflicts().size();
 
             summaryLabel.setText(
-                    "Dispatch completed: " + trainsSimulated + " trains simulated, " +
-                            conflicts + " conflicts detected (see Dashboard for KPIs)."
+                "Dispatch completed: " + trainsSimulated + " trains simulated, " +
+                    conflicts + " conflicts detected (see Dashboard for KPIs)."
             );
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -371,24 +428,24 @@ public class TrainDispatchView extends BorderPane {
 
     private void styleTextField(TextField field) {
         field.setStyle(
-                "-fx-background-color: rgba(15,23,42,0.95);" +
-                        "-fx-text-fill: #e5e7eb;" +
-                        "-fx-background-radius: 10;" +
-                        "-fx-border-radius: 10;" +
-                        "-fx-border-color: rgba(148,163,184,0.7);" +
-                        "-fx-border-width: 1;" +
-                        "-fx-prompt-text-fill: #6b7280;"
+            "-fx-background-color: rgba(15,23,42,0.95);" +
+                "-fx-text-fill: #e5e7eb;" +
+                "-fx-background-radius: 10;" +
+                "-fx-border-radius: 10;" +
+                "-fx-border-color: rgba(148,163,184,0.7);" +
+                "-fx-border-width: 1;" +
+                "-fx-prompt-text-fill: #6b7280;"
         );
     }
 
     private void styleTrainCombo(ComboBox<Train> combo) {
         combo.setStyle(
-                "-fx-background-color: rgba(15,23,42,0.95);" +
-                        "-fx-text-fill: #e5e7eb;" +
-                        "-fx-background-radius: 10;" +
-                        "-fx-border-radius: 10;" +
-                        "-fx-border-color: rgba(148,163,184,0.7);" +
-                        "-fx-border-width: 1;"
+            "-fx-background-color: rgba(15,23,42,0.95);" +
+                "-fx-text-fill: #e5e7eb;" +
+                "-fx-background-radius: 10;" +
+                "-fx-border-radius: 10;" +
+                "-fx-border-color: rgba(148,163,184,0.7);" +
+                "-fx-border-width: 1;"
         );
 
         combo.setConverter(new StringConverter<Train>() {
@@ -398,10 +455,6 @@ public class TrainDispatchView extends BorderPane {
                     return "";
                 }
                 String id = String.valueOf(train.getId());
-                Route route = train.getRoute();
-                String routeName = (route != null && route.getName() != null)
-                        ? route.getName()
-                        : "No route";
 
                 String opName = "?";
                 if (train.getOperator() != null) {
@@ -412,7 +465,8 @@ public class TrainDispatchView extends BorderPane {
                     }
                 }
 
-                return "Train " + id + " · " + routeName + " · " + opName;
+                // AGORA: só Train + Operator
+                return "Train " + id + " · " + opName;
             }
 
             @Override
@@ -431,8 +485,8 @@ public class TrainDispatchView extends BorderPane {
                 } else {
                     setText(combo.getConverter().toString(item));
                     setStyle(
-                            "-fx-background-color: #020617;" +
-                                    "-fx-text-fill: #e5e7eb;"
+                        "-fx-background-color: #020617;" +
+                            "-fx-text-fill: #e5e7eb;"
                     );
                 }
             }
@@ -448,8 +502,77 @@ public class TrainDispatchView extends BorderPane {
                 } else {
                     setText(combo.getConverter().toString(item));
                     setStyle(
-                            "-fx-background-color: transparent;" +
-                                    "-fx-text-fill: #e5e7eb;"
+                        "-fx-background-color: transparent;" +
+                            "-fx-text-fill: #e5e7eb;"
+                    );
+                }
+            }
+        });
+    }
+
+    private void styleRouteCombo(ComboBox<Route> combo) {
+        combo.setStyle(
+            "-fx-background-color: rgba(15,23,42,0.95);" +
+                "-fx-text-fill: #e5e7eb;" +
+                "-fx-background-radius: 10;" +
+                "-fx-border-radius: 10;" +
+                "-fx-border-color: rgba(148,163,184,0.7);" +
+                "-fx-border-width: 1;"
+        );
+
+        combo.setConverter(new StringConverter<Route>() {
+            @Override
+            public String toString(Route route) {
+                if (route == null) {
+                    return "";
+                }
+                String name = (route.getName() != null) ? route.getName() : ("Route " + route.getId());
+                String opName = "?";
+                if (route.getOperator() != null) {
+                    if (route.getOperator().getShortName() != null) {
+                        opName = route.getOperator().getShortName();
+                    } else if (route.getOperator().getName() != null) {
+                        opName = route.getOperator().getName();
+                    }
+                }
+                return name + " · " + opName;
+            }
+
+            @Override
+            public Route fromString(String string) {
+                return null;
+            }
+        });
+
+        combo.setCellFactory(cb -> new ListCell<Route>() {
+            @Override
+            protected void updateItem(Route item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    setText(combo.getConverter().toString(item));
+                    setStyle(
+                        "-fx-background-color: #020617;" +
+                            "-fx-text-fill: #e5e7eb;"
+                    );
+                }
+            }
+        });
+
+        combo.setButtonCell(new ListCell<Route>() {
+            @Override
+            protected void updateItem(Route item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    setText(combo.getConverter().toString(item));
+                    setStyle(
+                        "-fx-background-color: transparent;" +
+                            "-fx-text-fill: #e5e7eb;"
                     );
                 }
             }
@@ -461,27 +584,27 @@ public class TrainDispatchView extends BorderPane {
         btn.setPrefHeight(34);
 
         String baseStyle =
-                "-fx-background-color: rgba(245, 230, 211, 0.12);" +
-                        "-fx-background-radius: 12;" +
-                        "-fx-border-radius: 12;" +
-                        "-fx-border-color: rgba(224, 201, 166, 0.9);" +
-                        "-fx-border-width: 1;" +
-                        "-fx-text-fill: #f9fafb;" +
-                        "-fx-font-size: 14px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-padding: 6 16 6 16;";
+            "-fx-background-color: rgba(245, 230, 211, 0.12);" +
+                "-fx-background-radius: 12;" +
+                "-fx-border-radius: 12;" +
+                "-fx-border-color: rgba(224, 201, 166, 0.9);" +
+                "-fx-border-width: 1;" +
+                "-fx-text-fill: #f9fafb;" +
+                "-fx-font-size: 14px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 6 16 6 16;";
 
         String hoverStyle =
-                "-fx-background-color: rgba(245, 230, 211, 0.22);" +
-                        "-fx-background-radius: 12;" +
-                        "-fx-border-radius: 12;" +
-                        "-fx-border-color: rgba(224, 201, 166, 1.0);" +
-                        "-fx-border-width: 1;" +
-                        "-fx-text-fill: #f9fafb;" +
-                        "-fx-font-size: 14px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-padding: 6 16 6 16;" +
-                        "-fx-cursor: hand;";
+            "-fx-background-color: rgba(245, 230, 211, 0.22);" +
+                "-fx-background-radius: 12;" +
+                "-fx-border-radius: 12;" +
+                "-fx-border-color: rgba(224, 201, 166, 1.0);" +
+                "-fx-border-width: 1;" +
+                "-fx-text-fill: #f9fafb;" +
+                "-fx-font-size: 14px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 6 16 6 16;" +
+                "-fx-cursor: hand;";
 
         btn.setStyle(baseStyle);
         btn.setOnMouseEntered(e -> btn.setStyle(hoverStyle));
@@ -495,25 +618,25 @@ public class TrainDispatchView extends BorderPane {
         btn.setPrefHeight(34);
 
         String baseStyle =
-                "-fx-background-color: transparent;" +
-                        "-fx-background-radius: 12;" +
-                        "-fx-border-radius: 12;" +
-                        "-fx-border-color: rgba(148,163,184,0.8);" +
-                        "-fx-border-width: 1;" +
-                        "-fx-text-fill: #e5e7eb;" +
-                        "-fx-font-size: 13px;" +
-                        "-fx-padding: 6 14 6 14;";
+            "-fx-background-color: transparent;" +
+                "-fx-background-radius: 12;" +
+                "-fx-border-radius: 12;" +
+                "-fx-border-color: rgba(148,163,184,0.8);" +
+                "-fx-border-width: 1;" +
+                "-fx-text-fill: #e5e7eb;" +
+                "-fx-font-size: 13px;" +
+                "-fx-padding: 6 14 6 14;";
 
         String hoverStyle =
-                "-fx-background-color: rgba(15,23,42,0.95);" +
-                        "-fx-background-radius: 12;" +
-                        "-fx-border-radius: 12;" +
-                        "-fx-border-color: rgba(148,163,184,1.0);" +
-                        "-fx-border-width: 1;" +
-                        "-fx-text-fill: #f9fafb;" +
-                        "-fx-font-size: 13px;" +
-                        "-fx-padding: 6 14 6 14;" +
-                        "-fx-cursor: hand;";
+            "-fx-background-color: rgba(15,23,42,0.95);" +
+                "-fx-background-radius: 12;" +
+                "-fx-border-radius: 12;" +
+                "-fx-border-color: rgba(148,163,184,1.0);" +
+                "-fx-border-width: 1;" +
+                "-fx-text-fill: #f9fafb;" +
+                "-fx-font-size: 13px;" +
+                "-fx-padding: 6 14 6 14;" +
+                "-fx-cursor: hand;";
 
         btn.setStyle(baseStyle);
         btn.setOnMouseEntered(e -> btn.setStyle(hoverStyle));
