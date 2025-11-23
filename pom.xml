@@ -2,35 +2,38 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>pt.isep.ipp.dei</groupId>
   <artifactId>project-template</artifactId>
   <version>1.0-SNAPSHOT</version>
 
+
   <properties>
     <java.version>23</java.version>
     <maven.compiler.source>${java.version}</maven.compiler.source>
     <maven.compiler.target>${java.version}</maven.compiler.target>
+
+    <!-- unified JUnit version -->
+    <junit.jupiter.version>5.12.0</junit.jupiter.version>
   </properties>
 
+
   <dependencies>
+
+    <!-- Oracle JDBC -->
     <dependency>
       <groupId>com.oracle.database.jdbc</groupId>
       <artifactId>ojdbc11</artifactId>
       <version>23.4.0.24.05</version>
     </dependency>
-    <!-- JUnit 5 -->
+
+    <!-- JUnit 5 (single aggregate dependency, no conflicts) -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
-      <artifactId>junit-jupiter-api</artifactId>
-      <version>5.12.0</version>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.junit.jupiter</groupId>
-      <artifactId>junit-jupiter-engine</artifactId>
-      <version>5.12.0</version>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.jupiter.version}</version>
       <scope>test</scope>
     </dependency>
 
@@ -40,7 +43,8 @@
       <artifactId>commons-lang3</artifactId>
       <version>3.12.0</version>
     </dependency>
-    <!-- JavaFX base modules -->
+
+    <!-- JavaFX modules -->
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-controls</artifactId>
@@ -58,11 +62,6 @@
       <artifactId>javafx-graphics</artifactId>
       <version>21.0.4</version>
     </dependency>
-    <dependency>
-      <groupId>org.openjfx</groupId>
-      <artifactId>javafx-controls</artifactId>
-      <version>21.0.4</version>
-    </dependency>
 
     <dependency>
       <groupId>org.openjfx</groupId>
@@ -75,7 +74,8 @@
 
   <build>
     <plugins>
-      <!-- Compiler Plugin -->
+
+      <!-- Compiler -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
@@ -86,7 +86,7 @@
         </configuration>
       </plugin>
 
-      <!-- Surefire Plugin for JUnit 5 -->
+      <!-- Surefire — supports JUnit 5 correctly -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
@@ -95,7 +95,8 @@
           <useModulePath>false</useModulePath>
         </configuration>
       </plugin>
-      <!-- JavaFX Maven Plugin -->
+
+      <!-- JavaFX plugin -->
       <plugin>
         <groupId>org.openjfx</groupId>
         <artifactId>javafx-maven-plugin</artifactId>
@@ -115,6 +116,7 @@
     </plugins>
   </build>
 
+
   <repositories>
     <repository>
       <id>central</id>
@@ -125,4 +127,5 @@
       <url>https://repo.repsy.io/mvn/pmaio/lei-soft</url>
     </repository>
   </repositories>
+
 </project>
