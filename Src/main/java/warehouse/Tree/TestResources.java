@@ -1,7 +1,5 @@
 package warehouse.Tree;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Paths;
@@ -11,8 +9,12 @@ public final class TestResources {
   private TestResources() {}
 
   public static String resourcePath(String resourceName) {
-    URL url = TestResources.class.getClassLoader().getResource(resourceName);
-    assertNotNull(url, "Resource not found: " + resourceName);
+    ClassLoader cl = TestResources.class.getClassLoader();
+    URL url = cl.getResource(resourceName);
+
+    if (url == null) {
+      throw new IllegalStateException("Resource not found: " + resourceName);
+    }
 
     try {
       return Paths.get(url.toURI()).toString();
