@@ -23,7 +23,7 @@ import javafx.application.Platform;
  * Shows big buttons to navigate to other "pages":
  * - Dashboard
  * - Traffic Simulation
- * - Train Dispatch (future)
+ * - Train Dispatch
  */
 public class MainMenuView {
 
@@ -110,8 +110,8 @@ public class MainMenuView {
                 "Train Dispatch",
                 "Define which trains and routes will be dispatched"
         );
-        // Placeholder: for now still goes to dashboard
-        dispatchBtn.setOnAction(e -> screenManager.showDashboard());
+        // 👉 AGORA vai mesmo para o Train Dispatch
+        dispatchBtn.setOnAction(e -> screenManager.showTrainDispatch());
 
         Button simulationBtn = createBeigeButton(
                 "Traffic Simulation",

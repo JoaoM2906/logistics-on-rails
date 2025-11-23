@@ -9,6 +9,7 @@ import transport.app.SchedulingAppService;
 import transport.ui.views.DashboardView;
 import transport.ui.views.MainMenuView;
 import transport.ui.views.SimulationView;
+import transport.ui.views.TrainDispatchView;
 
 /**
  * Manages which screen (view) is visible in the center of the app.
@@ -55,10 +56,9 @@ public class ScreenManager {
      * Show train dispatch screen.
      * For now, just a placeholder.
      */
+
     public void showTrainDispatch() {
-        StackPane placeholder = new StackPane();
-        placeholder.setAlignment(Pos.CENTER);
-        placeholder.getChildren().add(new Label("Train Dispatch view (to be implemented)"));
-        contentRoot.setCenter(placeholder);
+        TrainDispatchView view = new TrainDispatchView(appService);
+        contentRoot.setCenter(view.getRoot());
     }
 }

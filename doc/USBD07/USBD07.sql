@@ -10,11 +10,11 @@ SELECT
     ls.eletrified,
     tt.name AS track_type
 FROM LINE_SEGMENT ls
-    INNER JOIN COMPANY c ON c.ID = ls.OWNER_ID
-    INNER JOIN RAILLINE rl ON rl.ID = ls.RAILLINE_ID
-    INNER JOIN TRACK_TYPE tt ON tt.ID = ls.TRACK_TYPE_ID
+         INNER JOIN COMPANY c ON c.ID = ls.owner_company_id
+         INNER JOIN RAILLINE rl ON rl.ID = ls.RAIL_LINE_ID
+         INNER JOIN TRACK_TYPE tt ON tt.ID = ls.TRACK_TYPE_ID
 WHERE
-    ls.OWNER_ID = 1
+    ls.owner_company_id = 1
 ORDER BY
     rl.ID,
     ls.ID,
