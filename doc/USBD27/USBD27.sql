@@ -250,7 +250,7 @@ BEGIN
     LOOP
         FETCH c INTO v_id, v_num, v_type, v_used, v_total;
         EXIT WHEN c%NOTFOUND;
-        DBMS_OUTPUT.PUT_LINE('WAGON='||v_id);
+        DBMS_OUTPUT.PUT_LINE('WAGON='||v_id||'  USED='||v_used||' TOTAL='||v_total);
     END LOOP;
 
     CLOSE c;
