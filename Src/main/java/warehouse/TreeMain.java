@@ -207,6 +207,11 @@ public class TreeMain {
                     ? null
                     : rawCountry.toUpperCase();
 
+            System.out.print("Filter time zone? (e.g., UTC, UTC+1, UTC-2, all): ");
+            String rawTZ = scanner.nextLine().trim();
+            String timezone = rawTZ.equalsIgnoreCase("all") ? null : rawTZ.toUpperCase();
+
+
 
             NearestN finder = new NearestN(kdTree);
 
