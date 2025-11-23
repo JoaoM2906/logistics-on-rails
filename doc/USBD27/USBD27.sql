@@ -1,5 +1,5 @@
 -------------------------------------------------------------------------------
--- FUNCTION FOR USER STORY 1
+-- FUNCTION FOR USBD27
 -- "Grain wagons used in all trains with grain wagons in the period"
 -------------------------------------------------------------------------------
 
@@ -75,7 +75,7 @@ BEGIN
 END;
 /
 -------------------------------------------------------------------------------
--- TESTS FOR USER STORY 1
+-- TESTS FOR USBD27
 -- "Grain wagons used in all trains with grain wagons in the period"
 -- Permanent test data + anonymous blocks for verification
 -------------------------------------------------------------------------------
