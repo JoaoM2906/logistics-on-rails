@@ -33,7 +33,7 @@ public class TimetableService {
   }
 
   /**
-   * Builds a full timetable for a train, looking up train + route via MemoryDb.
+   * Original API: builds a full timetable for a train, looking up train + route via MemoryDb.
    *
    * @param trainId            id of the train
    * @param startDepartureTime planned departure time from the first station
@@ -52,6 +52,30 @@ public class TimetableService {
       throw new IllegalStateException("Train " + trainId + " has no route");
     }
 
+    return buildTimetableForTrain(train, route, startDepartureTime);
+  }
+
+  /**
+   * New API: builds a full timetable for a specific Train + Route pair.
+   * This allows the dispatch UI to override the route manually.
+   *
+   * @param train              train instance
+   * @param route              route to be used (must not be null)
+   * @param startDepartureTime planned departure datetime
+   * @return FullTimetable
+   */
+  public FullTimetable buildTimetableForTrain(Train train,
+      Route route,
+      LocalDateTime startDepartureTime) {
+    if (train == null) {
+      throw new IllegalArgumentException("train must not be null");
+    }
+    if (route == null) {
+      throw new IllegalArgumentException("route must not be null");
+    }
+    if (startDepartureTime == null) {
+      throw new IllegalArgumentException("startDepartureTime must not be null");
+    }
     return calculator.calculateFullTimetable(train, route, startDepartureTime);
   }
 }

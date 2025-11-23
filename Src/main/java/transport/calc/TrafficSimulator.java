@@ -8,6 +8,7 @@ import java.util.List;
 import transport.domain.infrastructure.Siding;
 import transport.domain.infrastructure.Station;
 import transport.domain.memory.MemoryDb;
+import transport.domain.operations.Route;
 import transport.domain.operations.Train;
 import transport.domain.rollingstock.Locomotive;
 import transport.domain.rollingstock.Wagon;
@@ -30,8 +31,8 @@ public class TrafficSimulator {
   }
 
   public TrafficSimulator(TimetableService timetableService,
-                          ConflictDetector conflictDetector,
-                          MemoryDb db) {
+      ConflictDetector conflictDetector,
+      MemoryDb db) {
     if (timetableService == null) {
       throw new IllegalArgumentException("timetableService must not be null");
     }
@@ -59,7 +60,7 @@ public class TrafficSimulator {
       int j;
       for (j = i + 1; j < input.size(); j++) {
         if (input.get(j).getRequestedDepartureTime()
-                .isBefore(input.get(i).getRequestedDepartureTime())) {
+            .isBefore(input.get(i).getRequestedDepartureTime())) {
           TrainStartRequest tmp = input.get(i);
           input.set(i, input.get(j));
           input.set(j, tmp);
@@ -79,8 +80,12 @@ public class TrafficSimulator {
       Train train = req.getTrain();
       LocalDateTime plannedStart = req.getRequestedDepartureTime();
 
+      // ✅ NOVO: escolher a rota efetiva (manual, se existir)
+      Route route = resolveRoute(req);
+
+      // ✅ usar Train + Route, não apenas trainId
       FullTimetable currentTimetable =
-              timetableService.buildTimetableForTrain(train.getId(), plannedStart);
+          timetableService.buildTimetableForTrain(train, route, plannedStart);
 
       boolean resolved = false;
       int safetyLoops = 0;
@@ -88,16 +93,14 @@ public class TrafficSimulator {
       while (!resolved) {
         safetyLoops++;
 
-        // SAFETY GUARD: em vez de rebentar a aplicação, registamos e seguimos
+        // SAFETY GUARD
         if (safetyLoops > 50) {
           System.err.println(
-                  "[TrafficSimulator] WARNING: Too many iterations while resolving conflicts for train "
-                          + train.getId() + ". Giving up on further delay adjustments for this train.");
+              "[TrafficSimulator] WARNING: Too many iterations while resolving conflicts for train "
+                  + train.getId() + ". Giving up on further delay adjustments for this train.");
 
-          // Aceitamos o horário atual, mesmo podendo ainda haver conflitos extremos,
-          // e seguimos para o próximo comboio.
           finalTimetables.add(currentTimetable);
-          break; // sai do while(!resolved) para este comboio
+          break;
         }
 
         List<FullTimetable> temp = new ArrayList<FullTimetable>(finalTimetables);
@@ -117,7 +120,7 @@ public class TrafficSimulator {
         for (c = 0; c < conflicts.size(); c++) {
           SegmentConflict conf = conflicts.get(c);
           if (conf.getTrain1().getId() == train.getId()
-                  || conf.getTrain2().getId() == train.getId()) {
+              || conf.getTrain2().getId() == train.getId()) {
             conflictsForThisTrain.add(conf);
           }
         }
@@ -142,7 +145,7 @@ public class TrafficSimulator {
           LocalDateTime conflictEnd = earliest.getConflictEnd();
 
           long delaySeconds =
-                  java.time.Duration.between(thisStartOnSegment, conflictEnd).getSeconds() + 60L;
+              java.time.Duration.between(thisStartOnSegment, conflictEnd).getSeconds() + 60L;
           if (delaySeconds < 60L) {
             delaySeconds = 60L;
           }
@@ -153,9 +156,9 @@ public class TrafficSimulator {
 
           // 2) estação antes do segmento para aplicar o delay no tempo
           Station waitingStationForTime =
-                  findStationBeforeSegment(currentTimetable,
-                          thisEntry.getLineSegment(),
-                          thisStartOnSegment);
+              findStationBeforeSegment(currentTimetable,
+                  thisEntry.getLineSegment(),
+                  thisStartOnSegment);
 
           if (waitingStationForTime == null) {
             waitingStationForTime = findFirstStationInTimetable(currentTimetable);
@@ -163,49 +166,57 @@ public class TrafficSimulator {
 
           if (waitingStationForTime == null) {
             throw new IllegalStateException(
-                    "Cannot determine waiting station for train " + train.getId());
+                "Cannot determine waiting station for train " + train.getId());
           }
 
           currentTimetable = adjuster.applyDelayFromStation(
-                  currentTimetable,
-                  waitingStationForTime,
-                  delay
+              currentTimetable,
+              waitingStationForTime,
+              delay
           );
 
           ConflictResolutionDecision decision = new ConflictResolutionDecision(
-                  earliest,
-                  train,
-                  waitingStationForTime,
-                  chosenSiding,
-                  delay,
-                  null
+              earliest,
+              train,
+              waitingStationForTime,
+              chosenSiding,
+              delay,
+              null
           );
           decisions.add(decision);
         }
       } // fim while(!resolved)
     } // fim for cada comboio
 
-    // Nota: se houve algum caso extremo onde desistimos de resolver,
-    // ainda assim queremos garantir que não há conflitos óbvios; se houver,
-    // esta verificação continua válida. Se quiseres ser 100% permissivo, podes
-    // comentar este bloco.
     List<SegmentConflict> remaining =
-            conflictDetector.detectConflicts(finalTimetables);
+        conflictDetector.detectConflicts(finalTimetables);
     if (!remaining.isEmpty()) {
       System.err.println(
-              "[TrafficSimulator] WARNING: Conflicts remain after resolution. Count = "
-                      + remaining.size());
-      // Em vez de lançar exceção, podemos aceitar o resultado com conflitos
-      // ou, se preferires manter o throw, descomenta a linha abaixo:
-      // throw new IllegalStateException("Conflicts remain after resolution.");
+          "[TrafficSimulator] WARNING: Conflicts remain after resolution. Count = "
+              + remaining.size());
     }
 
     return new ConflictResolutionResult(finalTimetables,
-            allOriginalConflicts,
-            decisions);
+        allOriginalConflicts,
+        decisions);
   }
 
-  // -------- helpers privados --------
+  // -------- NOVO helper privado para decidir rota --------
+
+  private Route resolveRoute(TrainStartRequest req) {
+    if (req == null) {
+      throw new IllegalArgumentException("request must not be null");
+    }
+    Route effective = req.getEffectiveRoute();
+    if (effective == null) {
+      throw new IllegalStateException(
+          "No route defined for train " + req.getTrain().getId()
+              + " (neither manual route nor train.getRoute())");
+    }
+    return effective;
+  }
+
+  // -------- helpers privados existentes --------
 
   private boolean containsConflict(List<SegmentConflict> list, SegmentConflict conf) {
     int i;
@@ -220,10 +231,10 @@ public class TrafficSimulator {
 
   private boolean sameConflict(SegmentConflict a, SegmentConflict b) {
     return a.getTrain1().getId() == b.getTrain1().getId()
-            && a.getTrain2().getId() == b.getTrain2().getId()
-            && a.getSegment().getId() == b.getSegment().getId()
-            && a.getConflictStart().equals(b.getConflictStart())
-            && a.getConflictEnd().equals(b.getConflictEnd());
+        && a.getTrain2().getId() == b.getTrain2().getId()
+        && a.getSegment().getId() == b.getSegment().getId()
+        && a.getConflictStart().equals(b.getConflictStart())
+        && a.getConflictEnd().equals(b.getConflictEnd());
   }
 
   private SegmentConflict findEarliestConflict(List<SegmentConflict> conflicts) {
@@ -242,8 +253,8 @@ public class TrafficSimulator {
    * Finds the last station before the train enters the given line segment.
    */
   private Station findStationBeforeSegment(FullTimetable timetable,
-                                           transport.domain.infrastructure.LineSegment segment,
-                                           LocalDateTime segmentStartTime) {
+      transport.domain.infrastructure.LineSegment segment,
+      LocalDateTime segmentStartTime) {
     List<StationTimetableEntry> stations = timetable.getStationEntries();
     Station candidate = null;
     LocalDateTime candidateDep = null;
@@ -291,7 +302,7 @@ public class TrafficSimulator {
   }
 
   private Siding findCompatibleSidingForConflict(SegmentConflict conflict,
-                                                 Train train) {
+      Train train) {
 
     double trainLength = computeTrainLengthMeters(train);
     long segmentId = conflict.getSegment().getId();
@@ -315,5 +326,4 @@ public class TrafficSimulator {
     StationTimetableEntry first = stations.get(0);
     return first.getStation();
   }
-
 }
