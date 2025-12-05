@@ -148,17 +148,6 @@ width
 code
 }
 
-class Order {
-}
-
-class OrderLine{
-}
-
-class Siding{
-position
-lenght
-}
-
 
 RailLine "1" --> "1..*" Train : "can be used by"
 RailLine "1" --> "1..*" LineSegment : "contains"
@@ -177,14 +166,9 @@ Wagon "1..*" --> "1" Facilities : "arrives at"
 Box "1" --> "1..*" Item: "stores"
 Warehouse "1" --> "1..*" Box: "stores"
 Container "1" --> "1..*" Box: "carries"
-
 Wagon "1" --> "1..*" Container: "carries"
 OffRailTransports "1" --> "1..*" Container: "carries"
 OffRailTransports "1" --> "1..*" Facilities: "stops at"
-LineSegment "1" --> "0..1" Siding: "has"
-LineSegment "1" --> "1" TrackType: "has"
-LocomotiveModel "1" --> "1..*" Gauge: "is compatible with"
-WagonModel "1" --> "1..*" Gauge: "is compatible with"
 
 LocomotiveModel "1" --> "1..*" Locomotive: "can be used by"
 Engine "1" --> "1..*" LocomotiveModel: "belongs to"
@@ -204,15 +188,13 @@ Gauge "1" --> "1..*" Train: "is compatible with"
 Gauge "1" --> "1..*" LocomotiveModel: "is compatible with"
 Gauge "1" --> "1..*" WagonModel: "is compatible with"
 Company "1" --> "1..*" Location: "is located at"
-Order "1" --> "1..*" OrderLine: "can contain"
-OrderLine "1" --> "1..*" Order: "belongs to"
-OrderLine "1" --> "1..*" Item: "has"
-Warehouse "1" --> "1..*" Order: "arrives"
+
 
 ' Inheritance
 WagonModel <|-- WagonType
 Engine <|-- CombustionEngine
 Engine <|-- EletricEngine
+LineSegment <|-- TrackType
 
 
 

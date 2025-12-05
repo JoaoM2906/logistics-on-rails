@@ -1,0 +1,242 @@
+@startuml
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+
+title Domain Model
+
+' Classes
+class RailLine {
+name
+}
+
+class LineSegment {
+    maximum weight
+    speed limit
+    electrified
+
+}
+class TrackType{
+name
+number of tracks
+}
+
+
+
+
+class Locomotive {
+name
+service year
+}
+
+class LocomotiveModel {
+number of bogies
+power
+length
+width
+height
+weight
+max speed
+operational speed
+traction
+}
+
+class Wagon {
+number
+service year
+cargo weight
+cargo description
+}
+
+class WagonModel {
+payload
+model name
+tare
+volume capacity
+width
+length
+height
+max speed
+number of bogies
+}
+
+class Route {
+name
+description
+complexity
+}
+
+class Path {
+    ordered list
+}
+
+class Train {
+name
+created at
+}
+
+
+class Freight {
+total weight
+description
+}
+
+
+class Location{
+coordinates
+}
+
+Enum WagonType{
+TankCars
+BoxCars
+FlatCars
+HopperCars
+RefrigeratedCars
+}
+
+class Warehouse {
+}
+
+class Aisle {
+}
+
+class Bay {
+}
+
+class Item {
+sku
+}
+
+class Box {
+location code
+}
+
+class Container {
+}
+
+class OffRailTransports {
+ships
+trucks
+}
+
+class Engine {
+name
+}
+
+class CombustionEngine {
+fuel quantity
+}
+
+class EletricEngine {
+voltage
+frequency
+}
+
+class Company {
+name
+VAT number
+}
+
+class Facility {
+name
+intermodal
+}
+
+class Gauge {
+width
+code
+}
+
+class Order {
+priority
+}
+
+class OrderLine{
+quantity
+}
+
+class Siding{
+position
+lenght
+}
+
+class Station{
+}
+
+class Terminal{
+}
+
+class Yard{
+}
+
+class Building{
+id
+description
+}
+
+class TrainComposition{
+}
+
+RailLine "1" --> "1..*" Train : "can be used by"
+RailLine "1" --> "1..*" LineSegment : "contains"
+Train "1" --> "1..*" Locomotive : "composed by"
+Train "1" --> "1..*" Wagon : "is composed by"
+Train "1" --> "2..*" Route : "follows"
+Freight "1" --> "*" Wagon : "is a set of"
+Freight "1" --> "1" Route : "follows"
+Path "1" --> "1" Route : "defines"
+Warehouse "1" --> "1..*" Aisle : "is divided into"
+Aisle "1" --> "1..*" Bay : "contains"
+Facility "1" --> "1..*" Warehouse : "contains"
+RailLine "1" --> "2..*" Facility : "connects"
+Path "1" --> "1..*" RailLine : "rides"
+Wagon "1..*" --> "1" Facility : "arrives at"
+Box "1" --> "1..*" Item: "stores"
+Warehouse "1" --> "1..*" Box: "stores"
+Container "1" --> "1..*" Box: "carries"
+
+Wagon "1" --> "1..*" Container: "carries"
+OffRailTransports "1" --> "1..*" Container: "carries"
+OffRailTransports "1" --> "1..*" Facility: "stops at"
+LineSegment "1" --> "0..1" Siding: "has"
+LineSegment "1" --> "1" TrackType: "has"
+LocomotiveModel "1" --> "1..*" Gauge: "is compatible with"
+WagonModel "1" --> "1..*" Gauge: "is compatible with"
+
+LocomotiveModel "1" --> "1..*" Locomotive: "can be used by"
+Engine "1" --> "1..*" LocomotiveModel: "belongs to"
+Company "1" --> "1..*" Freight: "operates"
+Train "1" --> "1..*" Freight: "carries"
+Company "1" --> "1..*" Route: "operates"
+Company "1" --> "1..*" LocomotiveModel: produces
+Company "1" --> "1..*" Locomotive: "owns"
+Facility "1" --> "1" Location: is located at
+Company "1" --> "1..*" RailLine: "owns"
+Company "1" --> "1..*" LineSegment: "owns"
+WagonModel  "1" --> "1..*" Wagon: "can be used by"
+Company "1" --> "1..*" Wagon: "owns"
+Company "1" --> "1..*" WagonModel: "produces"
+Gauge "1" --> "1..*" RailLine: "is compatible with"
+Gauge "1" --> "1..*" Train: "is compatible with"
+Gauge "1" --> "1..*" LocomotiveModel: "is compatible with"
+Gauge "1" --> "1..*" WagonModel: "is compatible with"
+Company "1" --> "1..*" Location: "is located at"
+Order "1" --> "1..*" OrderLine: "can contain"
+OrderLine "1" --> "1..*" Order: "belongs to"
+OrderLine "1" --> "1..*" Item: "has"
+Warehouse "1" --> "1..*" Order: "arrives"
+
+Facility "1" --> "1..*"Building: "is composed by"
+LineSegment"1" --> "2" Facility: "connects "
+Train "1" *-- "1..*" TrainComposition : "changes into"
+' Inheritance
+WagonModel <|-- WagonType
+Engine <|-- CombustionEngine
+Engine <|-- EletricEngine
+
+Facility <|-- Station
+Facility <|-- Terminal
+Facility <|-- Yard
+
+@enduml
