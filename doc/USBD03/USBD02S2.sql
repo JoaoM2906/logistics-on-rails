@@ -1,7 +1,8 @@
 CREATE TABLE Company
 (
     id         number(10),
-    vat_number varchar2(255) NOT NULL UNIQUE,
+    vat_number varchar2(255) NOT NULL
+                             UNIQUE,
     name       varchar2(255) NOT NULL,
     short_name varchar2(255) NOT NULL,
     PRIMARY KEY (id)
@@ -9,13 +10,13 @@ CREATE TABLE Company
 CREATE TABLE RailLine
 (
     id                     number(10),
-    origin_station_id      number(10)    NOT NULL,
+    origin_station_id      number(10)    CONSTRAINT nn_RailLine_origin_station_id NOT NULL,
     destination_station_id number(10)    NOT NULL,
     owner_company_id       number(10)    NOT NULL,
     gauge_id               number(10)    NOT NULL,
     name                   varchar2(255) NOT NULL,
-    PRIMARY KEY (id),
-    CONSTRAINT chk_origin_not_equal_destination CHECK (origin_station_id <> destination_station_id
+    CONSTRAINT pk_RailLine_id PRIMARY KEY (id),
+    CONSTRAINT ck_origin_not_equal_destination CHECK (origin_station_id <> destination_station_id
         )
 );
 CREATE TABLE Route_RailLine

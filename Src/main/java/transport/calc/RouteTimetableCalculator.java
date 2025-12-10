@@ -109,7 +109,7 @@ public class RouteTimetableCalculator {
     }
 
     // ------------------------------------------------------------------------------------
-    // ✔️ Parte 3: usar diretamente os routeSegments da rota (sem streams)
+    // Usar diretamente os routeSegments da rota (sem streams)
     // ------------------------------------------------------------------------------------
     List<RouteSegment> segmentsForRoute = db.findRouteSegmentsByRouteId(route.getId());
 
@@ -160,66 +160,131 @@ public class RouteTimetableCalculator {
       // --------------------------------------------------------------------------------
       // Loop pelos LineSegments ordenados
       // --------------------------------------------------------------------------------
-      for (j = 0; j < lineSegments.size(); j++) {
-        LineSegment segment = lineSegments.get(j);
 
-        double lengthMeters = segment.getLengthMeters();
-        if (lengthMeters < 0.0) {
-          throw new IllegalArgumentException("Negative segment length for segment " + segment.getId());
+      // 🔧 HACK rápido: rota 2 (Rota do Minho) corre no sentido inverso do RailLine
+      boolean reverseDirection = (route.getId() == 2L);
+
+      if (!reverseDirection) {
+        // sentido normal: origin -> destination
+        for (j = 0; j < lineSegments.size(); j++) {
+          LineSegment segment = lineSegments.get(j);
+
+          double lengthMeters = segment.getLengthMeters();
+          if (lengthMeters < 0.0) {
+            throw new IllegalArgumentException(
+                "Negative segment length for segment " + segment.getId());
+          }
+
+          // Validar peso máximo permitido
+          double maxWeightTons = segment.getMaxWeightTons();
+          if (maxWeightTons > 0.0 && totalTrainWeightTons > maxWeightTons) {
+            throw new IllegalStateException(
+                "Train weight " + totalTrainWeightTons + " exceeds max allowed "
+                    + maxWeightTons + " on segment " + segment.getId());
+          }
+
+          // Velocidade efetiva
+          double effectiveSpeedKmH = speedCalculator.calculateEffectiveSpeed(train, segment);
+          if (effectiveSpeedKmH <= 0.0) {
+            throw new IllegalArgumentException(
+                "Non-positive speed on segment " + segment.getId());
+          }
+
+          // Calcular tempo = distancia / velocidade
+          double distanceKm = lengthMeters / 1000.0;
+          double hours = distanceKm / effectiveSpeedKmH;
+          long seconds = Math.round(hours * 3600.0);
+
+          if (seconds < 0L) {
+            throw new IllegalArgumentException(
+                "Negative duration computed for segment " + segment.getId());
+          }
+
+          Duration travelTime = Duration.ofSeconds(seconds);
+          LocalDateTime arrivalTime = currentDeparture.plusSeconds(seconds);
+
+          // sentido normal: origin -> destination
+          Station fromStation = railLine.getOrigin();
+          Station toStation = railLine.getDestination();
+
+          SegmentTimetableEntry entry = new SegmentTimetableEntry(
+              seq,
+              train,
+              route,
+              railLine,
+              segment,
+              fromStation,
+              toStation,
+              lengthMeters,
+              effectiveSpeedKmH,
+              travelTime,
+              currentDeparture,
+              arrivalTime
+          );
+
+          result.add(entry);
+          currentDeparture = arrivalTime;
+          seq++;
         }
+      } else {
+        // 🔄 sentido inverso: destination -> origin
+        for (j = lineSegments.size() - 1; j >= 0; j--) {
+          LineSegment segment = lineSegments.get(j);
 
-        // Validar peso máximo permitido
-        double maxWeightTons = segment.getMaxWeightTons();
-        if (maxWeightTons > 0.0 && totalTrainWeightTons > maxWeightTons) {
-          throw new IllegalStateException(
-              "Train weight " + totalTrainWeightTons + " exceeds max allowed "
-                  + maxWeightTons + " on segment " + segment.getId());
+          double lengthMeters = segment.getLengthMeters();
+          if (lengthMeters < 0.0) {
+            throw new IllegalArgumentException(
+                "Negative segment length for segment " + segment.getId());
+          }
+
+          double maxWeightTons = segment.getMaxWeightTons();
+          if (maxWeightTons > 0.0 && totalTrainWeightTons > maxWeightTons) {
+            throw new IllegalStateException(
+                "Train weight " + totalTrainWeightTons + " exceeds max allowed "
+                    + maxWeightTons + " on segment " + segment.getId());
+          }
+
+          double effectiveSpeedKmH = speedCalculator.calculateEffectiveSpeed(train, segment);
+          if (effectiveSpeedKmH <= 0.0) {
+            throw new IllegalArgumentException(
+                "Non-positive speed on segment " + segment.getId());
+          }
+
+          double distanceKm = lengthMeters / 1000.0;
+          double hours = distanceKm / effectiveSpeedKmH;
+          long seconds = Math.round(hours * 3600.0);
+
+          if (seconds < 0L) {
+            throw new IllegalArgumentException(
+                "Negative duration computed for segment " + segment.getId());
+          }
+
+          Duration travelTime = Duration.ofSeconds(seconds);
+          LocalDateTime arrivalTime = currentDeparture.plusSeconds(seconds);
+
+          // invertido: agora destination -> origin
+          Station fromStation = railLine.getDestination();
+          Station toStation = railLine.getOrigin();
+
+          SegmentTimetableEntry entry = new SegmentTimetableEntry(
+              seq,
+              train,
+              route,
+              railLine,
+              segment,
+              fromStation,
+              toStation,
+              lengthMeters,
+              effectiveSpeedKmH,
+              travelTime,
+              currentDeparture,
+              arrivalTime
+          );
+
+          result.add(entry);
+          currentDeparture = arrivalTime;
+          seq++;
         }
-
-        // Velocidade efetiva
-        double effectiveSpeedKmH = speedCalculator.calculateEffectiveSpeed(train, segment);
-        if (effectiveSpeedKmH <= 0.0) {
-          throw new IllegalArgumentException("Non-positive speed on segment " + segment.getId());
-        }
-
-        // Calcular tempo = distancia / velocidade
-        double distanceKm = lengthMeters / 1000.0;
-        double hours = distanceKm / effectiveSpeedKmH;
-        long seconds = Math.round(hours * 3600.0);
-
-        if (seconds < 0L) {
-          throw new IllegalArgumentException(
-              "Negative duration computed for segment " + segment.getId());
-        }
-
-        Duration travelTime = Duration.ofSeconds(seconds);
-        LocalDateTime arrivalTime = currentDeparture.plusSeconds(seconds);
-
-        // Usamos as estações da RailLine (do dataset)
-        Station fromStation = railLine.getOrigin();
-        Station toStation = railLine.getDestination();
-
-        // Criar entry
-        SegmentTimetableEntry entry = new SegmentTimetableEntry(
-            seq,
-            train,
-            route,
-            railLine,
-            segment,
-            fromStation,
-            toStation,
-            lengthMeters,
-            effectiveSpeedKmH,
-            travelTime,
-            currentDeparture,
-            arrivalTime
-        );
-
-        result.add(entry);
-
-        // Próximo segmento arranca da hora de chegada do anterior
-        currentDeparture = arrivalTime;
-        seq++;
       }
     }
 
@@ -336,7 +401,7 @@ public class RouteTimetableCalculator {
       Station station,
       boolean isFirstStation) {
 
-    LocalDateTime earliest = null;
+    LocalDateTime latest = null;
     int i;
 
     for (i = 0; i < segments.size(); i++) {
@@ -344,19 +409,19 @@ public class RouteTimetableCalculator {
       Station to = e.getToStation();
       if (to != null && to.getId() == station.getId()) {
         LocalDateTime arr = e.getArrivalTime();
-        if (earliest == null || arr.isBefore(earliest)) {
-          earliest = arr;
+        if (latest == null || arr.isAfter(latest)) {
+          latest = arr;
         }
       }
     }
 
-    if (earliest == null && isFirstStation && !segments.isEmpty()) {
-      // train already está na primeira estação ao início
-      earliest = segments.get(0).getDepartureTime();
+    if (latest == null && isFirstStation && !segments.isEmpty()) {
+      latest = segments.get(0).getDepartureTime();
     }
 
-    return earliest;
+    return latest;
   }
+
 
   /**
    * For departure time we look at segment entries whose FROM station matches.
@@ -371,11 +436,10 @@ public class RouteTimetableCalculator {
       LocalDateTime arrivalTime) {
 
     if (isLastStation) {
-      // terminal: normalmente não há departure
       return null;
     }
 
-    LocalDateTime latest = null;
+    LocalDateTime earliest = null;
     int i;
 
     for (i = 0; i < segments.size(); i++) {
@@ -383,24 +447,23 @@ public class RouteTimetableCalculator {
       Station from = e.getFromStation();
       if (from != null && from.getId() == station.getId()) {
         LocalDateTime dep = e.getDepartureTime();
-        if (latest == null || dep.isAfter(latest)) {
-          latest = dep;
+        if (earliest == null || dep.isBefore(earliest)) {
+          earliest = dep;
         }
       }
     }
 
-    if (latest == null && isFirstStation && !segments.isEmpty()) {
-      latest = segments.get(0).getDepartureTime();
+    if (earliest == null && isFirstStation && !segments.isEmpty()) {
+      earliest = segments.get(0).getDepartureTime();
     }
 
-    if (latest == null) {
-      // fallback defensivo: se por alguma razão não encontrarmos,
-      // usamos a arrivalTime.
-      latest = arrivalTime;
+    if (earliest == null) {
+      earliest = arrivalTime;
     }
 
-    return latest;
+    return earliest;
   }
+
 
   // ---------------------------------------------------------------------------
   // Train weight helper (similar to SegmentSpeedCalculator)
