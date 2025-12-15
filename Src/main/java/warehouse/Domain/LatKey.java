@@ -39,15 +39,15 @@ public class LatKey implements Comparable<LatKey> {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof LatKey)) return false;
-        LatKey latKey = (LatKey) o;
-        return Double.compare(latKey.latitude, latitude) == 0 &&
-                Objects.equals(stationName, latKey.stationName);
+        if (this == o) return true;     //verifica se this e o estao no mesmo endereço de memoria
+        if (!(o instanceof LatKey)) return false;       // Garante que o objeto 'o' não é nulo e é, de facto, uma instância de LatKey. Se for outra coisa qualquer (ex: uma String), retorna false.
+        LatKey latKey = (LatKey) o;                     //transforma o 'Object' genérico numa referência específica 'LatKey' para acedermos aos seus campos.
+        return Double.compare(latKey.latitude, latitude) == 0 &&        //ve se a latitude da chave e a minha latitude são iguais
+                Objects.equals(stationName, latKey.stationName);    //Compara as Strings de forma segura, evitando erros se o nome for null.
     }
 
     @Override
-    public int hashCode() {
+    public int hashCode() {                 //Se dois objetos são iguais (pelo equals), têm de ter o mesmo hashCode
         return Objects.hash(latitude, stationName);
     }
 }

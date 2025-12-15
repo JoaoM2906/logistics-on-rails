@@ -79,7 +79,7 @@ public class AVLTree<K extends Comparable<K>, V> {
         }
 
         updateHeight(node);
-        return balance(node);
+        return balance(node);       //garantir que a árvore não ficou "torta".
     }
 
     /**
@@ -105,7 +105,7 @@ public class AVLTree<K extends Comparable<K>, V> {
         return result;
     }
 
-    private void rangeSearchRec(AVLNode<K, V> node, K low, K high, List<V> result) {
+    private void rangeSearchRec(AVLNode<K, V> node, K low, K high, List<V> result) {        //Esta é a funcionalidade para as "Windowed Queries" (ex: "Entre 10 e 20").
         if (node == null) {
             return;
         }
@@ -143,11 +143,11 @@ public class AVLTree<K extends Comparable<K>, V> {
     }
 
     private int height(AVLNode<K, V> n) {
-        return n == null ? 0 : n.height;
+        return n == null ? 0 : n.height;        //se o nó for nulo devolve 0, senão devolve a altura dele
     }
 
     private void updateHeight(AVLNode<K, V> n) {
-        n.height = Math.max(height(n.left), height(n.right)) + 1;
+        n.height = Math.max(height(n.left), height(n.right)) + 1;   //a altura é a altura do lado mais comprido + 1(a minha altura)
     }
 
     /**
@@ -158,7 +158,7 @@ public class AVLTree<K extends Comparable<K>, V> {
      * A negative value means the node is left-heavy, positive means right-heavy.
      */
     private int balanceFactor(AVLNode<K, V> n) {
-        return height(n.right) - height(n.left);
+        return height(n.right) - height(n.left);    //-1, 0, 1 são os valores aceitáveis de diferença
     }
 
     /**
@@ -169,22 +169,22 @@ public class AVLTree<K extends Comparable<K>, V> {
         int bf = balanceFactor(n);
 
         // Left-heavy subtree
-        if (bf < -1) {
+        if (bf < -1) {  //está pesado à esquerda
             // Left-Right case: first rotate left on left child
-            if (balanceFactor(n.left) > 0) {
-                n.left = rotateLeft(n.left);
+            if (balanceFactor(n.left) > 0) {    //se o filho está para a direita
+                n.left = rotateLeft(n.left);    //endireitar o filho, transformando numa linha reta
             }
             // Left-Left case or after LR fix: rotate right on current node
-            n = rotateRight(n);
+            n = rotateRight(n); //endireitar o pai
 
             // Right-heavy subtree
-        } else if (bf > 1) {
+        } else if (bf > 1) {    //lado direito pesado
             // Right-Left case: first rotate right on right child
-            if (balanceFactor(n.right) < 0) {
-                n.right = rotateRight(n.right);
+            if (balanceFactor(n.right) < 0) {   //se o filho está para a esquerda
+                n.right = rotateRight(n.right); //endireitar o filho
             }
             // Right-Right case or after RL fix: rotate left on current node
-            n = rotateLeft(n);
+            n = rotateLeft(n);  //endireita o pai
         }
 
         return n;
@@ -197,12 +197,12 @@ public class AVLTree<K extends Comparable<K>, V> {
      * @return new root of the rotated subtree
      */
     private AVLNode<K, V> rotateRight(AVLNode<K, V> y) {
-        AVLNode<K, V> x = y.left;
-        y.left = x.right;
-        x.right = y;
-        updateHeight(y);
-        updateHeight(x);
-        return x;
+        AVLNode<K, V> x = y.left;   // x é o filho da esquerda que vai subir
+        y.left = x.right;   // O filho direito de x passa a ser filho esquerdo de y
+        x.right = y;    // y desce e torna-se filho direito de x
+        updateHeight(y);    // Atualiza altura do nó que desceu
+        updateHeight(x);    // Atualiza altura do nó que subiu
+        return x;   // x é a nova raiz desta sub-árvore
     }
 
     /**
@@ -212,12 +212,12 @@ public class AVLTree<K extends Comparable<K>, V> {
      * @return new root of the rotated subtree
      */
     private AVLNode<K, V> rotateLeft(AVLNode<K, V> x) {
-        AVLNode<K, V> y = x.right;
-        x.right = y.left;
-        y.left = x;
-        updateHeight(x);
-        updateHeight(y);
-        return y;
+        AVLNode<K, V> y = x.right;  // y é o filho da direita que vai subir
+        x.right = y.left;   // O filho esquerdo de y passa a ser filho direito de x
+        y.left = x;         // x desce e torna-se filho esquerdo de y
+        updateHeight(x);    // Atualiza altura do nó que desceu
+        updateHeight(y);    // Atualiza altura do nó que subiu
+        return y;       // y é a nova raiz
     }
 
     /**
