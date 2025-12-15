@@ -2,7 +2,7 @@ package warehouse.Tree;
 
 import warehouse.Domain.DistanceKey;
 import warehouse.Domain.Point2D;
-import warehouse.Domain.Station;
+import warehouse.Domain.EuropeanStation;
 import warehouse.util.GeoUtils;
 
 import java.util.HashMap;
@@ -60,8 +60,8 @@ public class RadiusSearch {
         double nLon = node.point.longitude();
 
         // 1) processar o bucket deste nó
-        List<Station> bucketStations = node.getStations();
-        for (Station s : bucketStations) {
+        List<EuropeanStation> bucketEuropeanStations = node.getStations();
+        for (EuropeanStation s : bucketEuropeanStations) {
             double dist = GeoUtils.haversine(
                     tLat, tLon,
                     s.getLatitude(), s.getLongitude()
@@ -117,7 +117,7 @@ public class RadiusSearch {
      */
     public static class Result {
 
-        private final AVLTree<DistanceKey, Station> stationsByDistance;
+        private final AVLTree<DistanceKey, EuropeanStation> stationsByDistance;
         private final Map<String, CountryStats> statsByCountry;
 
         public Result() {
@@ -130,20 +130,20 @@ public class RadiusSearch {
          *  - insere na AVLTree com chave (distância, nome);
          *  - atualiza contagens de densidade por país e isCity.
          */
-        void addStationWithDistance(Station station, double distanceKm) {
-            DistanceKey key = new DistanceKey(distanceKm, station.getName());
-            stationsByDistance.insert(key, station);
+        void addStationWithDistance(EuropeanStation europeanStation, double distanceKm) {
+            DistanceKey key = new DistanceKey(distanceKm, europeanStation.getName());
+            stationsByDistance.insert(key, europeanStation);
 
-            String country = station.getCountry();
+            String country = europeanStation.getCountry();
             CountryStats stats =
                     statsByCountry.computeIfAbsent(country, c -> new CountryStats());
-            stats.increment(station.isCity());
+            stats.increment(europeanStation.isCity());
         }
 
         /**
          * AVLTree ordenada por (distância ASC, nome DESC).
          */
-        public AVLTree<DistanceKey, Station> getStationsTree() {
+        public AVLTree<DistanceKey, EuropeanStation> getStationsTree() {
             return stationsByDistance;
         }
 

@@ -2,7 +2,7 @@ package warehouse.Tree;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import warehouse.Domain.Station;
+import warehouse.Domain.EuropeanStation;
 import warehouse.Domain.StationIndex;
 import warehouse.Tree.RadiusSearch.CountryStats;
 import warehouse.Tree.RadiusSearch.Result;
@@ -22,45 +22,45 @@ class RadiusSearchTest {
     void setUp() {
         StationIndex index = new StationIndex();
 
-        index.addStation(new Station(
+        index.addStation(new EuropeanStation(
                 "PT", "('Europe/Lisbon',)", "WET/GMT",
                 "Lisboa Santa Apolonia",
                 38.71387, -9.122271,
                 false, true, false));
 
-        index.addStation(new Station(
+        index.addStation(new EuropeanStation(
                 "PT", "('Europe/Lisbon',)", "WET/GMT",
                 "Lisboa",
                 38.71387, -9.122271,
                 true, false, false));
 
-        index.addStation(new Station(
+        index.addStation(new EuropeanStation(
                 "PT", "('Europe/Lisbon',)", "WET/GMT",
                 "Lisboa Oriente",
                 38.71387, -9.122271,
                 false, false, false));
 
-        index.addStation(new Station(
+        index.addStation(new EuropeanStation(
                 "PT", "('Europe/Lisbon',)", "WET/GMT",
                 "Venda Nova",
                 38.7553352, -9.22026,
                 true, false, false));
 
-        index.addStation(new Station(
+        index.addStation(new EuropeanStation(
                 "PT", "('Europe/Lisbon',)", "WET/GMT",
                 "Aeroporto de Lisboa Humberto Delgado",
                 38.7693277, -9.128510400000035,
                 false, false, true));
 
-        index.addStation(new Station(
+        index.addStation(new EuropeanStation(
                 "PT", "('Europe/Lisbon',)", "WET/GMT",
                 "Almada",
                 38.6765238, -9.1651047,
                 true, false, false));
 
         // Listas ordenadas por latitude e longitude (USEI06)
-        List<Station> sortedByLat = index.getStationsSortedByLatitude();
-        List<Station> sortedByLon = index.getStationsSortedByLongitude();
+        List<EuropeanStation> sortedByLat = index.getStationsSortedByLatitude();
+        List<EuropeanStation> sortedByLon = index.getStationsSortedByLongitude();
 
         // KD-tree balanceada (USEI07)
         tree = new KDTree2D(sortedByLat, sortedByLon);
@@ -78,15 +78,15 @@ class RadiusSearchTest {
 
         Result result = radiusSearch.searchWithinRadius(qLat, qLon, radiusKm);
 
-        List<Station> orderedStations =
+        List<EuropeanStation> orderedEuropeanStations =
                 result.getStationsTree().inOrderTraversal();
 
         // Devem ser as 6 estações à volta de Lisboa
-        assertEquals(6, orderedStations.size());
+        assertEquals(6, orderedEuropeanStations.size());
 
         // 1) Distâncias não decrescentes (ordem ASC por distância)
         double prevDist = -1.0;
-        for (Station s : orderedStations) {
+        for (EuropeanStation s : orderedEuropeanStations) {
             double d = GeoUtils.haversine(
                     qLat, qLon,
                     s.getLatitude(), s.getLongitude());
@@ -103,9 +103,9 @@ class RadiusSearchTest {
 
         // 2) As três primeiras têm as MESMAS coords → tie por distância
         //    A ordenação tem de ser por nome DESC
-        assertEquals("Lisboa Santa Apolonia", orderedStations.get(0).getName());
-        assertEquals("Lisboa Oriente",        orderedStations.get(1).getName());
-        assertEquals("Lisboa",                orderedStations.get(2).getName());
+        assertEquals("Lisboa Santa Apolonia", orderedEuropeanStations.get(0).getName());
+        assertEquals("Lisboa Oriente",        orderedEuropeanStations.get(1).getName());
+        assertEquals("Lisboa",                orderedEuropeanStations.get(2).getName());
     }
 
     @Test

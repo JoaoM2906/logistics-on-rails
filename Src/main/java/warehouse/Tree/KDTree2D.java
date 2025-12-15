@@ -1,7 +1,7 @@
 package warehouse.Tree;
 
+import warehouse.Domain.EuropeanStation;
 import warehouse.Domain.Point2D;
-import warehouse.Domain.Station;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +25,7 @@ public class KDTree2D {
    * - sortedByLatitude: sorted by latitude (and name as tie-breaker)
    * - sortedByLongitude: sorted by longitude (and name as tie-breaker)
    */
-  public KDTree2D(List<Station> sortedByLatitude, List<Station> sortedByLongitude) {
+  public KDTree2D(List<EuropeanStation> sortedByLatitude, List<EuropeanStation> sortedByLongitude) {
     this.bucketSizes = new ArrayList<>();
     this.nodeCount = 0;
 
@@ -50,10 +50,10 @@ public class KDTree2D {
    * Auxiliary structure to represent the result of a left/right partition.
    */
   private static final class SplitResult {
-    private final List<Station> left;
-    private final List<Station> right;
+    private final List<EuropeanStation> left;
+    private final List<EuropeanStation> right;
 
-    private SplitResult(List<Station> left, List<Station> right) {
+    private SplitResult(List<EuropeanStation> left, List<EuropeanStation> right) {
       this.left = left;
       this.right = right;
     }
@@ -67,8 +67,8 @@ public class KDTree2D {
    * @param otherAxisList   stations sorted by the other axis
    */
   private KDNode buildNode(int depth,
-      List<Station> currentAxisList,
-      List<Station> otherAxisList) {
+      List<EuropeanStation> currentAxisList,
+      List<EuropeanStation> otherAxisList) {
 
     if (currentAxisList == null || currentAxisList.isEmpty()) {
       return null;
@@ -77,24 +77,24 @@ public class KDTree2D {
     boolean splitByLatitude = (depth % 2 == 0);
 
     int medianIndex = currentAxisList.size() / 2;
-    Station medianStation = currentAxisList.get(medianIndex);
+    EuropeanStation medianEuropeanStation = currentAxisList.get(medianIndex);
 
-    KDNode node = new KDNode(medianStation);
+    KDNode node = new KDNode(medianEuropeanStation);
     nodeCount++;
 
     Point2D medianPoint = node.point;
     double medianCoord;
     if (splitByLatitude) {
-      medianCoord = medianStation.getLatitude();
+      medianCoord = medianEuropeanStation.getLatitude();
     } else {
-      medianCoord = medianStation.getLongitude();
+      medianCoord = medianEuropeanStation.getLongitude();
     }
 
     SplitResult primarySplit =
-        splitPrimaryList(currentAxisList, node, medianStation, medianPoint, medianCoord, splitByLatitude);
+        splitPrimaryList(currentAxisList, node, medianEuropeanStation, medianPoint, medianCoord, splitByLatitude);
 
     SplitResult secondarySplit =
-        splitSecondaryList(otherAxisList, medianStation, medianPoint, medianCoord, splitByLatitude);
+        splitSecondaryList(otherAxisList, medianEuropeanStation, medianPoint, medianCoord, splitByLatitude);
 
 
     node.left = buildNode(depth + 1, secondarySplit.left, primarySplit.left);
@@ -107,37 +107,37 @@ public class KDTree2D {
    * Partitions the primary list (sorted by the current axis) into left/right
    * and adds duplicates (same coordinates) to the node's bucket.
    */
-  private SplitResult splitPrimaryList(List<Station> currentAxisList,
+  private SplitResult splitPrimaryList(List<EuropeanStation> currentAxisList,
       KDNode node,
-      Station medianStation,
+      EuropeanStation medianEuropeanStation,
       Point2D medianPoint,
       double medianCoord,
       boolean splitByLatitude) {
 
-    List<Station> left = new ArrayList<>();
-    List<Station> right = new ArrayList<>();
+    List<EuropeanStation> left = new ArrayList<>();
+    List<EuropeanStation> right = new ArrayList<>();
 
-    for (Station station : currentAxisList) {
-      if (station == medianStation) {
+    for (EuropeanStation europeanStation : currentAxisList) {
+      if (europeanStation == medianEuropeanStation) {
         continue;
       }
 
-      Point2D p = new Point2D(station.getLatitude(), station.getLongitude());
+      Point2D p = new Point2D(europeanStation.getLatitude(), europeanStation.getLongitude());
 
       if (medianPoint.equalsWithTolerance(p)) {
-        node.addStation(station);
+        node.addStation(europeanStation);
       } else {
         double coord;
         if (splitByLatitude) {
-          coord = station.getLatitude();
+          coord = europeanStation.getLatitude();
         } else {
-          coord = station.getLongitude();
+          coord = europeanStation.getLongitude();
         }
 
         if (coord < medianCoord) {
-          left.add(station);
+          left.add(europeanStation);
         } else {
-          right.add(station);
+          right.add(europeanStation);
         }
       }
     }
@@ -149,36 +149,36 @@ public class KDTree2D {
    * Partitions the list sorted by the other axis (without reordering),
    * applying the same left/right division.
    */
-  private SplitResult splitSecondaryList(List<Station> otherAxisList,
-      Station medianStation,
+  private SplitResult splitSecondaryList(List<EuropeanStation> otherAxisList,
+      EuropeanStation medianEuropeanStation,
       Point2D medianPoint,
       double medianCoord,
       boolean splitByLatitude) {
 
-    List<Station> left = new ArrayList<>();
-    List<Station> right = new ArrayList<>();
+    List<EuropeanStation> left = new ArrayList<>();
+    List<EuropeanStation> right = new ArrayList<>();
 
-    for (Station station : otherAxisList) {
-      if (station == medianStation) {
+    for (EuropeanStation europeanStation : otherAxisList) {
+      if (europeanStation == medianEuropeanStation) {
         continue;
       }
 
-      Point2D p = new Point2D(station.getLatitude(), station.getLongitude());
+      Point2D p = new Point2D(europeanStation.getLatitude(), europeanStation.getLongitude());
       if (medianPoint.equalsWithTolerance(p)) {
         continue;
       }
 
       double coord;
       if (splitByLatitude) {
-        coord = station.getLatitude();
+        coord = europeanStation.getLatitude();
       } else {
-        coord = station.getLongitude();
+        coord = europeanStation.getLongitude();
       }
 
       if (coord < medianCoord) {
-        left.add(station);
+        left.add(europeanStation);
       } else {
-        right.add(station);
+        right.add(europeanStation);
       }
     }
 

@@ -7,20 +7,20 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class StationIndexTest {
+class EuropeanStationIndexTest {
 
     private StationIndex index;
-    private Station lisbon;
-    private Station paris;
-    private Station madrid;
+    private EuropeanStation lisbon;
+    private EuropeanStation paris;
+    private EuropeanStation madrid;
 
     @BeforeEach
     void setUp() {
         index = new StationIndex();
 
-        lisbon = new Station("PT","Europe/Lisbon","WET","Lisboa - Santa Apolónia",38.711,-9.133,true,true,false);
-        paris = new Station("FR","Europe/Paris","CET","Paris Gare de Lyon",48.844,2.374,true,true,false);
-        madrid = new Station("ES","Europe/Madrid","CET","Madrid-Barajas Airport",40.493,-3.566,false,false,true);
+        lisbon = new EuropeanStation("PT","Europe/Lisbon","WET","Lisboa - Santa Apolónia",38.711,-9.133,true,true,false);
+        paris = new EuropeanStation("FR","Europe/Paris","CET","Paris Gare de Lyon",48.844,2.374,true,true,false);
+        madrid = new EuropeanStation("ES","Europe/Madrid","CET","Madrid-Barajas Airport",40.493,-3.566,false,false,true);
 
         index.addStation(lisbon);
         index.addStation(paris);
@@ -31,23 +31,23 @@ class StationIndexTest {
     @Test
     void testAddStation() {
         StationIndex index = new StationIndex();
-        Station s = new Station("PT","Europe/Lisbon","WET","Lisboa",38.711,-9.133,true,true,false);
+        EuropeanStation s = new EuropeanStation("PT","Europe/Lisbon","WET","Lisboa",38.711,-9.133,true,true,false);
         index.addStation(s);
 
         // Verifica que foi inserida nas árvores de latitude, longitude e time zone
-        List<Station> latResults = index.getStationsByLatitudeRange(38.0, 39.0);
+        List<EuropeanStation> latResults = index.getStationsByLatitudeRange(38.0, 39.0);
         assertTrue(latResults.contains(s));
 
-        List<Station> lonResults = index.getStationsByLongitudeRange(-10.0, -9.0);
+        List<EuropeanStation> lonResults = index.getStationsByLongitudeRange(-10.0, -9.0);
         assertTrue(lonResults.contains(s));
 
-        List<Station> tzResults = index.getStationsByTimeZone("WET");
+        List<EuropeanStation> tzResults = index.getStationsByTimeZone("WET");
         assertTrue(tzResults.contains(s));
     }
 
     @Test
     void testGetStationsByTimeZoneExisting() {
-        List<Station> results = index.getStationsByTimeZone("CET");
+        List<EuropeanStation> results = index.getStationsByTimeZone("CET");
         assertEquals(2, results.size());
         assertEquals("ES", results.get(0).getCountry());
         assertEquals("FR", results.get(1).getCountry());
@@ -55,7 +55,7 @@ class StationIndexTest {
 
     @Test
     void testGetStationsByTimeZoneNonExisting() {
-        List<Station> results = index.getStationsByTimeZone("GMT+5");
+        List<EuropeanStation> results = index.getStationsByTimeZone("GMT+5");
         assertTrue(results.isEmpty());
     }
 
@@ -76,7 +76,7 @@ class StationIndexTest {
 
     @Test
     void testGetStationsByTimeZoneRange() {
-        List<Station> results = index.getStationsByTimeZoneRange("CET","WET");
+        List<EuropeanStation> results = index.getStationsByTimeZoneRange("CET","WET");
         assertEquals(3, results.size());
     }
     @Test
@@ -89,7 +89,7 @@ class StationIndexTest {
 
     @Test
     void testGetStationsByLatitudeRangeNormal() {
-        List<Station> results = index.getStationsByLatitudeRange(38.0,41.0);
+        List<EuropeanStation> results = index.getStationsByLatitudeRange(38.0,41.0);
         assertEquals(2, results.size());
         assertTrue(results.contains(lisbon));
         assertTrue(results.contains(madrid));
@@ -97,7 +97,7 @@ class StationIndexTest {
 
     @Test
     void testGetStationsByLatitudeRangeEmpty() {
-        List<Station> results = index.getStationsByLatitudeRange(50.0, 60.0);
+        List<EuropeanStation> results = index.getStationsByLatitudeRange(50.0, 60.0);
         assertTrue(results.isEmpty());
     }
 
@@ -111,7 +111,7 @@ class StationIndexTest {
 
     @Test
     void testGetStationsByLongitudeRangeNormal() {
-        List<Station> results = index.getStationsByLongitudeRange(-10.0, 0.0);
+        List<EuropeanStation> results = index.getStationsByLongitudeRange(-10.0, 0.0);
         assertEquals(2, results.size());
         assertTrue(results.contains(lisbon));
         assertTrue(results.contains(madrid));
@@ -119,7 +119,7 @@ class StationIndexTest {
 
     @Test
     void testGetStationsByLongitudeRangeEmpty() {
-        List<Station> results = index.getStationsByLongitudeRange(10.0, 20.0);
+        List<EuropeanStation> results = index.getStationsByLongitudeRange(10.0, 20.0);
         assertTrue(results.isEmpty());
     }
 
@@ -133,7 +133,7 @@ class StationIndexTest {
 
     @Test
     void testGetStationsSortedByLatitude() {
-        List<Station> sorted = index.getStationsSortedByLatitude();
+        List<EuropeanStation> sorted = index.getStationsSortedByLatitude();
         assertEquals(3, sorted.size());
         assertEquals("Lisboa - Santa Apolónia", sorted.get(0).getName());
         assertEquals("Madrid-Barajas Airport", sorted.get(1).getName());
@@ -142,7 +142,7 @@ class StationIndexTest {
 
     @Test
     void testGetStationsSortedByLongitude() {
-        List<Station> sorted = index.getStationsSortedByLongitude();
+        List<EuropeanStation> sorted = index.getStationsSortedByLongitude();
         assertEquals(3, sorted.size());
         assertEquals("Lisboa - Santa Apolónia", sorted.get(0).getName());
         assertEquals("Madrid-Barajas Airport", sorted.get(1).getName());

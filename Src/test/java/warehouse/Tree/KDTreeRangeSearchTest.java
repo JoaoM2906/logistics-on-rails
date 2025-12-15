@@ -2,7 +2,7 @@ package warehouse.Tree;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import warehouse.Domain.Station;
+import warehouse.Domain.EuropeanStation;
 import warehouse.Domain.StationIndex;
 
 import java.util.ArrayList;
@@ -14,55 +14,55 @@ class KDTreeRangeSearchTest {
 
     private KDTreeRangeSearch rangeSearch;
 
-    private Station ptSantaCombaDao;
-    private Station ptFaro;
-    private Station esMalaga;
-    private Station esValladolid;
-    private Station frChateauArnoux;
+    private EuropeanStation ptSantaCombaDao;
+    private EuropeanStation ptFaro;
+    private EuropeanStation esMalaga;
+    private EuropeanStation esValladolid;
+    private EuropeanStation frChateauArnoux;
 
     @BeforeEach
     void setUp() {
 
-        List<Station> stations = new ArrayList<>();
+        List<EuropeanStation> europeanStations = new ArrayList<>();
 
-        ptSantaCombaDao = new Station(
+        ptSantaCombaDao = new EuropeanStation(
                 "PT", "('Europe/Lisbon',)", "WET/GMT",
                 "Santa Comba Dao", 40.397450, -8.129727,
                 true, false, false
         );
 
-        ptFaro = new Station(
+        ptFaro = new EuropeanStation(
                 "PT", "('Europe/Lisbon',)", "WET/GMT",
                 "Faro", 37.019187, -7.940261,
                 true, false, false
         );
 
-        esMalaga = new Station(
+        esMalaga = new EuropeanStation(
                 "ES", "('Europe/Madrid',)", "CET",
                 "Malaga-Maria Zambrano", 36.711819, -4.432140,
                 false, true, false
         );
 
-        esValladolid = new Station(
+        esValladolid = new EuropeanStation(
                 "ES", "('Europe/Madrid',)", "CET",
                 "Valladolid Campo Grande", 41.641971, -4.727004,
                 false, true, false
         );
 
-        frChateauArnoux = new Station(
+        frChateauArnoux = new EuropeanStation(
                 "FR", "('Europe/Paris',)", "CET",
                 "Chateau-Arnoux-St-Auban", 44.081790, 6.001625,
                 true, false, false
         );
 
-        stations.add(ptSantaCombaDao);
-        stations.add(ptFaro);
-        stations.add(esMalaga);
-        stations.add(esValladolid);
-        stations.add(frChateauArnoux);
+        europeanStations.add(ptSantaCombaDao);
+        europeanStations.add(ptFaro);
+        europeanStations.add(esMalaga);
+        europeanStations.add(esValladolid);
+        europeanStations.add(frChateauArnoux);
 
         StationIndex index = new StationIndex();
-        for (Station s : stations)
+        for (EuropeanStation s : europeanStations)
             index.addStation(s);
 
         KDTree2D tree = new KDTree2D(
@@ -75,7 +75,7 @@ class KDTreeRangeSearchTest {
 
     @Test
     void testWithoutFilters_returnsAllStationsInRectangle() {
-        List<Station> result = rangeSearch.searchByArea(
+        List<EuropeanStation> result = rangeSearch.searchByArea(
                 36.0, 42.0, -10.0, -4.0
         );
 
@@ -89,7 +89,7 @@ class KDTreeRangeSearchTest {
 
     @Test
     void testCityFilterOnly_returnsOnlyCities() {
-        List<Station> result = rangeSearch.searchByArea(
+        List<EuropeanStation> result = rangeSearch.searchByArea(
                 36.0, 42.0, -10.0, -4.0,
                 true, null, null
         );
@@ -103,7 +103,7 @@ class KDTreeRangeSearchTest {
 
     @Test
     void testMainStationAndCountryFilter_ES_only() {
-        List<Station> result = rangeSearch.searchByArea(
+        List<EuropeanStation> result = rangeSearch.searchByArea(
                 36.0, 42.0, -10.0, -4.0,
                 null, true, "ES"
         );
@@ -116,7 +116,7 @@ class KDTreeRangeSearchTest {
 
     @Test
     void testConflictingFilters_returnsEmpty() {
-        List<Station> result = rangeSearch.searchByArea(
+        List<EuropeanStation> result = rangeSearch.searchByArea(
                 36.0, 42.0, -10.0, -4.0,
                 true, true, "PT"
         );
@@ -126,7 +126,7 @@ class KDTreeRangeSearchTest {
 
     @Test
     void testCountryAll_isIgnored() {
-        List<Station> result = rangeSearch.searchByArea(
+        List<EuropeanStation> result = rangeSearch.searchByArea(
                 36.0, 42.0, -10.0, -4.0,
                 true, null, "ALL"
         );
@@ -138,7 +138,7 @@ class KDTreeRangeSearchTest {
 
     @Test
     void testBoundaryCoordinatesIncluded() {
-        List<Station> result = rangeSearch.searchByArea(
+        List<EuropeanStation> result = rangeSearch.searchByArea(
                 37.019187, 40.397450,
                 -8.129727, -7.940261
         );
@@ -151,7 +151,7 @@ class KDTreeRangeSearchTest {
 
     @Test
     void testEmptyAreaNoStations() {
-        List<Station> result = rangeSearch.searchByArea(
+        List<EuropeanStation> result = rangeSearch.searchByArea(
                 0.0, 1.0,
                 0.0, 1.0
         );
@@ -162,7 +162,7 @@ class KDTreeRangeSearchTest {
 
     @Test
     void testSwappedBoundsAreHandled() {
-        List<Station> result = rangeSearch.searchByArea(
+        List<EuropeanStation> result = rangeSearch.searchByArea(
                 42.0, 36.0,   // invertido
                 -4.0, -10.0   // invertido
         );
@@ -174,7 +174,7 @@ class KDTreeRangeSearchTest {
 
     @Test
     void testCountryFilter_PT_only() {
-        List<Station> result = rangeSearch.searchByArea(
+        List<EuropeanStation> result = rangeSearch.searchByArea(
                 36.0, 42.0, -10.0, -4.0,
                 null, null, "PT"
         );
@@ -187,7 +187,7 @@ class KDTreeRangeSearchTest {
 
     @Test
     void testCountryFilter_ES_only() {
-        List<Station> result = rangeSearch.searchByArea(
+        List<EuropeanStation> result = rangeSearch.searchByArea(
                 36.0, 42.0, -10.0, -4.0,
                 null, null, "ES"
         );
@@ -200,7 +200,7 @@ class KDTreeRangeSearchTest {
     /** Filtro por city=false (estações que não são cidade). */
     @Test
     void testCityFalseFilter() {
-        List<Station> result = rangeSearch.searchByArea(
+        List<EuropeanStation> result = rangeSearch.searchByArea(
                 36.0, 42.0, -10.0, -4.0,
                 false, null, null
         );

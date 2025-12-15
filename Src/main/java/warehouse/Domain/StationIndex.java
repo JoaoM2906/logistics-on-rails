@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Indexes {@link Station} instances using three AVL trees:
+ * Indexes {@link EuropeanStation} instances using three AVL trees:
  * <ul>
  *     <li>by latitude (lat → name);</li>
  *     <li>by longitude (lon → name);</li>
@@ -19,9 +19,9 @@ import java.util.Objects;
  */
 public class StationIndex {
 
-    private final AVLTree<LatKey, Station> byLatitude = new AVLTree<>();
-    private final AVLTree<LonKey, Station> byLongitude = new AVLTree<>();
-    private final AVLTree<TimeZoneKey, Station> byTimeZone = new AVLTree<>();
+    private final AVLTree<LatKey, EuropeanStation> byLatitude = new AVLTree<>();
+    private final AVLTree<LonKey, EuropeanStation> byLongitude = new AVLTree<>();
+    private final AVLTree<TimeZoneKey, EuropeanStation> byTimeZone = new AVLTree<>();
 
     /**
      * Inserts a station into all AVL indexes.
@@ -29,7 +29,7 @@ public class StationIndex {
      * @param s non-null station to be indexed
      * @throws NullPointerException if {@code s} is null
      */
-    public void addStation(Station s) {
+    public void addStation(EuropeanStation s) {
         Objects.requireNonNull(s, "station must not be null");
 
         // Latitude index: primary sort by latitude, tie-breaker by station name.
@@ -58,7 +58,7 @@ public class StationIndex {
      * @param tz time zone group (e.g., "Europe/Lisbon")
      * @return list of stations in the given time zone group
      */
-    public List<Station> getStationsByTimeZone(String tz) {
+    public List<EuropeanStation> getStationsByTimeZone(String tz) {
         TimeZoneKey low = new TimeZoneKey(tz, "", "");
         // \uffff is a high Unicode value used here as a "max" sentinel for Strings.
         TimeZoneKey high = new TimeZoneKey(tz, "\uffff", "\uffff");
@@ -75,7 +75,7 @@ public class StationIndex {
      * @param tzHigh upper bound time zone group (inclusive)
      * @return list of stations in the given time zone group range
      */
-    public List<Station> getStationsByTimeZoneRange(String tzLow, String tzHigh) {
+    public List<EuropeanStation> getStationsByTimeZoneRange(String tzLow, String tzHigh) {
         TimeZoneKey low = new TimeZoneKey(tzLow, "", "");
         TimeZoneKey high = new TimeZoneKey(tzHigh, "\uffff", "\uffff");
         return byTimeZone.rangeSearch(low, high);
@@ -89,7 +89,7 @@ public class StationIndex {
      * @param max maximum latitude (inclusive)
      * @return list of stations in the latitude range
      */
-    public List<Station> getStationsByLatitudeRange(double min, double max) {
+    public List<EuropeanStation> getStationsByLatitudeRange(double min, double max) {
         LatKey low = new LatKey(min, "");
         LatKey high = new LatKey(max, "\uffff");
         return byLatitude.rangeSearch(low, high);
@@ -103,7 +103,7 @@ public class StationIndex {
      * @param max maximum longitude (inclusive)
      * @return list of stations in the longitude range
      */
-    public List<Station> getStationsByLongitudeRange(double min, double max) {
+    public List<EuropeanStation> getStationsByLongitudeRange(double min, double max) {
         LonKey low = new LonKey(min, "");
         LonKey high = new LonKey(max, "\uffff");
         return byLongitude.rangeSearch(low, high);
@@ -112,14 +112,14 @@ public class StationIndex {
     /**
      * Return all stations ordered by latitude (and by name in case of ties).
      */
-    public List<Station> getStationsSortedByLatitude() {
+    public List<EuropeanStation> getStationsSortedByLatitude() {
         return byLatitude.inOrderTraversal();
     }
 
     /**
      * Return all stations ordered by longitude (and by name in case of ties).
      */
-    public List<Station> getStationsSortedByLongitude() {
+    public List<EuropeanStation> getStationsSortedByLongitude() {
         return byLongitude.inOrderTraversal();
     }
 

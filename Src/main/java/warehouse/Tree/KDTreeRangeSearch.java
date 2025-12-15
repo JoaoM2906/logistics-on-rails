@@ -1,6 +1,6 @@
 package warehouse.Tree;
 
-import warehouse.Domain.Station;
+import warehouse.Domain.EuropeanStation;
 import warehouse.Domain.Point2D;
 
 import java.util.ArrayList;
@@ -34,7 +34,7 @@ public class KDTreeRangeSearch {
      * @param lonMax longitude máxima (inclusive)
      * @return lista de estações dentro da área
      */
-    public List<Station> searchByArea(double latMin,
+    public List<EuropeanStation> searchByArea(double latMin,
                                       double latMax,
                                       double lonMin,
                                       double lonMax) {
@@ -42,7 +42,7 @@ public class KDTreeRangeSearch {
     }
 
 
-    public List<Station> searchByArea(double latMin,
+    public List<EuropeanStation> searchByArea(double latMin,
                                       double latMax,
                                       double lonMin,
                                       double lonMax,
@@ -50,7 +50,7 @@ public class KDTreeRangeSearch {
                                       Boolean isMainStationFilter,
                                       String countryFilter) {
 
-        List<Station> result = new ArrayList<>();
+        List<EuropeanStation> result = new ArrayList<>();
 
         KDNode root = tree.root();
         if (root == null) {
@@ -100,7 +100,7 @@ public class KDTreeRangeSearch {
                                       Boolean isCityFilter,
                                       Boolean isMainStationFilter,
                                       String countryFilter,
-                                      List<Station> out) {
+                                      List<EuropeanStation> out) {
 
         if (node == null) {
             return;
@@ -115,9 +115,9 @@ public class KDTreeRangeSearch {
         if (lat >= latMin && lat <= latMax &&
                 lon >= lonMin && lon <= lonMax) {
 
-            List<Station> bucketStations = node.getStations();
-            for (int i = 0; i < bucketStations.size(); i++) {
-                Station s = bucketStations.get(i);
+            List<EuropeanStation> bucketEuropeanStations = node.getStations();
+            for (int i = 0; i < bucketEuropeanStations.size(); i++) {
+                EuropeanStation s = bucketEuropeanStations.get(i);
                 if (matchesFilters(s, isCityFilter, isMainStationFilter, countryFilter)) {
                     out.add(s);
                 }
@@ -163,7 +163,7 @@ public class KDTreeRangeSearch {
     /**
      * Aplica os filtros opcionais de USEI08 a uma estação concreta.
      */
-    private boolean matchesFilters(Station s,
+    private boolean matchesFilters(EuropeanStation s,
                                    Boolean isCityFilter,
                                    Boolean isMainStationFilter,
                                    String countryFilter) {

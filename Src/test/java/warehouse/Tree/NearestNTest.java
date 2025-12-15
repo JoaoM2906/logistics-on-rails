@@ -2,7 +2,7 @@ package warehouse.Tree;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import warehouse.Domain.Station;
+import warehouse.Domain.EuropeanStation;
 import warehouse.Domain.StationIndex;
 import warehouse.util.GeoUtils;
 
@@ -26,24 +26,24 @@ public class NearestNTest {
         StationIndex index = new StationIndex();
 
 
-        index.addStation(new Station("PT", "Europe/Lisbon", "WET",
+        index.addStation(new EuropeanStation("PT", "Europe/Lisbon", "WET",
                 "Lisboa-Oriente", 38.7670, -9.0990, true, true, false));
 
-        index.addStation(new Station("PT", "Europe/Lisbon", "WET",
+        index.addStation(new EuropeanStation("PT", "Europe/Lisbon", "WET",
                 "Lisboa-SAP", 38.7139, -9.1213, true, false, false));
 
-        index.addStation(new Station("PT", "Europe/Lisbon", "WET",
+        index.addStation(new EuropeanStation("PT", "Europe/Lisbon", "WET",
                 "Porto-Campanha", 41.1500, -8.5850, true, true, false));
 
-        index.addStation(new Station("ES", "Europe/Madrid", "CET",
+        index.addStation(new EuropeanStation("ES", "Europe/Madrid", "CET",
                 "Madrid-Atocha", 40.4066, -3.6900, true, true, false));
 
-        index.addStation(new Station("ES", "Europe/Madrid", "CET",
+        index.addStation(new EuropeanStation("ES", "Europe/Madrid", "CET",
                 "Sevilla", 37.3891, -5.9845, true, false, false));
 
         // Get the two required sorted lists from StationIndex (USEI06 outputs)
-        List<Station> sortedByLat = index.getStationsSortedByLatitude();
-        List<Station> sortedByLon = index.getStationsSortedByLongitude();
+        List<EuropeanStation> sortedByLat = index.getStationsSortedByLatitude();
+        List<EuropeanStation> sortedByLon = index.getStationsSortedByLongitude();
 
         // Build KDTree2D using the two lists (bulk constructor present in repo)
         tree = new KDTree2D(sortedByLat, sortedByLon);
@@ -58,7 +58,7 @@ public class NearestNTest {
         double qLon = -9.13;
         int n = 3;
 
-        List<Station> res = nearest.findNearestN(qLat, qLon, n, null, null, null, null);
+        List<EuropeanStation> res = nearest.findNearestN(qLat, qLon, n, null, null, null, null);
 
         assertNotNull(res);
         assertEquals(n, res.size(), "Should return exactly N results");
@@ -75,7 +75,7 @@ public class NearestNTest {
     void testNearestN_countryFilter_PT_only() {
         double qLat = 40.0;
         double qLon = -6.0;
-        List<Station> res = nearest.findNearestN(qLat, qLon, 10, null, null, "PT", null);
+        List<EuropeanStation> res = nearest.findNearestN(qLat, qLon, 10, null, null, "PT", null);
 
         assertNotNull(res);
         assertTrue(res.size() > 0, "Should find at least one PT station");
@@ -88,11 +88,11 @@ public class NearestNTest {
         double qLat = 38.72;
         double qLon = -9.13;
 
-        List<Station> res = nearest.findNearestN(qLat, qLon, 10, null, true, null, null);
+        List<EuropeanStation> res = nearest.findNearestN(qLat, qLon, 10, null, true, null, null);
 
         assertNotNull(res);
         assertTrue(res.size() > 0);
-        assertTrue(res.stream().allMatch(Station::isMainStation),
+        assertTrue(res.stream().allMatch(EuropeanStation::isMainStation),
                 "All returned stations must be main stations when filter isMain=true");
     }
 
@@ -102,11 +102,11 @@ public class NearestNTest {
         double qLon = -9.13;
 
         // There are only city stations in our small dataset, but test that filter is applied
-        List<Station> res = nearest.findNearestN(qLat, qLon, 10, true, null, null, null);
+        List<EuropeanStation> res = nearest.findNearestN(qLat, qLon, 10, true, null, null, null);
 
         assertNotNull(res);
         assertTrue(res.size() > 0);
-        assertTrue(res.stream().allMatch(Station::isCity),
+        assertTrue(res.stream().allMatch(EuropeanStation::isCity),
                 "All returned stations must be city stations when filter isCity=true");
     }
 
@@ -115,7 +115,7 @@ public class NearestNTest {
         double qLat = 0.0;
         double qLon = 0.0;
 
-        List<Station> res = nearest.findNearestN(qLat, qLon, 5, null, null, "JP", null);
+        List<EuropeanStation> res = nearest.findNearestN(qLat, qLon, 5, null, null, "JP", null);
         assertNotNull(res);
         assertTrue(res.isEmpty(), "No stations should match country JP in this dataset");
     }
@@ -125,7 +125,7 @@ public class NearestNTest {
         double qLat = 38.72;
         double qLon = -9.13;
 
-        List<Station> res = nearest.findNearestN(qLat, qLon, 100, null, null, null, null);
+        List<EuropeanStation> res = nearest.findNearestN(qLat, qLon, 100, null, null, null, null);
         assertNotNull(res);
 
         assertEquals(5, res.size(), "Requesting more than available should return all stations");

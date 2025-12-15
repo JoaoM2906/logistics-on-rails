@@ -1,62 +1,48 @@
+// src/warehouse/Domain/Station.java
 package warehouse.Domain;
 
 /**
- * Immutable representation of a railway/airport station.
+ * Immutable representation of a station.
  * <p>
- * Exactly matches the 9-column stations.csv format:
- * country;time_zone;time_zone_group;station;latitude;longitude;is_city;is_main_station;is_airport
+ * Exactly matches the 6-column stations.csv format:
+ * Station id,Station,Lat,Lon,CoordX,CoordY
  * <p>
  * All validation is performed in StationCsvMapper — this class trusts its input.
  */
 public class Station {
 
-  private final String country;          // e.g. "FR", "PT"
-  private final String timeZone;         // e.g. "('Europe/Paris',)"
-  private final String timeZoneGroup;    // e.g. "CET", "WET"
-  private final String name;             // e.g. "Lisboa - Santa Apolónia"
+  private final int id;
+  private final String name;
   private final double latitude;
   private final double longitude;
-  private final boolean isCity;
-  private final boolean isMainStation;
-  private final boolean isAirport;
+  private final double coordX;
+  private final double coordY;
 
   /**
    * Creates a new Station from a validated CSV row.
    * <p>
    * Order and types exactly match StationCsvMapper output.
    */
-  public Station(String country,
-      String timeZone,
-      String timeZoneGroup,
+  public Station(
+      int id,
       String name,
       double latitude,
       double longitude,
-      boolean isCity,
-      boolean isMainStation,
-      boolean isAirport) {
+      double coordX,
+      double coordY) {
 
-    this.country = country;
-    this.timeZone = timeZone;
-    this.timeZoneGroup = timeZoneGroup;
+    this.id = id;
     this.name = name;
     this.latitude = latitude;
     this.longitude = longitude;
-    this.isCity = isCity;
-    this.isMainStation = isMainStation;
-    this.isAirport = isAirport;
+    this.coordX = coordX;
+    this.coordY = coordY;
   }
 
   // --- Getters ---
-  public String getCountry() {
-    return country;
-  }
 
-  public String getTimeZone() {
-    return timeZone;
-  }
-
-  public String getTimeZoneGroup() {
-    return timeZoneGroup;
+  public int getId() {
+    return id;
   }
 
   public String getName() {
@@ -71,46 +57,40 @@ public class Station {
     return longitude;
   }
 
-  public boolean isCity() {
-    return isCity;
+  public double getCoordX() {
+    return coordX;
   }
 
-  public boolean isMainStation() {
-    return isMainStation;
-  }
-
-  public boolean isAirport() {
-    return isAirport;
+  public double getCoordY() {
+    return coordY;
   }
 
   @Override
   public String toString() {
-    return String.format("%-45s | %8.5f, %9.5f | %-2s | %-4s | %s%s%s",
-        name, latitude, longitude, country, timeZoneGroup,
-        isMainStation ? " MAIN" : "",
-        isCity ? " CITY" : "",
-        isAirport ? " APT" : "");
+    return String.format(
+        "%-30s | %8.5f, %9.5f | X=%10.2f Y=%10.2f",
+        name, latitude, longitude, coordX, coordY
+    );
   }
 
   @Override
   public boolean equals(Object o) {
-      if (!(o instanceof Station s)) {
-          return false;
-      }
-    return Double.compare(s.latitude, latitude) == 0 &&
-        Double.compare(s.longitude, longitude) == 0 &&
-        isCity == s.isCity &&
-        isMainStation == s.isMainStation &&
-        isAirport == s.isAirport &&
-        country.equals(s.country) &&
-        timeZone.equals(s.timeZone) &&
-        timeZoneGroup.equals(s.timeZoneGroup) &&
-        name.equals(s.name);
+    if (!(o instanceof Station s)) {
+      return false;
+    }
+
+    return id == s.id
+        && Double.compare(s.latitude, latitude) == 0
+        && Double.compare(s.longitude, longitude) == 0
+        && Double.compare(s.coordX, coordX) == 0
+        && Double.compare(s.coordY, coordY) == 0
+        && name.equals(s.name);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(country, timeZone, timeZoneGroup, name,
-        latitude, longitude, isCity, isMainStation, isAirport);
+    return java.util.Objects.hash(
+        id, name, latitude, longitude, coordX, coordY
+    );
   }
 }

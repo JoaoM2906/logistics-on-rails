@@ -1,7 +1,7 @@
 package warehouse;
 
 import java.util.List;
-import warehouse.Domain.Station;
+import warehouse.Domain.EuropeanStation;
 import warehouse.Domain.StationIndex;
 import warehouse.Tree.KDTree2D;
 import warehouse.Application.StationDatabase;
@@ -17,8 +17,8 @@ public class KDIndex {
 
     StationIndex index = db.getStationIndex();
 
-    List<Station> sortedByLatitude = index.getStationsSortedByLatitude();
-    List<Station> sortedByLongitude = index.getStationsSortedByLongitude();
+    List<EuropeanStation> sortedByLatitude = index.getStationsSortedByLatitude();
+    List<EuropeanStation> sortedByLongitude = index.getStationsSortedByLongitude();
 
 
     instance = new KDTree2D(sortedByLatitude, sortedByLongitude);
