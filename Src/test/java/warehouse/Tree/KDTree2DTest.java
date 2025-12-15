@@ -1,8 +1,8 @@
 package warehouse.Tree;
 
 import org.junit.jupiter.api.Test;
+import warehouse.Domain.EuropeanStation;
 import warehouse.Domain.Point2D;
-import warehouse.Domain.Station;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,8 +14,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class KDTree2DTest {
 
-  private Station station(String name, double lat, double lon) {
-    return new Station(
+  private EuropeanStation station(String name, double lat, double lon) {
+    return new EuropeanStation(
         "PT",                // country
         "Europe/Lisbon",     // timeZone
         "WET",               // timeZoneGroup
@@ -31,7 +31,7 @@ class KDTree2DTest {
   @Test
   void constructorWithEmptyOrNullLatitudeListCreatesEmptyTree() {
     // Empty list
-    List<Station> empty = new ArrayList<>();
+    List<EuropeanStation> empty = new ArrayList<>();
     KDTree2D treeEmpty = new KDTree2D(empty, empty);
 
     assertNull(treeEmpty.root(), "Root must be null when latitude list is empty");
@@ -55,9 +55,9 @@ class KDTree2DTest {
   @Test
   void singleStationTreeHasOneNodeHeightZeroAndBucketSizeOne() {
     // Arrange
-    Station s = station("Only", 10.0, 20.0);
-    List<Station> byLat = new ArrayList<>();
-    List<Station> byLon = new ArrayList<>();
+    EuropeanStation s = station("Only", 10.0, 20.0);
+    List<EuropeanStation> byLat = new ArrayList<>();
+    List<EuropeanStation> byLon = new ArrayList<>();
     byLat.add(s);
     byLon.add(s);
 
@@ -90,16 +90,16 @@ class KDTree2DTest {
   @Test
   void threeDistinctStationsProduceBalancedTreeWithThreeNodes() {
     // Arrange
-    Station a = station("A", 0.0, 0.0);
-    Station b = station("B", 1.0, 1.0);
-    Station c = station("C", 2.0, 2.0);
+    EuropeanStation a = station("A", 0.0, 0.0);
+    EuropeanStation b = station("B", 1.0, 1.0);
+    EuropeanStation c = station("C", 2.0, 2.0);
 
-    List<Station> byLat = new ArrayList<>();
+    List<EuropeanStation> byLat = new ArrayList<>();
     byLat.add(a);
     byLat.add(b);
     byLat.add(c);
 
-    List<Station> byLon = new ArrayList<>();
+    List<EuropeanStation> byLon = new ArrayList<>();
     byLon.add(a);
     byLon.add(b);
     byLon.add(c);
@@ -125,20 +125,20 @@ class KDTree2DTest {
   @Test
   void duplicateCoordinatesAreStoredInSameBucketAndDistinctBucketSizesReflectThat() {
     // Arrange
-    Station zulu = station("Zulu", 0.0, 0.0);
+    EuropeanStation zulu = station("Zulu", 0.0, 0.0);
 
-    Station alpha = station("Alpha", 10.0, 20.0);
-    Station bravo = station("Bravo", 10.0, 20.0);
-    Station charlie = station("Charlie", 10.0, 20.0);
+    EuropeanStation alpha = station("Alpha", 10.0, 20.0);
+    EuropeanStation bravo = station("Bravo", 10.0, 20.0);
+    EuropeanStation charlie = station("Charlie", 10.0, 20.0);
 
     // Listas pré-ordenadas por latitude e longitude (nome como tie-breaker para empates)
-    List<Station> byLat = new ArrayList<>();
+    List<EuropeanStation> byLat = new ArrayList<>();
     byLat.add(zulu);   // lat 0
     byLat.add(alpha);  // lat 10
     byLat.add(bravo);  // lat 10
     byLat.add(charlie);// lat 10
 
-    List<Station> byLon = new ArrayList<>();
+    List<EuropeanStation> byLon = new ArrayList<>();
     byLon.add(zulu);   // lon 0
     byLon.add(alpha);  // lon 20
     byLon.add(bravo);  // lon 20
@@ -187,9 +187,9 @@ class KDTree2DTest {
   @Test
   void bucketSizesReturnsDefensiveCopy() {
     // Arrange
-    Station s = station("Only", 10.0, 20.0);
-    List<Station> byLat = new ArrayList<>();
-    List<Station> byLon = new ArrayList<>();
+    EuropeanStation s = station("Only", 10.0, 20.0);
+    List<EuropeanStation> byLat = new ArrayList<>();
+    List<EuropeanStation> byLon = new ArrayList<>();
     byLat.add(s);
     byLon.add(s);
 

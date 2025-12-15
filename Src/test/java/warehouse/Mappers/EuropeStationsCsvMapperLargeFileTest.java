@@ -2,7 +2,7 @@ package warehouse.Mappers;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import warehouse.Domain.Station;
+import warehouse.Domain.EuropeanStation;
 import warehouse.Infrastructure.ValidationError;
 
 import java.io.IOException;
@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Large dataset test for StationCsvMapper using the real train_stations_europe.csv file.
  */
-class StationCsvMapperLargeFileTest {
+class EuropeStationsCsvMapperLargeFileTest {
 
   /**
    * Relative path to the CSV file used by your main program.
@@ -28,19 +28,19 @@ class StationCsvMapperLargeFileTest {
   void testReadStationsWithQuotedCsvOnLargeFile() throws IOException {
     List<ValidationError> errors = new ArrayList<ValidationError>();
 
-    List<Station> stations = StationCsvMapper.readStationsWithQuotedCsv(CSV_PATH, errors);
+    List<EuropeanStation> europeanStations = EuropeStationsCsvMapper.readStationsWithQuotedCsv(CSV_PATH, errors);
 
-    assertNotNull(stations, "Stations list must not be null");
+    assertNotNull(europeanStations, "Stations list must not be null");
 
 
-    assertEquals(62142, stations.size(),
+    assertEquals(62142, europeanStations.size(),
         "Unexpected number of valid stations");
     assertEquals(1895, errors.size(),
         "Unexpected number of validation errors");
 
-    Station chateau = null;
-    for (int i = 0; i < stations.size(); i++) {
-      Station s = stations.get(i);
+    EuropeanStation chateau = null;
+    for (int i = 0; i < europeanStations.size(); i++) {
+      EuropeanStation s = europeanStations.get(i);
       if ("Chateau-Arnoux-St-Auban".equals(s.getName())) {
         chateau = s;
         break;
@@ -55,8 +55,8 @@ class StationCsvMapperLargeFileTest {
     boolean hasCity = false;
     boolean hasMainStation = false;
 
-    for (int i = 0; i < stations.size(); i++) {
-      Station s = stations.get(i);
+    for (int i = 0; i < europeanStations.size(); i++) {
+      EuropeanStation s = europeanStations.get(i);
       if (s.isCity()) {
         hasCity = true;
       }

@@ -1,23 +1,23 @@
 // src/warehouse/Application/StationDatabase.java
 package warehouse.Application;
 
-import warehouse.Domain.Station;
+import warehouse.Domain.EuropeanStation;
 import warehouse.Domain.StationIndex;
 
 import java.util.List;
 
 public class StationDatabase {
 
-  private final List<Station> stations;
+  private final List<EuropeanStation> europeanStations;
   private final StationIndex stationIndex;
 
-  public StationDatabase(List<Station> stations, StationIndex stationIndex) {
-    this.stations = stations;
+  public StationDatabase(List<EuropeanStation> europeanStations, StationIndex stationIndex) {
+    this.europeanStations = europeanStations;
     this.stationIndex = stationIndex;
   }
 
-  public final List<Station> getAllStations() {
-    return stations;
+  public final List<EuropeanStation> getAllStations() {
+    return europeanStations;
   }
 
   public final StationIndex getStationIndex() {

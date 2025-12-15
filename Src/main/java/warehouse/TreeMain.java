@@ -1,11 +1,10 @@
 package warehouse;
 
 import warehouse.Application.StationDatabase;
-import warehouse.Domain.Station;
+import warehouse.Domain.EuropeanStation;
 import warehouse.Domain.StationIndex;
-import warehouse.Domain.DistanceKey;
 import warehouse.Infrastructure.ValidationError;
-import warehouse.Mappers.StationCsvMapper;
+import warehouse.Mappers.EuropeStationsCsvMapper;
 import warehouse.Tree.KDTree2D;
 import warehouse.Tree.KDTreeRangeSearch;
 import warehouse.Tree.NearestN;
@@ -14,9 +13,7 @@ import warehouse.Tree.RadiusSearch.CountryStats;
 import warehouse.Tree.RadiusSearch.Result;
 import warehouse.util.GeoUtils;
 
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,16 +38,16 @@ public class TreeMain {
         System.out.println("=== USEI06 – Loading CSV ===");
 
         List<ValidationError> errors = new ArrayList<>();
-        List<Station> stations;
+        List<EuropeanStation> europeanStations;
 
         try {
-            stations = StationCsvMapper.readStationsWithQuotedCsv(csvPath, errors);
+            europeanStations = EuropeStationsCsvMapper.readStationsWithQuotedCsv(csvPath, errors);
         } catch (IOException e) {
             System.err.println("Erro ao ler CSV: " + e.getMessage());
             return;
         }
 
-        System.out.println("Loaded " + stations.size() + " valid stations");
+        System.out.println("Loaded " + europeanStations.size() + " valid stations");
         System.out.println("Found " + errors.size() + " validation errors");
 
         if (!errors.isEmpty()) {
@@ -70,7 +67,7 @@ public class TreeMain {
         System.out.println("\n=== USEI06 – Building Station Index (AVL Trees) ===");
 
         StationIndex index = new StationIndex();
-        for (Station s : stations) {
+        for (EuropeanStation s : europeanStations) {
             index.addStation(s);
         }
 
@@ -79,7 +76,7 @@ public class TreeMain {
 
         // Small sample for USEI06
         System.out.println("\nStations in latitude range [40, 41]:");
-        List<Station> latRange = index.getStationsByLatitudeRange(40.0, 41.0);
+        List<EuropeanStation> latRange = index.getStationsByLatitudeRange(40.0, 41.0);
         for (int i = 0; i < Math.min(10, latRange.size()); i++) {
             System.out.println(latRange.get(i));
         }
@@ -88,7 +85,7 @@ public class TreeMain {
         //  USEI07 – BUILD KD-TREE
         // ============================================================
 
-        StationDatabase db = new StationDatabase(stations, index);
+        StationDatabase db = new StationDatabase(europeanStations, index);
         System.out.println("\n=== USEI07 – Building Balanced 2D KD-Tree ===");
 
         KDIndex kdIndex = new KDIndex();
@@ -138,7 +135,7 @@ public class TreeMain {
         double lonMaxIberia = 4.0;
 
         System.out.println("\n[USEI08 - Query #1] PT city stations in Iberia:");
-        List<Station> q1 = rangeSearch.searchByArea(
+        List<EuropeanStation> q1 = rangeSearch.searchByArea(
             latMinIberia, latMaxIberia,
             lonMinIberia, lonMaxIberia,
             Boolean.TRUE,     // isCity
@@ -148,7 +145,7 @@ public class TreeMain {
         printQueryResult(q1);
 
         System.out.println("\n[USEI08 - Query #2] ES main stations in Iberia:");
-        List<Station> q2 = rangeSearch.searchByArea(
+        List<EuropeanStation> q2 = rangeSearch.searchByArea(
             latMinIberia, latMaxIberia,
             lonMinIberia, lonMaxIberia,
             null,             // isCity
@@ -158,7 +155,7 @@ public class TreeMain {
         printQueryResult(q2);
 
         System.out.println("\n[USEI08 - Query #3] PT+ES main city stations in Iberia:");
-        List<Station> q3 = rangeSearch.searchByArea(
+        List<EuropeanStation> q3 = rangeSearch.searchByArea(
             latMinIberia, latMaxIberia,
             lonMinIberia, lonMaxIberia,
             Boolean.TRUE,
@@ -169,9 +166,9 @@ public class TreeMain {
     }
 
 
-    private static void printQueryResult(List<Station> stations) {
-        System.out.println("Total stations found: " + stations.size());
-        for (Station s : stations) {
+    private static void printQueryResult(List<EuropeanStation> europeanStations) {
+        System.out.println("Total stations found: " + europeanStations.size());
+        for (EuropeanStation s : europeanStations) {
             System.out.println(" - " + s);
         }
     }
@@ -215,7 +212,7 @@ public class TreeMain {
 
             NearestN finder = new NearestN(kdTree);
 
-            List<Station> nearest = finder.findNearestN(
+            List<EuropeanStation> nearest = finder.findNearestN(
                 lat, lon, n,
                 isCity, isMain, country, null
             );
@@ -224,7 +221,7 @@ public class TreeMain {
             int limit = Math.min(n, nearest.size());
 
             for (int i = 0; i < limit; i++) {
-                Station s = nearest.get(i);
+                EuropeanStation s = nearest.get(i);
                 double d = GeoUtils.haversine(lat, lon, s.getLatitude(), s.getLongitude());
 
                 System.out.printf("%2d) %-40s | %8.5f, %9.5f | %.2f km%n",
@@ -272,7 +269,7 @@ public class TreeMain {
                 + " km (sorted by distance ASC, name DESC):");
 
             int index = 1;
-            for (Station s : orderedStations) {
+            for (EuropeanStation s : orderedStations) {
                 double d = GeoUtils.haversine(
                     lat, lon,
                     s.getLatitude(), s.getLongitude()

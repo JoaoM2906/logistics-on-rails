@@ -1,7 +1,7 @@
 package warehouse.Tree;
 
 import warehouse.Domain.Point2D;
-import warehouse.Domain.Station;
+import warehouse.Domain.EuropeanStation;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,41 +12,41 @@ import java.util.List;
 public class KDNode {
 
   public final Point2D point;
-  private final List<Station> stations;
+  private final List<EuropeanStation> europeanStations;
   public KDNode left;
   public KDNode right;
 
-  public KDNode(Station station) {
-    this.point = new Point2D(station.getLatitude(), station.getLongitude());
-    this.stations = new ArrayList<>();
-    this.stations.add(station);
+  public KDNode(EuropeanStation europeanStation) {
+    this.point = new Point2D(europeanStation.getLatitude(), europeanStation.getLongitude());
+    this.europeanStations = new ArrayList<>();
+    this.europeanStations.add(europeanStation);
     this.left = null;
     this.right = null;
   }
 
-  public final void addStation(Station station) {
-    Point2D p = new Point2D(station.getLatitude(), station.getLongitude());
+  public final void addStation(EuropeanStation europeanStation) {
+    Point2D p = new Point2D(europeanStation.getLatitude(), europeanStation.getLongitude());
 
     if (!point.equalsWithTolerance(p)) {
       throw new IllegalArgumentException("Station coordinates do not match node");
     }
 
-    String newName = station.getName();
+    String newName = europeanStation.getName();
     int insertIndex = 0;
 
-    while (insertIndex < stations.size()
-        && stations.get(insertIndex).getName().compareTo(newName) < 0) {
+    while (insertIndex < europeanStations.size()
+        && europeanStations.get(insertIndex).getName().compareTo(newName) < 0) {
       insertIndex++;
     }
 
-    stations.add(insertIndex, station);
+    europeanStations.add(insertIndex, europeanStation);
   }
 
   public final int bucketSize() {
-    return stations.size();
+    return europeanStations.size();
   }
 
-  public final List<Station> getStations() {
-    return new ArrayList<Station>(stations);
+  public final List<EuropeanStation> getStations() {
+    return new ArrayList<EuropeanStation>(europeanStations);
   }
 }

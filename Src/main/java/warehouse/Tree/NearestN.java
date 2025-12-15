@@ -1,10 +1,9 @@
 package warehouse.Tree;
 
+import warehouse.Domain.EuropeanStation;
 import warehouse.Domain.Point2D;
-import warehouse.Domain.Station;
 import warehouse.util.GeoUtils;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.PriorityQueue;
@@ -25,7 +24,7 @@ public class NearestN {
         this.tree = tree;
     }
 
-    public List<Station> findNearestN(
+    public List<EuropeanStation> findNearestN(
             double targetLat,
             double targetLon,
             int n,
@@ -50,15 +49,15 @@ public class NearestN {
         // devolver ordenado por distância crescente
         return heap.stream()
                 .sorted(Comparator.comparingDouble(sd -> sd.distance))
-                .map(sd -> sd.station)
+                .map(sd -> sd.europeanStation)
                 .toList();
     }
 
     private static class StationDistance {
-        final Station station;
+        final EuropeanStation europeanStation;
         final double distance;
-        StationDistance(Station s, double d) {
-            station = s; distance = d;
+        StationDistance(EuropeanStation s, double d) {
+            europeanStation = s; distance = d;
         }
     }
 
@@ -78,7 +77,7 @@ public class NearestN {
         double targetCoord = splitByLat ? target.latitude() : target.longitude();
 
         // 1 — bucket
-        for (Station st : node.getStations()) {
+        for (EuropeanStation st : node.getStations()) {
 
             if (!passesFilters(st, isCityFilter, isMainFilter, countryFilter, timezoneFilter)) {
                 continue;
@@ -110,7 +109,7 @@ public class NearestN {
         }
     }
 
-    private boolean passesFilters(Station s,
+    private boolean passesFilters(EuropeanStation s,
                                   Boolean isCity,
                                   Boolean isMain,
                                   String country,
