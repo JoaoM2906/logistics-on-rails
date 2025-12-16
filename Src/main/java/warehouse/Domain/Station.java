@@ -23,14 +23,7 @@ public class Station {
    * <p>
    * Order and types exactly match StationCsvMapper output.
    */
-  public Station(
-      int id,
-      String name,
-      double latitude,
-      double longitude,
-      double coordX,
-      double coordY) {
-
+  public Station(int id, String name, double latitude, double longitude, double coordX, double coordY) {
     this.id = id;
     this.name = name;
     this.latitude = latitude;
@@ -38,6 +31,7 @@ public class Station {
     this.coordX = coordX;
     this.coordY = coordY;
   }
+
 
   // --- Getters ---
 

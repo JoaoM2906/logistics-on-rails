@@ -61,8 +61,16 @@ public class MatrixGraph<V,E> extends CommonGraph<V,E> {
 
     @Override
     public Collection<Edge<V, E>> edges() {
-        
-        throw new UnsupportedOperationException("Not supported yet.");
+        ArrayList<Edge<V, E>> list = new ArrayList<>();
+        // Percorrer a matriz toda à procura de arestas
+        for (int i = 0; i < numVerts; i++) {
+            for (int j = 0; j < numVerts; j++) {
+                if (edgeMatrix[i][j] != null) {
+                    list.add(edgeMatrix[i][j]);
+                }
+            }
+        }
+        return list;
     }
 
     @Override
