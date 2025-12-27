@@ -90,11 +90,60 @@ public class Algorithms {
     private static <V, E> void shortestPathDijkstra(Graph<V, E> g, V vOrig,
                                                     Comparator<E> ce, BinaryOperator<E> sum, E zero,
                                                     boolean[] visited, V [] pathKeys, E [] dist) {
-        
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
 
-   
+            int n = g.numVertices();
+
+            for (int i = 0; i < n; i++) {
+                visited[i] = false;
+                dist[i] = null;      // null means "infinite / unreachable"
+                pathKeys[i] = null;
+            }
+
+            int vOrigKey = g.key(vOrig);
+            if (vOrigKey == -1) return;
+
+            dist[vOrigKey] = zero;
+
+            while (true) {
+                // pick the unvisited vertex with the smallest distance
+                int vKey = -1;
+                E minDist = null;
+
+                for (int i = 0; i < n; i++) {
+                    if (!visited[i] && dist[i] != null) {
+                        if (minDist == null || ce.compare(dist[i], minDist) < 0) {
+                            minDist = dist[i];
+                            vKey = i;
+                        }
+                    }
+                }
+
+                if (vKey == -1) break; // no more reachable vertices
+
+                visited[vKey] = true;
+                V v = g.vertex(vKey);
+
+                // relax outgoing edges
+                for (Edge<V, E> e : g.outgoingEdges(v)) {
+                    V w = e.getVDest();
+                    int wKey = g.key(w);
+
+                    if (wKey == -1 || visited[wKey]) continue;
+
+                    E cand = sum.apply(dist[vKey], e.getWeight());
+
+                    if (dist[wKey] == null || ce.compare(cand, dist[wKey]) < 0) {
+                        dist[wKey] = cand;
+                        pathKeys[wKey] = v;
+                    }
+                }
+            }
+        }
+
+
+
+
+
     /** Shortest-path between two vertices
      *
      * @param g graph
@@ -107,11 +156,33 @@ public class Algorithms {
      * @return if vertices exist in the graph and are connected, true, false otherwise
      */
     public static <V, E> E shortestPath(Graph<V, E> g, V vOrig, V vDest,
-                                        Comparator<E> ce, BinaryOperator<E> sum, E zero,
-                                        LinkedList<V> shortPath) {
+        Comparator<E> ce, BinaryOperator<E> sum, E zero,
+        LinkedList<V> shortPath) {
 
-        throw new UnsupportedOperationException("Not supported yet.");
+        if (shortPath == null) throw new IllegalArgumentException("shortPath list must not be null");
+        shortPath.clear();
+
+        if (g == null || vOrig == null || vDest == null) return null;
+        if (!g.validVertex(vOrig) || !g.validVertex(vDest)) return null;
+
+        int n = g.numVertices();
+        boolean[] visited = new boolean[n];
+
+        @SuppressWarnings("unchecked")
+        V[] pathKeys = (V[]) new Object[n];
+
+        @SuppressWarnings("unchecked")
+        E[] dist = (E[]) new Object[n];
+
+        shortestPathDijkstra(g, vOrig, ce, sum, zero, visited, pathKeys, dist);
+
+        int vDestKey = g.key(vDest);
+        if (vDestKey == -1 || dist[vDestKey] == null) return null;
+
+        getPath(g, vOrig, vDest, pathKeys, shortPath);
+        return dist[vDestKey];
     }
+
 
     /** Shortest-path between a vertex and all other vertices
      *
@@ -125,11 +196,44 @@ public class Algorithms {
      * @return if vOrig exists in the graph true, false otherwise
      */
     public static <V, E> boolean shortestPaths(Graph<V, E> g, V vOrig,
-                                               Comparator<E> ce, BinaryOperator<E> sum, E zero,
-                                               ArrayList<LinkedList<V>> paths, ArrayList<E> dists) {
+        Comparator<E> ce, BinaryOperator<E> sum, E zero,
+        ArrayList<LinkedList<V>> paths, ArrayList<E> dists) {
 
-        throw new UnsupportedOperationException("Not supported yet.");
+        if (paths == null || dists == null) throw new IllegalArgumentException("paths and dists must not be null");
+        paths.clear();
+        dists.clear();
+
+        if (g == null || vOrig == null) return false;
+        if (!g.validVertex(vOrig)) return false;
+
+        int n = g.numVertices();
+        boolean[] visited = new boolean[n];
+
+        @SuppressWarnings("unchecked")
+        V[] pathKeys = (V[]) new Object[n];
+
+        @SuppressWarnings("unchecked")
+        E[] dist = (E[]) new Object[n];
+
+        shortestPathDijkstra(g, vOrig, ce, sum, zero, visited, pathKeys, dist);
+
+        for (V vDest : g.vertices()) {
+            int vKey = g.key(vDest);
+
+            if (vKey != -1 && dist[vKey] != null) {
+                LinkedList<V> path = new LinkedList<>();
+                getPath(g, vOrig, vDest, pathKeys, path);
+
+                if (!path.isEmpty()) {
+                    paths.add(path);
+                    dists.add(dist[vKey]);
+                }
+            }
+        }
+
+        return true;
     }
+
 
     /**
      * Extracts from pathKeys the minimum path between voInf and vdInf
@@ -142,10 +246,30 @@ public class Algorithms {
      * @param path     stack with the minimum path (correct order)
      */
     private static <V, E> void getPath(Graph<V, E> g, V vOrig, V vDest,
-                                       V [] pathKeys, LinkedList<V> path) {
+        V[] pathKeys, LinkedList<V> path) {
 
-        throw new UnsupportedOperationException("Not supported yet.");
+        path.clear();
+
+        if (vOrig == null || vDest == null) return;
+        if (!g.validVertex(vOrig) || !g.validVertex(vDest)) return;
+
+        V current = vDest;
+        path.addFirst(current);
+
+        while (!current.equals(vOrig)) {
+            int key = g.key(current);
+            V prev = pathKeys[key];
+
+            if (prev == null) {          // no path
+                path.clear();
+                return;
+            }
+
+            current = prev;
+            path.addFirst(current);
+        }
     }
+
 
     /** Calculates the minimum distance graph using Floyd-Warshall
      * 
