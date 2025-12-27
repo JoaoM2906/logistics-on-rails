@@ -33,8 +33,11 @@ public class MapGraph<V, E> extends CommonGraph<V, E> {
 
     @Override
     public Collection<V> adjVertices(V vert) {
-        
-        throw new UnsupportedOperationException("Not supported yet.");
+
+        if (!validVertex(vert))
+            return null;
+
+        return mapVertices.get(vert).getAllAdjVerts();
     }
 
     @Override
@@ -103,11 +106,17 @@ public class MapGraph<V, E> extends CommonGraph<V, E> {
         return mv.getAllOutEdges();
     }
 
-    @Override
-    public Collection<Edge<V, E>> incomingEdges(V vert) {
+ @Override
+public Collection<Edge<V, E>> incomingEdges(V vert) {
+    if (!validVertex(vert)) return null;
 
-        throw new UnsupportedOperationException("Not supported yet.");
+    List<Edge<V, E>> in = new ArrayList<>();
+    for (V u : mapVertices.keySet()) {
+        Edge<V, E> e = edge(u, vert);
+        if (e != null) in.add(e);
     }
+    return in;
+}
 
     @Override
     public boolean addVertex(V vert) {
@@ -144,7 +153,7 @@ public class MapGraph<V, E> extends CommonGraph<V, E> {
         mvo.addAdjVert(mvd.getElement(), newEdge);
         numEdges++;
 
-        //if graph is not direct insert other edge in the opposite direction 
+        //if graph is not direct insert other edge in the opposite direction
         if (!isDirected)
             // if vDest different vOrig
             if (edge(vDest, vOrig) == null) {
