@@ -1132,14 +1132,25 @@ INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling
 VALUES (3, 12,   3563080);
 
 
-INSERT INTO Building (id, facility_id, name)
-VALUES (1, 4, 'warehouse');
+INSERT INTO Building_Type (id, type_name)
+VALUES (1, 'warehouse');
 
-INSERT INTO Building (id, facility_id, name)
-VALUES (2, 22, 'refrigerated area');
+INSERT INTO Building_Type (id, type_name)
+VALUES (2, 'refrigerated area');
 
-INSERT INTO Building (id, facility_id, name)
-VALUES (3, 45, 'grain silo');
+INSERT INTO Building (id, type_name)
+VALUES (3,  'grain silo');
+
+
+
+INSERT INTO Building (id, facility_id, building_type_id)
+VALUES (1, 4, 3);
+
+INSERT INTO Building (id, facility_id, building_type_id)
+VALUES (2, 22, 2);
+
+INSERT INTO Building (id, facility_id, building_type_id)
+VALUES (3, 45, 1);
 
 
 
