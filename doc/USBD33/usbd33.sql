@@ -1,50 +1,74 @@
-CREATE OR REPLACE TRIGGER trg_check_train_weight
-BEFORE INSERT OR UPDATE ON Freight
-                            FOR EACH ROW
+CREATE OR REPLACE TRIGGER trg_check_train_length
+BEFORE INSERT OR UPDATE ON Train_Composition_Item
+FOR EACH ROW
 DECLARE
--- Variable to store the route's maximum capacity (the bottleneck)
-v_max_allowed_weight NUMBER;
+    v_train_max_len     NUMBER;
+    v_current_total_len NUMBER := 0;
+    v_new_item_len      NUMBER := 0;
+    v_train_id          NUMBER;
 
-    -- Custom exceptions for business rules
-    ex_weight_exceeded EXCEPTION;
-    ex_no_capacity_defined EXCEPTION;
+    -- Custom exception for business logic
+    e_length_exceeded   EXCEPTION;
 BEGIN
-    -- 1. Search for the minimum 'max_weight' allowed in the segments of the train's route
-SELECT MIN(ls.max_weight)
-INTO v_max_allowed_weight
-FROM Line_Segment ls
-         JOIN RailLine rl ON ls.rail_line_id = rl.id
-         JOIN Train t ON t.route_id = rl.id
-WHERE t.id = :NEW.train_id;
+    -- 1. Get the train and its maximum length
+    -- Traverse: "Train_Composition_Item" -> "Train_Composition" -> "Train"
+    SELECT t.id, t.maximum_lenght
+    INTO v_train_id, v_train_max_len
+    FROM Train t
+    JOIN Train_Composition tc ON t.id = tc.train_id
+    WHERE tc.id = :NEW.train_composition_id;
 
--- 2. Validation Logic
--- Check if a limit was found (data integrity)
-IF v_max_allowed_weight IS NULL THEN
-        RAISE ex_no_capacity_defined;
-END IF;
+    -- If the train has no defined limit, skip validation
+    IF v_train_max_len IS NULL THEN
+        RETURN;
+    END IF;
 
-    -- Check if the weight exceeds the line capacity (business rule)
-    IF :NEW.total_weight > v_max_allowed_weight THEN
-        RAISE ex_weight_exceeded;
-END IF;
+    -- 2. Calculate the length of the NEW ITEM being inserted/updated
+    -- Use NVL: If Wagon length is null, use Locomotive length.
+    SELECT NVL(wm.length, lm.length)
+    INTO v_new_item_len
+    FROM Rolling_Stock rs
+    LEFT JOIN Wagon w ON rs.id = w.rolling_stock_id
+    LEFT JOIN Wagon_Model wm ON w.wagon_model_id = wm.id
+    LEFT JOIN Locomotive l ON rs.id = l.rolling_stock_id
+    LEFT JOIN Locomotive_Model lm ON l.locomotive_model_id = lm.id
+    WHERE rs.id = :NEW.rolling_stock_id;
+
+    -- 3. Calculate CURRENT train length (Sum of existing items in DB)
+    SELECT NVL(SUM(NVL(wm.length, lm.length)), 0)
+    INTO v_current_total_len
+    FROM Train_Composition_Item tci
+    JOIN Rolling_Stock rs ON tci.rolling_stock_id = rs.id
+    LEFT JOIN Wagon w ON rs.id = w.rolling_stock_id
+    LEFT JOIN Wagon_Model wm ON w.wagon_model_id = wm.id
+    LEFT JOIN Locomotive l ON rs.id = l.rolling_stock_id
+    LEFT JOIN Locomotive_Model lm ON l.locomotive_model_id = lm.id
+    WHERE tci.train_composition_id = :NEW.train_composition_id
+        -- If updating, exclude the old record to avoid double counting
+        AND (:OLD.id IS NULL OR tci.id != :OLD.id);
+
+    -- 4. Final Validation: Existing total + New item > Max Allowed?
+    IF (v_current_total_len + v_new_item_len) > v_train_max_len THEN
+        RAISE e_length_exceeded;
+    END IF;
 
 EXCEPTION
-    -- 3. Exception Handling (As required by course standards)
-    WHEN ex_weight_exceeded THEN
-        RAISE_APPLICATION_ERROR(-20001, 'Business Rule Violation: Freight weight (' || :NEW.total_weight ||
-        ') exceeds the route capacity (' || v_max_allowed_weight || ').');
+    -- Handle business logic exception
+    WHEN e_length_exceeded THEN
+        RAISE_APPLICATION_ERROR(-20001,
+            'Train length limit exceeded. Limit: ' || v_train_max_len ||
+            '. Current: ' || v_current_total_len ||
+            '. Adding: ' || v_new_item_len);
 
-    WHEN ex_no_capacity_defined THEN
-        RAISE_APPLICATION_ERROR(-20002, 'Infrastructure Error: The train route does not have weight limits defined.');
-
+    -- If data not found (e.g., invalid IDs), raise error
     WHEN NO_DATA_FOUND THEN
-        RAISE_APPLICATION_ERROR(-20003, 'Data Error: Train ID ' || :NEW.train_id || ' not found.');
+        RAISE_APPLICATION_ERROR(-20002, 'Data Integrity Error: Related Train or Rolling Stock not found.');
 
+    -- Any other unexpected error
     WHEN OTHERS THEN
-        RAISE_APPLICATION_ERROR(-20000, 'Unexpected Error in Trigger: ' || SQLERRM);
+        RAISE_APPLICATION_ERROR(-20000, 'Unexpected Error: ' || SQLERRM);
 END;
 /
-
 
 
 -----------------ANONYMOUS BLOCKS-------------------------
@@ -53,18 +77,23 @@ END;
 SET SERVEROUTPUT ON;
 
 DECLARE
-    -- Using an existing Train ID from your database setup
-    v_train_id Train.id%TYPE := 5421;
+    v_comp_id NUMBER;
+    v_rs_small_id NUMBER; -- ID of a small wagon
 BEGIN
-    DBMS_OUTPUT.PUT_LINE('--- Test 1: Happy Path (Valid Weight) ---');
+    DBMS_OUTPUT.PUT_LINE('=== TEST 1: Valid Insertion (Happy Path) ===');
 
-    -- Inserting a freight with 500kg, which is well below the 8000kg limit of this line
-    INSERT INTO Freight (id, train_id, operator_company_id, start_facility_id, end_facility_id, total_weight, description, starting_date)
-    VALUES (9001, v_train_id, 2, 50, 12, 500, 'Normal Freight Load', TO_DATE('2025-10-10', 'YYYY-MM-DD'));
+    -- 1. SETUP: Retrieve an existing composition ID and wagon
+    -- (Replace IDs '1' and '985' with existing IDs in your tables)
+    v_comp_id := 1;
+    v_rs_small_id := 985; -- Assumes it is a small wagon
 
-    DBMS_OUTPUT.PUT_LINE('SUCCESS: The freight was correctly inserted.');
+    -- 2. ATTEMPT: Insert a wagon
+    INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
+    VALUES (v_comp_id, 10, v_rs_small_id);
 
-    -- Important: Rollback to keep the database clean and ready for the next test
+    DBMS_OUTPUT.PUT_LINE('SUCCESS: Item inserted as it respects the limit.');
+
+    -- 3. CLEANUP
     ROLLBACK;
 EXCEPTION
     WHEN OTHERS THEN
@@ -73,68 +102,44 @@ EXCEPTION
 END;
 /
 
---SAD PATH(Weight Exceeded)----------------------------------------------
+--SAD PATH--------------------------------------------------------
 
 SET SERVEROUTPUT ON;
 
 DECLARE
-    -- Using an existing Train ID from your database setup
-    v_train_id Train.id%TYPE := 5421;
+    v_comp_id NUMBER;
+    v_train_id NUMBER;
+    v_rs_id NUMBER;
 BEGIN
-    DBMS_OUTPUT.PUT_LINE('--- Test 2: Sad Path (Weight Exceeded) ---');
+    DBMS_OUTPUT.PUT_LINE('=== TEST 2: Exceed Limit (Sad Path) ===');
 
-    -- Attempting to insert a massive weight (99,999) which is impossible for any line
-    INSERT INTO Freight (id, train_id, operator_company_id, start_facility_id, end_facility_id, total_weight, description, starting_date)
-    VALUES (9002, v_train_id, 2, 50, 12, 99999, 'Testing Excess Weight', TO_DATE('2025-10-10', 'YYYY-MM-DD'));
+    -- 1. SETUP
+    v_comp_id := 1;       -- ID of an existing composition
+    v_train_id := 5421;   -- ID of the train associated with this composition
+    v_rs_id := 1325;      -- ID of any wagon
 
-    -- If the code reaches this line, it means the trigger FAILED to block the insert
-    DBMS_OUTPUT.PUT_LINE('FAILURE: The trigger allowed the overweight freight to be registered!');
-    ROLLBACK;
+    -- TRICK: Change train limit to ZERO to ensure failure
+    UPDATE Train SET maximum_lenght = 0 WHERE id = v_train_id;
 
-EXCEPTION
-    WHEN OTHERS THEN
-        -- Check if the error returned is our custom Business Rule error (-20001)
-        IF SQLCODE = -20001 THEN
-            DBMS_OUTPUT.PUT_LINE('SUCCESS: The trigger correctly blocked the overweight freight.');
-            DBMS_OUTPUT.PUT_LINE('Error Message Received: ' || SQLERRM);
-    ELSE
-            -- In case of any other unexpected error
-            DBMS_OUTPUT.PUT_LINE('UNEXPECTED ERROR: ' || SQLERRM);
-    END IF;
+    -- 2. ATTEMPT: Try to insert (must fail because limit is 0)
+    BEGIN
+        INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
+        VALUES (v_comp_id, 99, v_rs_id);
 
-        -- Always rollback to keep the database clean
-    ROLLBACK;
-END;
-/
+        -- If it reaches here, the trigger failed
+        DBMS_OUTPUT.PUT_LINE('FAILURE: Trigger allowed insertion with 0 limit!');
+    EXCEPTION
+        WHEN OTHERS THEN
+            -- Check if it was our specific error (-20001)
+            IF SQLCODE = -20001 THEN
+                DBMS_OUTPUT.PUT_LINE('SUCCESS: Trigger blocked correctly.');
+                DBMS_OUTPUT.PUT_LINE('Message: ' || SQLERRM);
+            ELSE
+                DBMS_OUTPUT.PUT_LINE('UNEXPECTED ERROR: ' || SQLERRM);
+            END IF;
+    END;
 
---SAD PATH(Data Integrity - Invalid Train ID)----------------------------------------------
-
-DECLARE
-    -- Using a non-existent Train ID to force an integrity error
-    v_invalid_train_id Train.id%TYPE := 9999;
-BEGIN
-    DBMS_OUTPUT.PUT_LINE('--- Test 3: Sad Path (Invalid Train ID) ---');
-
-    -- Attempting to insert freight for a train that does not exist
-    INSERT INTO Freight (id, train_id, operator_company_id, start_facility_id, end_facility_id, total_weight, description, starting_date)
-    VALUES (9003, v_invalid_train_id, 2, 50, 12, 100, 'Testing Invalid ID', TO_DATE('2025-10-10', 'YYYY-MM-DD'));
-
-    -- If the code reaches this line, it means the trigger failed to catch the missing data
-    DBMS_OUTPUT.PUT_LINE('FAILURE: The trigger allowed an insert for a non-existent train!');
-    ROLLBACK;
-
-EXCEPTION
-    WHEN OTHERS THEN
-        -- Check if the error returned is one of our data integrity errors (-20002 or -20003)
-        IF SQLCODE IN (-20002, -20003) THEN
-            DBMS_OUTPUT.PUT_LINE('SUCCESS: The trigger correctly identified the missing train/infrastructure data.');
-            DBMS_OUTPUT.PUT_LINE('Error Message Received: ' || SQLERRM);
-    ELSE
-            -- In case of any other unexpected database error
-            DBMS_OUTPUT.PUT_LINE('UNEXPECTED ERROR: ' || SQLERRM);
-    END IF;
-
-        -- Always rollback to keep the database clean
+    -- 3. CLEANUP (Undo limit UPDATE and INSERT if it had passed)
     ROLLBACK;
 END;
 /
