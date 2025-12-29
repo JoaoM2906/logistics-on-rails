@@ -10,6 +10,8 @@ import transport.ui.views.DashboardView;
 import transport.ui.views.MainMenuView;
 import transport.ui.views.SimulationView;
 import transport.ui.views.TrainDispatchView;
+import transport.ui.views.RoutePlannerView;
+
 
 /**
  * Manages which screen (view) is visible in the center of the app.
@@ -61,4 +63,10 @@ public class ScreenManager {
         TrainDispatchView view = new TrainDispatchView(appService);
         contentRoot.setCenter(view.getRoot());
     }
+
+    public void showRoutePlanner() {
+        RoutePlannerView view = new RoutePlannerView(appService, this);
+        contentRoot.setCenter(view.getRoot());
+    }
+
 }

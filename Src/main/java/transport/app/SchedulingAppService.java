@@ -20,6 +20,11 @@ import transport.domain.infrastructure.RailLine;
 import transport.domain.memory.MemoryDb;
 import transport.domain.operations.Route;
 import transport.domain.operations.Train;
+import transport.domain.operations.Freight;
+import transport.domain.operations.RouteStop;
+import transport.domain.operations.RouteStopKind;
+import transport.app.routeplanner.RoutePlan;
+import transport.app.routeplanner.RoutePlannerService;
 
 /**
  * Application service (façade) used by the UI.
@@ -37,6 +42,8 @@ public class SchedulingAppService {
     private final MemoryDb db;
     private final TimetableService timetableService;
     private final TrafficSimulator trafficSimulator;
+    private final RoutePlannerService routePlannerService;
+
 
     // --- state of last simulation (for dashboard) ---
     private ConflictResolutionResult lastSimulationResult;
@@ -57,6 +64,7 @@ public class SchedulingAppService {
         this.db = db;
         this.timetableService = timetableService;
         this.trafficSimulator = trafficSimulator;
+        this.routePlannerService = new RoutePlannerService(db);
     }
 
     // ---------------------------------------------------------------------------
@@ -70,6 +78,39 @@ public class SchedulingAppService {
     public List<Route> listAllRoutes() {
         return new ArrayList<Route>(db.findAllRoutes());
     }
+    public List<Freight> listAllFreights() {
+        return new ArrayList<Freight>(db.findAllFreights());
+    }
+
+    public List<RouteStop> listRouteStopsByRouteId(long routeId) {
+        // Prefer scheduled stops if available; fall back to any stop.
+        List<RouteStop> all = db.findRouteStopsByRouteId(routeId);
+        List<RouteStop> scheduled = new ArrayList<RouteStop>();
+        for (RouteStop rs : all) {
+            if (rs.getKind() == RouteStopKind.SCHEDULED) {
+                scheduled.add(rs);
+            }
+        }
+        if (!scheduled.isEmpty()) {
+            return scheduled;
+        }
+        return all;
+    }
+
+    /**
+     * Builds the Route Planner (USLP08) plan: sequence of stations + load/unload actions.
+     */
+    public RoutePlan buildRoutePlan(Route route, List<Freight> freights) {
+        return routePlannerService.buildPlan(route, freights);
+    }
+
+    /**
+     * Assigns the given route to the trains associated with the selected freights.
+     */
+    public void assignRouteToFreights(Route route, List<Freight> freights) {
+        routePlannerService.assignRouteToFreights(route, freights);
+    }
+
 
     // ---------------------------------------------------------------------------
     // Traffic simulation
