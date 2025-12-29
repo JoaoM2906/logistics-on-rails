@@ -218,7 +218,7 @@ VALUES (50, 1, 'Leixões','Avenida Dr. Antunes Guimarães', 41.19205, -8.68494);
 
 
 INSERT INTO Locomotive_Type (id, name)
-VALUES (1, 'eletric');
+VALUES (1, 'electric');
 
 INSERT INTO Locomotive_Type (id, name)
 VALUES (2, 'diesel');
@@ -244,7 +244,7 @@ VALUES (2, 4882);
 
 
 
-INSERT INTO Eletric_Locomotive_Model ( locomotive_model_id, voltage, frequency)
+INSERT INTO Electric_Locomotive_Model ( locomotive_model_id, voltage, frequency)
 VALUES ( 1, 25, 50);
 
 

@@ -53,6 +53,7 @@ BEGIN
 
     -- 5. GENERATE NEW ID (Without Sequences)
     -- "Get the maximum existing ID. If none exists (NULL), assume 0. Add 1."
+    -- Matches Slide 22 logic (NVL)
     SELECT NVL(MAX(id), 0) + 1
     INTO v_new_id
     FROM Facility;
@@ -65,7 +66,7 @@ BEGIN
     RETURN v_new_id;
 
 EXCEPTION
-    -- Custom Error Handling
+    -- Custom Error Handling (-20000 to -20999 range as per Slide 10)
     WHEN e_duplicate THEN
         RAISE_APPLICATION_ERROR(-20001, 'Facility already exists: ' || v_clean_name);
 
@@ -76,9 +77,9 @@ EXCEPTION
         RAISE_APPLICATION_ERROR(-20003, 'Facility Name and Type cannot be null.');
 
     -- Generic Handling (Safety Net)
+    -- Updated to match Slide 17 format strictly
     WHEN OTHERS THEN
-        -- Use SQLERRM to know the actual technical error if something unexpected happens
-        RAISE_APPLICATION_ERROR(-20000, 'Unexpected Error: ' || SQLERRM);
+        RAISE_APPLICATION_ERROR(-20000, SQLCODE || ':' || SQLERRM);
 END;
 /
 
@@ -99,7 +100,7 @@ BEGIN
     -- ======================================================
     DBMS_OUTPUT.PUT_LINE('1. Valid Insertion Test...');
 
-    -- Assuming Facility Type ID 1 exists (Station). If not, change to an existing one.
+    -- Assuming Facility Type ID 1 exists (Station).
     v_generated_id := fncRegisterFacility(1, v_test_name, 'Street X', '41.0', '-8.0');
 
     DBMS_OUTPUT.PUT_LINE('   SUCCESS! Facility created with ID: ' || v_generated_id);
@@ -119,9 +120,10 @@ BEGIN
             -- Check if it caught our -20001 error
             IF SQLCODE = -20001 THEN
                 DBMS_OUTPUT.PUT_LINE('   SUCCESS! Error detected correctly.');
-                DBMS_OUTPUT.PUT_LINE('   Message: ' || SQLERRM);
+                -- Matching Slide 17 format for output log as well
+                DBMS_OUTPUT.PUT_LINE('   Error: ' || SQLCODE || ':' || SQLERRM);
             ELSE
-                DBMS_OUTPUT.PUT_LINE('   UNEXPECTED ERROR: ' || SQLERRM);
+                DBMS_OUTPUT.PUT_LINE('   UNEXPECTED ERROR: ' || SQLCODE || ':' || SQLERRM);
             END IF;
     END;
     DBMS_OUTPUT.PUT_LINE('----------------------------------------');
@@ -139,9 +141,9 @@ BEGIN
         WHEN OTHERS THEN
             IF SQLCODE = -20002 THEN
                 DBMS_OUTPUT.PUT_LINE('   SUCCESS! Invalid type rejected.');
-                DBMS_OUTPUT.PUT_LINE('   Message: ' || SQLERRM);
+                DBMS_OUTPUT.PUT_LINE('   Error: ' || SQLCODE || ':' || SQLERRM);
             ELSE
-                DBMS_OUTPUT.PUT_LINE('   UNEXPECTED ERROR: ' || SQLERRM);
+                DBMS_OUTPUT.PUT_LINE('   UNEXPECTED ERROR: ' || SQLCODE || ':' || SQLERRM);
             END IF;
     END;
 
