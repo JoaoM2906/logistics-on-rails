@@ -67,7 +67,11 @@ public class RailSchedulerApp extends Application {
         MenuItem dispatchItem = new MenuItem("Train Dispatch");
         dispatchItem.setOnAction(e -> screenManager.showTrainDispatch());
 
-        appMenu.getItems().addAll(homeItem, dashboardItem, simulationItem, dispatchItem);
+        MenuItem routePlannerItem = new MenuItem("Route Planner (USLP08)");
+        routePlannerItem.setOnAction(e -> screenManager.showRoutePlanner());
+
+
+        appMenu.getItems().addAll(homeItem, dashboardItem, simulationItem, dispatchItem, routePlannerItem);
 
         // --- File ---
         Menu fileMenu = new Menu("File");

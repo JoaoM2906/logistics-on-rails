@@ -125,7 +125,14 @@ public class MainMenuView {
         );
         exitBtn.setOnAction(e -> Platform.exit());
 
-        leftCol.getChildren().addAll(dashboardBtn, simulationBtn);
+        Button routePlannerBtn = createBeigeButton(
+                "Route Planner",
+                "Define/assign routes to pending freights (USLP08)"
+        );
+        routePlannerBtn.setOnAction(e -> screenManager.showRoutePlanner());
+
+
+        leftCol.getChildren().addAll(dashboardBtn, simulationBtn, routePlannerBtn);
         rightCol.getChildren().addAll(dispatchBtn, exitBtn);
 
         columns.getChildren().addAll(leftCol, rightCol);
