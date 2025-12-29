@@ -119,74 +119,75 @@ VALUES (3, 'Freight Yard');
 
 
 
-INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (1, 1, 'São Romão', 'Rua D. Afonso Henriques', '41.27896 ', '-8.55266 ');
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (2, 1, 'Tamel', 'Rua de São Martinho', '41.60895 ', '-8.63475 ');
+VALUES (1, 1, 'São Romão', 'Rua D. Afonso Henriques', 41.27896, -8.55266 );
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (3, 1, 'Senhora das Dores', 'Mosteirô', '41.33599 ', '-8.55771 ');
+VALUES (2, 1, 'Tamel', 'Rua de São Martinho', 41.60895, -8.63475);
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (4, 1, 'Lousado', 'Largo da Estação', '41.35095 ', '-8.52649 ');
+VALUES (3, 1, 'Senhora das Dores', 'Mosteirô', 41.33599 , -8.55771);
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (5, 2, 'Porto Campanhã','Rua da Estação', '41.15083 ', '-8.58556 ');
+VALUES (4, 1, 'Lousado', 'Largo da Estação', 41.35095 , -8.52649);
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (6, 1, 'Leandro', 'Apeadeiro de Leandro', '41.24375 ', '-8.55671 ');
+VALUES (5, 2, 'Porto Campanhã','Rua da Estação', 41.15083, -8.58556);
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (7, 2, 'Porto São Bento', 'Praça de Almeida Garrett', '41.14490 ', '-8.61083 ');
+VALUES (6, 1, 'Leandro', 'Apeadeiro de Leandro', 41.24375 , -8.55671);
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (8, 1, 'Barcelos', 'Largo Marechal Gomes da Costa', '41.545 ', '-8.615 ');
+VALUES (7, 2, 'Porto São Bento', 'Praça de Almeida Garrett', 41.14490 , -8.61083);
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (9, 1, 'Vila Nova da Cerveira','Rua da estação', '41.93611 ', '-8.74833 ');
+VALUES (8, 1, 'Barcelos', 'Largo Marechal Gomes da Costa', 41.545 , -8.615);
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (10, 1, 'Midões','Travessa da estação Midoes', '41.46477 ', '-8.54605 ');
+VALUES (9, 1, 'Vila Nova da Cerveira','Rua da estação', 41.93611 , -8.74833);
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (11, 2, 'Valença', 'Avenida do Colégio Português', '41.382 ', '-8.726 ');
+VALUES (10, 1, 'Midões','Travessa da estação Midoes', 41.46477 , -8.54605);
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (12, 1, 'Darque','Rua da Estação', '41.680195 ', '-8.781742 ');
+VALUES (11, 2, 'Valença', 'Avenida do Colégio Português', 41.382 , -8.726);
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (13, 1, 'Contumil', 'Rua das Linhas de Torres', '41.16583 ', '-8.57861 ');
+VALUES (12, 1, 'Darque','Rua da Estação', 41.680195 , -8.781742);
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (14, 3, 'Ermesinde','Rua Rodrigues de Freitas', '41.219 ', '-8.531 ');
+VALUES (13, 1, 'Contumil', 'Rua das Linhas de Torres', 41.16583 , -8.57861 );
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (15, 1, 'São Frutuoso','Avenida Augusto Ferreira Moutinho Ramos', '41.25905 ', '-8.55815 ');
+VALUES (14, 3, 'Ermesinde','Rua Rodrigues de Freitas', 41.219 , -8.531 );
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (16, 1, 'São Pedro da Torre','Rua de Tras da Estação', '41.990 ', '-8667 ');
+VALUES (15, 1, 'São Frutuoso','Avenida Augusto Ferreira Moutinho Ramos', 41.25905 , -8.55815);
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (17, 1, 'Viana do Castelo','Rua Gen. Humberto Delgado', '41.69519 ', '-8.83133 ');
+VALUES (16, 1, 'São Pedro da Torre','Rua de Tras da Estação', 41.990 , -8.667 );
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (18, 1, 'Famalicão','Rua da Estação', '41.416 ', '-8.510 ');
+VALUES (17, 1, 'Viana do Castelo','Rua Gen. Humberto Delgado', 41.69519 , -8.83133);
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (19, 1, 'Barroselas','Tv. da Esquina', '41.64627 ', '-8.70109 ');
+VALUES (18, 1, 'Famalicão','Rua da Estação', 41.416 , -8.510 );
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (20, 1, 'Nine','Rua Francisco Lima Novais', '41.45543 ', '-8.54605 ');
+VALUES (19, 1, 'Barroselas','Tv. da Esquina', 41.64627 , -8.70109 );
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (21, 1, 'Caminha', 'Av. Saraiva de Carvalho', '41.87401 ', '-8.83453 ');
+VALUES (20, 1, 'Nine','Rua Francisco Lima Novais', 41.45543 , -8.54605 );
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (22, 3, 'Carvalha','Rua das Carreiras', '41.97984 ', '-8.70251 ');
+VALUES (21, 1, 'Caminha', 'Av. Saraiva de Carvalho', 41.87401, -8.83453);
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
-VALUES (23, 1, 'Carreço','Rua da Estação', '41.750408 ', '-8.863376 ');
+VALUES (22, 3, 'Carvalha','Rua das Carreiras', 41.97984 , -8.70251 );
+
+INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
+VALUES (23, 1, 'Carreço','Rua da Estação', 41.750408 , -8.863376);
 
 INSERT INTO Facility (ID, facility_type_id, name, address, latitude, longitude)
 VALUES (30, 1, 'Braga','Rua da Caires', 41.5480, -8.4345);
@@ -257,14 +258,14 @@ VALUES (2, 2, 'Rota do Minho');
 
 
 
-INSERT INTO Train (id, operator_company_id, route_id, current_status, created_at, maximum_lenght)
-VALUES (5421, 2, 1, 'ready',TO_DATE('03-10-2025 09:45:00', 'DD-MM-YYYY HH24:MI:SS'), );
+INSERT INTO Train (id, operator_company_id, route_id, current_status, created_at, maximum_length)
+VALUES (5421, 2, 1, 'ready',TO_DATE('03-10-2025 09:45:00', 'DD-MM-YYYY HH24:MI:SS'), 10000 );
 
-INSERT INTO Train (id, operator_company_id, route_id, current_status , created_at, maximum_lenght)
-VALUES (5435, 2, 2, 'waiting' ,TO_DATE('03-10-2025 18:00:00', 'DD-MM-YYYY HH24:MI:SS'),  );
+INSERT INTO Train (id, operator_company_id, route_id, current_status , created_at, maximum_length)
+VALUES (5435, 2, 2, 'waiting' ,TO_DATE('03-10-2025 18:00:00', 'DD-MM-YYYY HH24:MI:SS'), 10000 );
 
-INSERT INTO Train (id, operator_company_id, route_id, current_status , created_at, maximum_lenght)
-VALUES (5437, 2, 2, 'waiting' ,TO_DATE('06-10-2025 10:00:00', 'DD-MM-YYYY HH24:MI:SS'),  );
+INSERT INTO Train (id, operator_company_id, route_id, current_status , created_at, maximum_length)
+VALUES (5437, 2, 2, 'waiting' ,TO_DATE('06-10-2025 10:00:00', 'DD-MM-YYYY HH24:MI:SS'), 10000 );
 
 
 
@@ -347,28 +348,19 @@ INSERT INTO Rolling_Stock (id, service_year, operator_company_id)
 VALUES (0741006, 1977, 2);
 
 INSERT INTO Rolling_Stock (id, service_year, operator_company_id)
-VALUES (0741007, 1977, 2);
+VALUES (1811010, 1977, 2);
 
 INSERT INTO Rolling_Stock (id, service_year, operator_company_id)
-VALUES (0741008, 1977, 2);
+VALUES (1811011, 1977, 2);
 
 INSERT INTO Rolling_Stock (id, service_year, operator_company_id)
-VALUES (0741009, 1977, 2);
+VALUES (1811012, 1977, 2);
 
 INSERT INTO Rolling_Stock (id, service_year, operator_company_id)
-VALUES (0741010, 1977, 2);
+VALUES (1811013, 1977, 2);
 
 INSERT INTO Rolling_Stock (id, service_year, operator_company_id)
-VALUES (0741011, 1977, 2);
-
-INSERT INTO Rolling_Stock (id, service_year, operator_company_id)
-VALUES (0741012, 1977, 2);
-
-INSERT INTO Rolling_Stock (id, service_year, operator_company_id)
-VALUES (0741013, 1977, 2);
-
-INSERT INTO Rolling_Stock (id, service_year, operator_company_id)
-VALUES (0741014, 1977, 2);
+VALUES (1811014, 1977, 2);
 
 INSERT INTO Rolling_Stock (id, service_year, operator_company_id)
 VALUES (3330001, 2005, 2);
@@ -419,135 +411,135 @@ INSERT INTO Rolling_Stock (id, service_year, operator_company_id)
 VALUES (5036, 2017, 2);
 
 INSERT INTO Rolling_Stock (id, service_year, operator_company_id)
-VALUES (335.001, 2019, 9);
+VALUES (335001, 2019, 9);
 
 INSERT INTO Rolling_Stock (id, service_year, operator_company_id)
-VALUES (335.003, 2019, 9);
+VALUES (335003, 2019, 9);
 
 
 
-INSERT INTO Wagon (rolling_stock_id, wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (3563077,  1104, 3563077,  'water', 327  );
+INSERT INTO Wagon (rolling_stock_id, wagon_model_id, cargo_desc, cargo_weight)
+VALUES (3563077,  1104,   'water', 327  );
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (3563078,  1104, 3563078,  'milk', 350  );
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, cargo_desc, cargo_weight)
+VALUES (3563078,  1104,   'milk', 350  );
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (3563079,   1104, 3563079,  'cookie', 389  );
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,   cargo_desc, cargo_weight)
+VALUES (3563079,   1104,   'cookie', 389  );
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (3563080,   1104, 3563080,  'phone', 130  );
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3563080,   1104,   'phone', 130  );
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (3563081,   1104, 3563081,  'pen', 89  );
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3563081,   1104,   'pen', 89  );
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (3563082,   1104, 3563082,  'book', 101  );
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3563082,   1104,   'book', 101  );
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (3563083,   1104, 3563083, 'wallet', 125  );
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3563083,   1104,  'wallet', 125  );
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (3563084,  1104, 3563084,  'perfum', 200  );
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3563084,  1104,   'perfum', 200  );
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (3563085,   1104, 3563085,  'shoes', 217  );
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3563085,   1104,   'shoes', 217  );
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (3563086,   1104, 3563086,  'jeans', 34 );
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3563086,   1104,   'jeans', 34 );
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (3563087,   1104, 3563087,  'meat', 600 );
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3563087,   1104,   'meat', 600 );
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (3563088,   1104, 3563088,  'lamps', 430 );
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3563088,   1104,   'lamps', 430 );
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (3563089,  1104, 3563089, 'charger', 276);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3563089,  1104,  'charger', 276);
 
-INSERT INTO Wagon (rolling_stock_id, wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (3563090,   1104, 3563090,  'rings', 90);
+INSERT INTO Wagon (rolling_stock_id, wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3563090,   1104,   'rings', 90);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (3563091,   1104, 3563091, 'fish', 560);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,   cargo_desc, cargo_weight)
+VALUES (3563091,   1104,  'fish', 560);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (3563092,   1104, 3563092, 'potato', 430);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3563092,   1104,  'potato', 430);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (0823045,   1245, 0823045,  'eletronics', 401);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (0823045,   1245,  'eletronics', 401);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (0823046,   1245, 0823046,  'windows', 350);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (0823046,   1245,   'windows', 350);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (0823047,   1245, 0823047,  'doors', 270);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (0823047,   1245,   'doors', 270);
 
-INSERT INTO Wagon (rolling_stock_id,   wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (0823048,   1245, 0823048,  'oranges', 290);
+INSERT INTO Wagon (rolling_stock_id,   wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (0823048,   1245,   'oranges', 290);
 
-INSERT INTO Wagon (rolling_stock_id, wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (0741001,   1278, 0741001,  'banana', 305);
+INSERT INTO Wagon (rolling_stock_id, wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (0741001,   1278,   'banana', 305);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (0741002,   1278, 0741002,  'vegetables', 318);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,   cargo_desc, cargo_weight)
+VALUES (0741002,   1278,   'vegetables', 318);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (0741003,  1278, 0741003,  'fridges', 167);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,   cargo_desc, cargo_weight)
+VALUES (0741003,  1278,  'fridges', 167);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (0741004,   1278, 0741004,  'gold', 50);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (0741004,   1278,   'gold', 50);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (0741005,  1278, 0741005,  'medicine', 800);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (0741005,  1278,   'medicine', 800);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (0741006,   1278, 0741006,  'rockets', 489);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (0741006,   1278,   'rockets', 489);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (1811010,   1325, 1811010,  'keys', 400);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,   cargo_desc, cargo_weight)
+VALUES (1811010,   1325,   'keys', 400);
 
-INSERT INTO Wagon (rolling_stock_id,   wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (1811011,   1325, 1811011,  'umbrellas', 256);
+INSERT INTO Wagon (rolling_stock_id,   wagon_model_id,   cargo_desc, cargo_weight)
+VALUES (1811011,   1325,   'umbrellas', 256);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (1811012,  1325, 1811012,  'towel', 300);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,   cargo_desc, cargo_weight)
+VALUES (1811012,  1325,   'towel', 300);
 
-INSERT INTO Wagon (rolling_stock_id, wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (1811013,   1325, 1811013,  'soap', 492);
+INSERT INTO Wagon (rolling_stock_id, wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (1811013,   1325,   'soap', 492);
 
-INSERT INTO Wagon (rolling_stock_id,   wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (1811014,   1325, 1811014,  'bags', 367);
+INSERT INTO Wagon (rolling_stock_id,   wagon_model_id,   cargo_desc, cargo_weight)
+VALUES (1811014,   1325,   'bags', 367);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (3330001,   1325, 3330001,  'toys', 367);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,   cargo_desc, cargo_weight)
+VALUES (3330001,   1325,   'toys', 367);
 
-INSERT INTO Wagon (rolling_stock_id, wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (3330002,   1325, 3330002,  'silver', 367);
+INSERT INTO Wagon (rolling_stock_id, wagon_model_id,   cargo_desc, cargo_weight)
+VALUES (3330002,   1325,  'silver', 367);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (3330003,   1325, 3330003,  'work gloves', 367);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,   cargo_desc, cargo_weight)
+VALUES (3330003,   1325,   'work gloves', 367);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (3330004,  1325, 3330004,  'tarps', 367);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,   cargo_desc, cargo_weight)
+VALUES (3330004,  1325,   'tarps', 367);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (3330005,   1325, 3330005,  'wooden pallets', 367);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3330005,   1325,   'wooden pallets', 367);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (3330006,   1325, 3330006,  'wooden pallets', 367);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3330006,   1325,   'wooden pallets', 367);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (3330007,   1325, 3330007,  'metal hooks', 367);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3330007,   1325,   'metal hooks', 367);
 
-INSERT INTO Wagon (rolling_stock_id,  wagon_model_id, wagon_number, cargo_desc, cargo_weight)
-VALUES (3330008,  1325, 3330008,  'flashlight', 367);
+INSERT INTO Wagon (rolling_stock_id,  wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3330008,  1325,   'flashlight', 367);
 
-INSERT INTO Wagon (rolling_stock_id,   wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (3330009,  1325, 3330009,  'tool box', 367);
+INSERT INTO Wagon (rolling_stock_id,   wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3330009,  1325,   'tool box', 367);
 
-INSERT INTO Wagon (rolling_stock_id, wagon_model_id, wagon_number,  cargo_desc, cargo_weight)
-VALUES (3330010,   1325, 3330010,  'tool box', 367);
+INSERT INTO Wagon (rolling_stock_id, wagon_model_id,  cargo_desc, cargo_weight)
+VALUES (3330010,   1325,   'tool box', 367);
 
 
 
@@ -570,10 +562,10 @@ INSERT INTO Locomotive (rolling_stock_id,locomotive_model_id, name)
 VALUES (5036, 3, 'Marina');
 
 INSERT INTO Locomotive (rolling_stock_id, locomotive_model_id, name)
-VALUES (335.001, 3, NULL);
+VALUES (335001, 3, NULL);
 
 INSERT INTO Locomotive (rolling_stock_id, locomotive_model_id, name)
-VALUES (335.003, 3, NULL);
+VALUES (335003, 3, NULL);
 
 
 
