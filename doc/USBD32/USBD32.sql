@@ -258,14 +258,14 @@ VALUES (2, 2, 'Rota do Minho');
 
 
 
-INSERT INTO Train (id, operator_company_id, route_id, current_status, created_at, maximum_length)
-VALUES (5421, 2, 1, 'ready',TO_DATE('03-10-2025 09:45:00', 'DD-MM-YYYY HH24:MI:SS'), 10000 );
+INSERT INTO Train (id, route_id, current_status, created_at, maximum_length)
+VALUES (5421, 1, 'ready',TO_DATE('03-10-2025 09:45:00', 'DD-MM-YYYY HH24:MI:SS'), 10000 );
 
-INSERT INTO Train (id, operator_company_id, route_id, current_status , created_at, maximum_length)
-VALUES (5435, 2, 2, 'waiting' ,TO_DATE('03-10-2025 18:00:00', 'DD-MM-YYYY HH24:MI:SS'), 10000 );
+INSERT INTO Train (id, route_id, current_status , created_at, maximum_length)
+VALUES (5435, 2, 'waiting' ,TO_DATE('03-10-2025 18:00:00', 'DD-MM-YYYY HH24:MI:SS'), 10000 );
 
-INSERT INTO Train (id, operator_company_id, route_id, current_status , created_at, maximum_length)
-VALUES (5437, 2, 2, 'waiting' ,TO_DATE('06-10-2025 10:00:00', 'DD-MM-YYYY HH24:MI:SS'), 10000 );
+INSERT INTO Train (id, route_id, current_status , created_at, maximum_length)
+VALUES (5437, 2, 'waiting' ,TO_DATE('06-10-2025 10:00:00', 'DD-MM-YYYY HH24:MI:SS'), 10000 );
 
 
 
@@ -569,31 +569,31 @@ VALUES (335003, 3, NULL);
 
 
 
-INSERT INTO Freight (id, train_id, operator_company_id, start_facility_id, end_facility_id,  total_weight, description, starting_date)
+INSERT INTO Freight (id, train_id, operator_company_id, starting_facility_id, end_facility_id,  total_weight, description, starting_date)
 VALUES (2001, 5421,  2, 50, 12,  527, 'simple', TO_DATE('03-10-2025', 'DD-MM-YYYY '));
 
-INSERT INTO Freight (id, train_id, operator_company_id, start_facility_id, end_facility_id, total_weight, description, starting_date)
+INSERT INTO Freight (id, train_id, operator_company_id, starting_facility_id, end_facility_id, total_weight, description, starting_date)
 VALUES (2002, 5421,  2, 13, 11, 400, 'simple', TO_DATE('03-10-2025', 'DD-MM-YYYY' ));
 
-INSERT INTO Freight (id, train_id, operator_company_id, start_facility_id, end_facility_id, total_weight, description, starting_date)
+INSERT INTO Freight (id, train_id, operator_company_id, starting_facility_id, end_facility_id, total_weight, description, starting_date)
 VALUES (2003, 5435,  2, 50, 11, 450, 'simple', TO_DATE('03-10-2025', 'DD-MM-YYYY' ));
 
-INSERT INTO Freight (id, train_id, operator_company_id, start_facility_id, end_facility_id,  total_weight, description, starting_date)
+INSERT INTO Freight (id, train_id, operator_company_id, starting_facility_id, end_facility_id,  total_weight, description, starting_date)
 VALUES (2004, 5435,  2, 50, 21, 470, 'simple', TO_DATE('03-10-2025', 'DD-MM-YYYY' ));
 
-INSERT INTO Freight (id, train_id, operator_company_id, start_facility_id, end_facility_id, total_weight, description, starting_date )
+INSERT INTO Freight (id, train_id, operator_company_id, starting_facility_id, end_facility_id, total_weight, description, starting_date )
 VALUES (2005, 5435,  2, 20, 11, 200, 'simple', TO_DATE('03-10-2025', 'DD-MM-YYYY' ));
 
-INSERT INTO Freight (id, train_id, operator_company_id, start_facility_id,  end_facility_id, total_weight, description, starting_date)
+INSERT INTO Freight (id, train_id, operator_company_id, starting_facility_id,  end_facility_id, total_weight, description, starting_date)
 VALUES (2006, 5435,  2,  12, 50,300, 'simple', TO_DATE('03-10-2025', 'DD-MM-YYYY' ));
 
-INSERT INTO Freight (id, train_id, operator_company_id, start_facility_id, end_facility_id, total_weight, description, starting_date)
+INSERT INTO Freight (id, train_id, operator_company_id, starting_facility_id, end_facility_id, total_weight, description, starting_date)
 VALUES (2007, 5435,  2, 50,5, 390, 'simple', TO_DATE('03-10-2025', 'DD-MM-YYYY' ));
 
-INSERT INTO Freight (id, train_id, operator_company_id, start_facility_id, end_facility_id, total_weight, description, starting_date)
+INSERT INTO Freight (id, train_id, operator_company_id, starting_facility_id, end_facility_id, total_weight, description, starting_date)
 VALUES (2050, 5435,  2, 12, 50,420, 'simple', TO_DATE('06-10-2025', 'DD-MM-YYYY' ));
 
-INSERT INTO Freight (id, train_id, operator_company_id, start_facility_id, end_facility_id,  total_weight, description, starting_date)
+INSERT INTO Freight (id, train_id, operator_company_id, starting_facility_id, end_facility_id,  total_weight, description, starting_date)
 VALUES (2051, 5435,  2,11, 50, 500, 'simple', TO_DATE('06-10-2025', 'DD-MM-YYYY' ));
 
 
@@ -639,7 +639,7 @@ VALUES (9, 16, 11, 1, 1, 'Ramal Torre - Valença');
 INSERT INTO RailLine (id, origin_facility_id, destination_facility_id, owner_company_id, gauge_id, name)
 VALUES (21, 13, 43, 1, 1, 'Ramal Contumil - São Gemil');
 
-INSERT INTO RailLine (id, origin_facility_id, destination_sfacility_id, owner_company_id, gauge_id, name)
+INSERT INTO RailLine (id, origin_facility_id, destination_facility_id, owner_company_id, gauge_id, name)
 VALUES (22, 43, 45, 1, 1, 'Ramal São Gemil - São Mamede de Infesta');
 
 INSERT INTO RailLine (id, origin_facility_id, destination_facility_id, owner_company_id, gauge_id, name)
@@ -650,78 +650,77 @@ VALUES (24, 48, 50, 1, 1, 'Ramal Leça do Balio - Leixões');
 
 
 
-INSERT INTO Line_Segment (id,  track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id,  track_type_id, rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (1,  3,1, 1, 8000, 100, 2618, 1);
 
-INSERT INTO Line_Segment (id, track_type_id, rail_line_id,  eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id, rail_line_id,  electrified, max_weight, max_speed, length, sequence_order)
 VALUES (3,  3, 2, 1, 8000, 100, 2443, 1);
 
-INSERT INTO Line_Segment (id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id,  rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (10,  2, 3, 1, 8000, 100, 29003, 1);
 
-INSERT INTO Line_Segment (id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id, rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (11,  2,3, 1, 8000, 100, 10000, 2);
 
-INSERT INTO Line_Segment (id,  track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id,  track_type_id, rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (15,  2,4, 1, 8000, 100, 5286, 1);
 
-INSERT INTO Line_Segment (id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id, rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (16,  2,4, 1, 8000, 100, 0, 2);
 
-INSERT INTO Line_Segment (id, track_type_id, rail_line_id,eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id, rail_line_id,electrified, max_weight, max_speed, length, sequence_order)
 VALUES (14,  2,5, 1, 8000, 100, 10387, 1);
 
-INSERT INTO Line_Segment (id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id,  rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (12,  2,5, 1, 8000, 100, 12000, 2);
 
-INSERT INTO Line_Segment (id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id, rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (13,  2, 5,1, 6400, 100, 8000, 3);
 
-INSERT INTO Line_Segment (id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id,  rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (20,  2, 6,1, 8000, 100, 6000, 1);
 
-INSERT INTO Line_Segment (id, track_type_id,  rail_line_id,eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id,  rail_line_id,electrified, max_weight, max_speed, length, sequence_order)
 VALUES (18,  1,7, 1, 8000, 100, 6000, 1);
 
-INSERT INTO Line_Segment (id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id,  rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (21,  1, 7,1, 8000, 100, 3000, 2);
 
-INSERT INTO Line_Segment (id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id, rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (22,  1, 7,1, 8000, 100, 15000, 3);
 
-INSERT INTO Line_Segment (id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id, rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (25,  1,8, 1, 8000, 100, 20829, 1);
 
-INSERT INTO Line_Segment (id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id,  rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (26,  1, 9,1, 8000, 100, 4264, 1);
 
-INSERT INTO Line_Segment (id, track_type_id,  rail_line_id,eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id,  rail_line_id,electrified, max_weight, max_speed, length, sequence_order)
 VALUES (30,  2,21, 1, 8000, 100, 3883, 1);
 
-INSERT INTO Line_Segment (id,track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id,track_type_id, rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (31,  2,22, 1, 8000, 100, 1174, 1);
 
-INSERT INTO Line_Segment (id, track_type_id,  rail_line_id,eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id,  rail_line_id,electrified, max_weight, max_speed, length, sequence_order)
 VALUES (32,  2,22, 1, 8000, 100, 2534, 2);
 
-INSERT INTO Line_Segment (id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id,  rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (33,  2, 23,1, 8000, 100, 1566, 1);
 
-INSERT INTO Line_Segment (id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id,  rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (34,  2,23, 1, 8000, 100, 1453, 2);
 
-INSERT INTO Line_Segment (id, track_type_id,  rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id,  rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (35,  2,24,  1, 8100, 100, 3597, 1);
 
-INSERT INTO Line_Segment (id, track_type_id, rail_line_id, eletrified, max_weight, max_speed, length, sequence_order)
+INSERT INTO Line_Segment (id, track_type_id, rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
 VALUES (36,  2,24, 1, 8000, 100, 4334, 2);
 
 
-
-INSERT INTO Siding (line_segment_id, siding_position, siding_lenght)
+INSERT INTO Siding (line_segment_id, siding_position, siding_length)
 VALUES (21, 2000, 864);
 
-INSERT INTO Siding (line_segment_id, siding_position, siding_lenght)
+INSERT INTO Siding (line_segment_id, siding_position, siding_length)
 VALUES (25, 11000, 266);
 
 
@@ -768,94 +767,101 @@ INSERT INTO Gauge_Wagon_Model (gauge_id, wagon_model_id)
 VALUES (1, 1212);
 
 
+-- Freight 2001
+INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
+VALUES (3330001, 2001);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (4, 2001);
+VALUES (3330002, 2001);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (4, 2001);
+VALUES (3330004, 2001);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (4, 2001);
+VALUES (3330005, 2001);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (4, 2001);
+VALUES (3330006, 2001);
+
+-- Freight 2002
+INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
+VALUES (3563089, 2002);
+
+-- Freight 2003
+INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
+VALUES (1811011, 2003);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (4, 2001);
+VALUES (1811012, 2003);
+
+-- Freight 2004
+INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
+VALUES (1811013, 2004);
+
+-- Freight 2005
+INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
+VALUES (3563077, 2005);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (1, 2002);
+VALUES (3563078, 2005);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (3, 2003);
+VALUES (3563079, 2005);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (3, 2003);
+VALUES (3563080, 2005);
+
+-- Freight 2006
+INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
+VALUES (3330003, 2006);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (3, 2004);
+VALUES (3330007, 2006);
+
+-- Freight 2007
+INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
+VALUES (3563090, 2007);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (1, 2005);
+VALUES (3563091, 2007);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (1, 2005);
+VALUES (3563092, 2007);
+
+-- Freight 2050
+INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
+VALUES (3330001, 2050);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (1, 2005);
+VALUES (3330002, 2050);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (1, 2005);
+VALUES (3330004, 2050);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (4, 2006);
+VALUES (3330005, 2050);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (4, 2006);
+VALUES (3330006, 2050);
+
+-- Freight 2051
+INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
+VALUES (1811011, 2051);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (1, 2007);
+VALUES (1811012, 2051);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (1, 2007);
+VALUES (3563077, 2051);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (1, 2007);
+VALUES (3563078, 2051);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (4, 2050);
+VALUES (3563079, 2051);
 
 INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (4, 2050);
-
-INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (4, 2050);
-
-INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (4, 2050);
-
-INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (4, 2050);
-
-INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (3, 2051);
-
-INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (3, 2051);
-
-INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (1, 2051);
-
-INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (1, 2051);
-
-INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (1, 2051);
-
-INSERT INTO Wagon_Freight (wagon_rolling_stock_id, freight_id)
-VALUES (1, 2051);
-
+VALUES (3563080, 2051);
 
 
 INSERT INTO Executed_route (route_id, duration_in_hours)
