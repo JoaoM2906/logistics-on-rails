@@ -65,3 +65,39 @@ EXCEPTION
         RAISE;
 END addGauge;
 /
+
+-----------------ANONYMOUS BLOCKS-------------------------
+
+-- TEST 1: Add a new gauge valid
+DECLARE
+    v_new_gauge_id NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== TEST 1: Add valid gauge ===');
+    v_new_gauge_id := addGauge(
+        p_gauge_type_id => 1,
+        p_code => 15,
+        p_width => 1500
+    );
+    DBMS_OUTPUT.PUT_LINE('SUCCESS: New gauge created with ID: ' || v_new_gauge_id);
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('FAILED: ' || SQLERRM);
+END;
+/
+
+-- TEST 2: Try add gauge with non-existent gauge type
+DECLARE
+    v_new_gauge_id NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== TEST 2: Non-existent gauge type ===');
+    v_new_gauge_id := addGauge(
+        p_gauge_type_id => 999,
+        p_code => 20,
+        p_width => 1600
+    );
+    DBMS_OUTPUT.PUT_LINE('FAILED: Should have thrown an error!');
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('SUCCESS (expected error): ' || SQLERRM);
+END;
+/
