@@ -119,6 +119,13 @@ public class MainMenuView {
         );
         simulationBtn.setOnAction(e -> screenManager.showSimulation());
 
+        Button trainAssignmentBtn = createBeigeButton(
+                "Train Assignment",
+                "Assemble and assign trains to a route (USLP09)"
+        );
+        trainAssignmentBtn.setOnAction(e -> screenManager.showTrainAssignment());
+
+
         Button exitBtn = createBeigeButton(
                 "Exit Application",
                 "Close the Rail Freight Scheduler"
@@ -133,7 +140,7 @@ public class MainMenuView {
 
 
         leftCol.getChildren().addAll(dashboardBtn, simulationBtn, routePlannerBtn);
-        rightCol.getChildren().addAll(dispatchBtn, exitBtn);
+        rightCol.getChildren().addAll(dispatchBtn,trainAssignmentBtn, exitBtn);
 
         columns.getChildren().addAll(leftCol, rightCol);
 
@@ -221,4 +228,5 @@ public class MainMenuView {
 
         return btn;
     }
+
 }

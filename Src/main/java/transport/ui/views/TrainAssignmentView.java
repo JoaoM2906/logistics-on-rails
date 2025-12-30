@@ -1,32 +1,28 @@
 package transport.ui.views;
 
+import javafx.geometry.Insets;
+import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
-import transport.app.SchedulingAppService;
 import transport.app.trainassignment.TrainAssignmentService;
-import transport.ui.navigation.ScreenManager;
 
 public class TrainAssignmentView {
 
     private final VBox root;
-    private TrainAssignmentService service = null;
+    private final TrainAssignmentService service;
 
     public TrainAssignmentView(TrainAssignmentService service) {
         this.service = service;
+
         this.root = new VBox(10);
-        // Criar elementos UI (tabela, botões, etc.)
-    }
+        this.root.setPadding(new Insets(20));
 
-    public TrainAssignmentView(SchedulingAppService appService, ScreenManager screenManager) {
+        Label title = new Label("USLP09 – Train Assignment");
+        title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
 
-        root = null;
+        root.getChildren().add(title);
     }
 
     public VBox getRoot() {
-        return root;
-    }
-
-    // opcional: mantém compatibilidade
-    public VBox getContentRoot() {
         return root;
     }
 }

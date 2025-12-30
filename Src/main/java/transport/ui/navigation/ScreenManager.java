@@ -64,8 +64,14 @@ public class ScreenManager {
     }
 
     public void showTrainAssignment() {
-        TrainAssignmentView view = new TrainAssignmentView(appService, this);
+
+        TrainAssignmentService service =
+                new TrainAssignmentService(appService.listAllTrains());
+
+        TrainAssignmentView view = new TrainAssignmentView(service);
         contentRoot.setCenter(view.getRoot());
     }
+
+
 
 }
