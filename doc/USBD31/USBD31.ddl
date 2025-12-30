@@ -273,7 +273,6 @@ CREATE TABLE Wagon
 (
     rolling_stock_id number(10)       CONSTRAINT nn_Wagon_rolling_stock_id NOT NULL,
     wagon_model_id   number(10)       CONSTRAINT nn_Wagon_wagon_model_id   NOT NULL,
-    wagon_number     number(10)       CONSTRAINT nn_Wagon_wagon_number     NOT NULL,
     cargo_desc       varchar2(255)    CONSTRAINT nn_Wagon_cargo_desc       NOT NULL,
     cargo_weight     double precision CONSTRAINT nn_Wagon_cargo_weight     NOT NULL,
     CONSTRAINT pk_Wagon_rolling_stock_id PRIMARY KEY (rolling_stock_id)
