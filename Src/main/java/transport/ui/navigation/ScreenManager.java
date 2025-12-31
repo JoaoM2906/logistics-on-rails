@@ -11,6 +11,8 @@ import transport.ui.views.MainMenuView;
 import transport.ui.views.SimulationView;
 import transport.ui.views.TrainDispatchView;
 import transport.ui.views.RoutePlannerView;
+import transport.ui.views.NetworkOptimizationView;
+
 
 
 /**
@@ -66,6 +68,11 @@ public class ScreenManager {
 
     public void showRoutePlanner() {
         RoutePlannerView view = new RoutePlannerView(appService, this);
+        contentRoot.setCenter(view.getRoot());
+    }
+
+    public void showNetworkOptimization() {
+        NetworkOptimizationView view = new NetworkOptimizationView();
         contentRoot.setCenter(view.getRoot());
     }
 

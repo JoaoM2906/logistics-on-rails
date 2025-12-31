@@ -131,8 +131,16 @@ public class MainMenuView {
         );
         routePlannerBtn.setOnAction(e -> screenManager.showRoutePlanner());
 
+        Button networkOptBtn = createBeigeButton(
+                "Network Optimization",
+                "Network analysis and graph optimizations (ESINF)"
+        );
+        networkOptBtn.setOnAction(e -> screenManager.showNetworkOptimization());
 
-        leftCol.getChildren().addAll(dashboardBtn, simulationBtn, routePlannerBtn);
+
+
+
+        leftCol.getChildren().addAll(dashboardBtn, simulationBtn, routePlannerBtn, networkOptBtn);
         rightCol.getChildren().addAll(dispatchBtn, exitBtn);
 
         columns.getChildren().addAll(leftCol, rightCol);

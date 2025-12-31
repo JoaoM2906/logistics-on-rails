@@ -70,8 +70,13 @@ public class RailSchedulerApp extends Application {
         MenuItem routePlannerItem = new MenuItem("Route Planner (USLP08)");
         routePlannerItem.setOnAction(e -> screenManager.showRoutePlanner());
 
+        MenuItem networkOptItem = new MenuItem("Network Optimization (USEI15)");
+        networkOptItem.setOnAction(e -> screenManager.showNetworkOptimization());
+        appMenu.getItems().add(networkOptItem);
 
-        appMenu.getItems().addAll(homeItem, dashboardItem, simulationItem, dispatchItem, routePlannerItem);
+
+
+        appMenu.getItems().addAll(homeItem, dashboardItem, simulationItem, dispatchItem, routePlannerItem, networkOptItem);
 
         // --- File ---
         Menu fileMenu = new Menu("File");

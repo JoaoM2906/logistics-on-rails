@@ -52,4 +52,39 @@ public class GraphLoader {
         }
         return graph;
     }
+
+    public static Graph<Station, Double> loadDirectedCostGraph(String stationsFile, String linesFile) {
+        // Create DIRECTED graph for station_to_station edges
+        Graph<Station, Double> graph = new MatrixGraph<>(true);
+
+        Map<Integer, Station> stationMap = new HashMap<>();
+        List<ValidationError> errors = new ArrayList<>();
+
+        try {
+            // 1) Load stations
+            List<Station> stations = StationCsvMapper.readStationsWithQuotedCsv(stationsFile, errors);
+            for (Station s : stations) {
+                if (graph.addVertex(s)) {
+                    stationMap.put(s.getId(), s);
+                }
+            }
+
+            // 2) Load lines (edges)
+            List<Line> lines = LineCsvMapper.readLinesWithQuotedCsv(linesFile, errors);
+            for (Line l : lines) {
+                Station from = stationMap.get(l.getDepartureStationId());
+                Station to = stationMap.get(l.getArrivalStationId());
+
+                if (from != null && to != null) {
+                    // US15 uses COST (can be negative)
+                    graph.addEdge(from, to, l.getCost());
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return graph;
+    }
+
 }

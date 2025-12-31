@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.function.BinaryOperator;
+import java.util.*;
 
 /**
  *
@@ -351,6 +352,135 @@ public class Algorithms {
         if (parent[i] == i)
             return i;
         return find(parent, parent[i]);
+    }
+
+    public static <V> BellmanFordResult<V> shortestPathBellmanFord(Graph<V, Double> g, V orig, V dest) {
+        if (g == null || orig == null || dest == null) return BellmanFordResult.invalid();
+        if (!g.validVertex(orig) || !g.validVertex(dest)) return BellmanFordResult.invalid();
+
+        int n = g.numVertices();
+
+        Double[] dist = new Double[n];
+        @SuppressWarnings("unchecked")
+        V[] pred = (V[]) new Object[n];
+
+        Arrays.fill(dist, null); // null = infinity
+        Arrays.fill(pred, null);
+
+        dist[g.key(orig)] = 0.0;
+
+        // Relax all edges V-1 times
+        for (int i = 1; i <= n - 1; i++) {
+            boolean changed = false;
+
+            for (Edge<V, Double> e : g.edges()) {
+                int u = g.key(e.getVOrig());
+                int v = g.key(e.getVDest());
+                if (u < 0 || v < 0) continue;
+
+                if (dist[u] != null) {
+                    double cand = dist[u] + e.getWeight();
+                    if (dist[v] == null || cand < dist[v]) {
+                        dist[v] = cand;
+                        pred[v] = e.getVOrig();
+                        changed = true;
+                    }
+                }
+            }
+
+            if (!changed) break; // early stop
+        }
+
+        // Detect negative cycle (one more pass)
+        V updatedVertex = null;
+        for (Edge<V, Double> e : g.edges()) {
+            int u = g.key(e.getVOrig());
+            int v = g.key(e.getVDest());
+            if (u < 0 || v < 0) continue;
+
+            if (dist[u] != null) {
+                double cand = dist[u] + e.getWeight();
+                if (dist[v] == null || cand < dist[v]) {
+                    pred[v] = e.getVOrig();
+                    updatedVertex = e.getVDest();
+                    break;
+                }
+            }
+        }
+
+        if (updatedVertex != null) {
+            List<V> cycleVertices = extractNegativeCycleVertices(g, pred, updatedVertex);
+            List<Edge<V, Double>> cycleEdges = buildCycleEdgesFromPred(g, pred, cycleVertices);
+            return BellmanFordResult.negativeCycle(cycleVertices, cycleEdges);
+        }
+
+        int dk = g.key(dest);
+        if (dk < 0 || dist[dk] == null) return BellmanFordResult.unreachable();
+
+        LinkedList<V> path = new LinkedList<>();
+        buildPathFromPred(g, orig, dest, pred, path);
+
+        return BellmanFordResult.ok(path, dist[dk]);
+    }
+
+    private static <V> void buildPathFromPred(Graph<V, ?> g, V orig, V dest, V[] pred, LinkedList<V> path) {
+        path.clear();
+        V cur = dest;
+        path.addFirst(cur);
+
+        while (!cur.equals(orig)) {
+            V p = pred[g.key(cur)];
+            if (p == null) { // safety
+                path.clear();
+                return;
+            }
+            cur = p;
+            path.addFirst(cur);
+        }
+    }
+
+    private static <V> List<V> extractNegativeCycleVertices(Graph<V, ?> g, V[] pred, V start) {
+        int n = g.numVertices();
+        V x = start;
+
+        // move n steps to ensure x is inside the cycle
+        for (int i = 0; i < n; i++) {
+            V p = pred[g.key(x)];
+            if (p == null) break;
+            x = p;
+        }
+
+        // collect the cycle by walking predecessors until it repeats
+        List<V> cycle = new ArrayList<>();
+        V cur = x;
+
+        do {
+            cycle.add(cur);
+            cur = pred[g.key(cur)];
+        } while (cur != null && !cur.equals(x) && cycle.size() <= n + 1);
+
+        // close it explicitly (optional)
+        // cycle.add(x);
+
+        return cycle;
+    }
+
+
+    private static <V> List<Edge<V, Double>> buildCycleEdgesFromPred(Graph<V, Double> g, V[] pred, List<V> cycleVertices) {
+        List<Edge<V, Double>> edges = new ArrayList<>();
+        if (cycleVertices.size() < 2) return edges;
+
+        // The cycle vertices list is in the order: v, pred[v], pred[pred[v]], ...
+        // So edges are: pred[v] -> v
+        for (int i = 0; i < cycleVertices.size(); i++) {
+            V v = cycleVertices.get(i);
+            V p = pred[g.key(v)];
+            if (p == null) continue;
+
+            Edge<V, Double> e = g.edge(p, v);
+            if (e != null) edges.add(e);
+        }
+        return edges;
     }
 
 }
