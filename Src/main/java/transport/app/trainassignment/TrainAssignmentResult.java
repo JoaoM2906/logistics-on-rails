@@ -32,4 +32,6 @@ public class TrainAssignmentResult {
     public List<String> getTrainsParked() {
         return trainsParked;
     }
+
+
 }

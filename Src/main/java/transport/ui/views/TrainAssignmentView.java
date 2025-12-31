@@ -5,6 +5,8 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import transport.app.SchedulingAppService;
 import transport.domain.operations.Route;
+import transport.domain.operations.RouteStop;
+
 
 public class TrainAssignmentView {
 
@@ -25,11 +27,31 @@ public class TrainAssignmentView {
         Route selectedRoute = appService.getSelectedRoute();
 
         Label routeLabel;
+
         if (selectedRoute == null) {
             routeLabel = new Label("No route selected. Please use Route Planner first.");
-        } else {
-            routeLabel = new Label("Selected route ID: " + selectedRoute.getId());
+            root.getChildren().addAll(title, info, routeLabel);
+            return; // não continua se não houver rota
         }
+
+        routeLabel = new Label("Selected route ID: " + selectedRoute.getId());
+
+// buscar paragens da rota (USLP08)
+        var stops = appService.listRouteStopsByRouteId(selectedRoute.getId());
+
+        String startStation = stops.isEmpty()
+                ? "Unknown"
+                : stops.get(0).getStation().getName();
+
+        String endStation = stops.isEmpty()
+                ? "Unknown"
+                : stops.get(stops.size() - 1).getStation().getName();
+
+        Label startLabel = new Label("Start station: " + startStation);
+        Label endLabel = new Label("End station: " + endStation);
+
+        root.getChildren().addAll(title, info, routeLabel, startLabel, endLabel);
+
 
         root.getChildren().addAll(title, info, routeLabel);
     }
