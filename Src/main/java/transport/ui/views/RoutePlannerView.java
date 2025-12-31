@@ -215,7 +215,12 @@ public class RoutePlannerView extends BorderPane {
         }
 
         appService.assignRouteToFreights(route, selected);
+        // Remember the selected route so USLP09 can use it
+        appService.setSelectedRoute(route);
         infoLabel.setText("Assigned route '" + route.getName() + "' to " + selected.size() + " freight train(s).");
+
+        // After assigning a route, open Train Assignment (USLP09)
+        screenManager.showTrainAssignment();
     }
 
     private static List<RoutePlanStopRow> toRows(List<RoutePlanStop> stops) {
