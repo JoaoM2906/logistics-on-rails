@@ -127,7 +127,17 @@ public class RoutePlannerView extends BorderPane {
         Button assignBtn = createBeigeButton("Assign Route");
         assignBtn.setOnAction(e -> assignRoute());
 
-        HBox buttons = new HBox(10, generateBtn, assignBtn);
+        // Explicit button to open the Train Assignment screen (USLP09).
+        // This prevents automatically navigating when assigning a route.
+        Button openAssignmentBtn = createBeigeButton("Open Train Assignment");
+        openAssignmentBtn.setOnAction(e -> screenManager.showTrainAssignment());
+        // disable when no route is selected in the combo
+        openAssignmentBtn.setDisable(routeCombo.getValue() == null);
+        routeCombo.getSelectionModel().selectedItemProperty().addListener((obs, oldV, newV) -> {
+            openAssignmentBtn.setDisable(newV == null);
+        });
+
+        HBox buttons = new HBox(10, generateBtn, assignBtn, openAssignmentBtn);
         buttons.setAlignment(Pos.CENTER_LEFT);
 
         errorLabel = new Label();
@@ -218,9 +228,6 @@ public class RoutePlannerView extends BorderPane {
         // Remember the selected route so USLP09 can use it
         appService.setSelectedRoute(route);
         infoLabel.setText("Assigned route '" + route.getName() + "' to " + selected.size() + " freight train(s).");
-
-        // After assigning a route, open Train Assignment (USLP09)
-        screenManager.showTrainAssignment();
     }
 
     private static List<RoutePlanStopRow> toRows(List<RoutePlanStop> stops) {
