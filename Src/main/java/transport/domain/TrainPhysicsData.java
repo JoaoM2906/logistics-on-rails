@@ -1,11 +1,13 @@
 package transport.domain;
 
+/**
+ * Data Transfer Object (DTO) to hold train physics data retrieved from the database.
+ */
 public class TrainPhysicsData {
-    private double totalMassTons;
-    private double totalPowerKw;
-    private double maxPhysicalSpeedKmh;
+    private double totalMassTons;       // Total weight (Locomotive + Wagons + Cargo)
+    private double totalPowerKw;        // Total power of locomotives
+    private double maxPhysicalSpeedKmh; // Mechanical speed limit of the rolling stock
 
-    // Construtores, Getters e Setters
     public TrainPhysicsData() {}
 
     public double getTotalMassTons() { return totalMassTons; }
@@ -16,4 +18,9 @@ public class TrainPhysicsData {
 
     public double getMaxPhysicalSpeedKmh() { return maxPhysicalSpeedKmh; }
     public void setMaxPhysicalSpeedKmh(double maxPhysicalSpeedKmh) { this.maxPhysicalSpeedKmh = maxPhysicalSpeedKmh; }
+
+    @Override
+    public String toString() {
+        return "TrainPhysicsData{Mass=" + totalMassTons + "t, Power=" + totalPowerKw + "kW, MaxSpeed=" + maxPhysicalSpeedKmh + "km/h}";
+    }
 }
