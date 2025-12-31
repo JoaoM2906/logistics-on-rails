@@ -12,7 +12,7 @@ import java.util.*;
 /**
  * USEI14 — Maximum Throughput Between Two Hubs (Console Runner)
  *
- * Reads the rail network from CSV, builds a directed graph with capacities,
+ * Loads the rail network from CSV, builds a directed graph with capacities,
  * asks the user for source and target stations, and computes the maximum flow.
  */
 public class MaxFlowUS14Main {
@@ -28,22 +28,29 @@ public class MaxFlowUS14Main {
 
         loadCsvIntoGraph(csvPath, graph);
 
-        Scanner scanner = new Scanner(System.in);
-
         System.out.println("=== USEI14 – Maximum Throughput Between Two Hubs ===");
         System.out.println("Input CSV: " + csvPath.toAbsolutePath());
+        System.out.println("Stations loaded : " + graph.numVertices());
+        System.out.println("Connections     : " + graph.numEdges());
         System.out.println();
 
-        // Show available stations
+        // Show a few example stations (do NOT flood the console)
+        System.out.println("Example station IDs (use exact value):");
+        graph.vertices().stream().limit(10).forEach(v ->
+                System.out.println(" - " + v)
+        );
+        System.out.println("... (" + graph.numVertices() + " total stations)");
+        System.out.println();
 
-        // Read user input
+        Scanner scanner = new Scanner(System.in);
+
         System.out.print("Enter source station ID: ");
         String source = scanner.nextLine().trim();
 
         System.out.print("Enter target station ID: ");
         String target = scanner.nextLine().trim();
 
-        // Validate input
+        // Validation
         if (!graph.vertices().contains(source)) {
             System.out.println("Error: source station not found in the graph.");
             return;
@@ -63,17 +70,16 @@ public class MaxFlowUS14Main {
         MaxFlowResult result =
                 MaxFlowService.execute(graph, source, target);
 
-        // Expected returns
+        // Output
         System.out.println();
         System.out.println("=== RESULT ===");
-        System.out.println("Source station: " + result.getSourceStid());
-        System.out.println("Target station: " + result.getTargetStid());
-        System.out.println("Maximum flow value: " + result.getMaxFlowValue());
-        System.out.println("Temporal complexity: O(V * E²)");
+        System.out.println("Source station : " + result.getSourceStid());
+        System.out.println("Target station : " + result.getTargetStid());
+        System.out.println("Maximum flow   : " + result.getMaxFlowValue());
     }
 
     // ---------------------------------------------------------------------
-    // CSV loading (same logic style as US11)
+    // CSV loading (robust parser, same style as US11)
     // ---------------------------------------------------------------------
 
     private static Path resolveCsvPath(String[] args) {
@@ -91,31 +97,65 @@ public class MaxFlowUS14Main {
             throw new IllegalArgumentException("CSV file is empty: " + csvPath);
         }
 
-        // Skip header
+        // Header
+        List<String> header = parseSemicolonCsvLine(lines.get(0));
+        Map<String, Integer> col = new HashMap<>();
+        for (int i = 0; i < header.size(); i++) {
+            col.put(header.get(i).trim(), i);
+        }
+
+        int idxFromId   = col.get("Station van vertrek (id)");
+        int idxFromName = col.get("Station van vertrek");
+        int idxToId     = col.get("Aankomstation (id)");
+        int idxToName   = col.get("Aankomststation");
+        int idxLen      = col.get("Lengte");
+
         for (int i = 1; i < lines.size(); i++) {
             String line = lines.get(i);
             if (line == null || line.isBlank()) continue;
 
-            String[] fields = line.split(";");
+            List<String> fields = parseSemicolonCsvLine(line);
+            if (fields.size() <= idxLen) continue;
 
-            // Adjust indices if CSV changes
-            String fromId   = fields[0].trim();
-            String fromName = fields[1].trim();
-            String toId     = fields[2].trim();
-            String toName   = fields[3].trim();
-            int capacity    = parseIntSafe(fields[4]);
+            String fromKey = fields.get(idxFromId).trim() + "-" +
+                    fields.get(idxFromName).trim();
+            String toKey   = fields.get(idxToId).trim() + "-" +
+                    fields.get(idxToName).trim();
 
-            String fromKey = fromId + "-" + fromName;
-            String toKey   = toId + "-" + toName;
+            int capacity = parseIntSafe(fields.get(idxLen));
 
             g.addEdge(fromKey, toKey, capacity);
         }
     }
 
+    /**
+     * Minimal CSV parser for semicolon-separated lines with quotes.
+     */
+    private static List<String> parseSemicolonCsvLine(String line) {
+        List<String> out = new ArrayList<>();
+        StringBuilder cur = new StringBuilder();
+        boolean inQuotes = false;
+
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+
+            if (c == '"') {
+                inQuotes = !inQuotes;
+            } else if (c == ';' && !inQuotes) {
+                out.add(cur.toString());
+                cur.setLength(0);
+            } else {
+                cur.append(c);
+            }
+        }
+        out.add(cur.toString());
+        return out;
+    }
+
     private static int parseIntSafe(String s) {
         if (s == null || s.isBlank()) return 0;
         try {
-            return Integer.parseInt(s.trim());
+            return (int) Double.parseDouble(s.trim().replace(',', '.'));
         } catch (NumberFormatException e) {
             return 0;
         }

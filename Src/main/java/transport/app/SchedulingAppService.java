@@ -48,6 +48,7 @@ public class SchedulingAppService {
     // --- state of last simulation (for dashboard) ---
     private ConflictResolutionResult lastSimulationResult;
     private LocalDateTime lastSimulationRunAt;
+    private Route selectedRoute;
 
     public SchedulingAppService(MemoryDb db,
         TimetableService timetableService,
@@ -252,4 +253,14 @@ public class SchedulingAppService {
         }
         return lines.size();
     }
+
+
+    public void setSelectedRoute(Route route) {
+        this.selectedRoute = route;
+    }
+
+    public Route getSelectedRoute() {
+        return selectedRoute;
+    }
+
 }
