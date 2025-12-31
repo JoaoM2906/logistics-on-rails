@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+
 import transport.calc.ConflictResolutionDecision;
 import transport.calc.ConflictResolutionResult;
 import transport.calc.FullTimetable;
@@ -43,6 +44,7 @@ public class SchedulingAppService {
     private final TimetableService timetableService;
     private final TrafficSimulator trafficSimulator;
     private final RoutePlannerService routePlannerService;
+
 
 
     // --- state of last simulation (for dashboard) ---
@@ -262,5 +264,8 @@ public class SchedulingAppService {
     public Route getSelectedRoute() {
         return selectedRoute;
     }
+
+
+
 
 }

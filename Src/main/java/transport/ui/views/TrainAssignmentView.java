@@ -4,9 +4,12 @@ import javafx.geometry.Insets;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import transport.app.SchedulingAppService;
+import transport.app.trainassignment.TrainAssignmentService;
+import transport.app.trainassignment.TrainAssignmentResult;
 import transport.domain.operations.Route;
 import transport.domain.operations.RouteStop;
 
+import java.util.List;
 
 public class TrainAssignmentView {
 
@@ -15,45 +18,43 @@ public class TrainAssignmentView {
 
     public TrainAssignmentView(SchedulingAppService appService) {
         this.appService = appService;
-
         root = new VBox(10);
         root.setPadding(new Insets(20));
 
         Label title = new Label("Train Assignment (USLP09)");
         title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
 
-        Label info = new Label("This is where the train will be assembled and assigned to the route.");
+        root.getChildren().add(title);
 
         Route selectedRoute = appService.getSelectedRoute();
 
-        Label routeLabel;
-
         if (selectedRoute == null) {
-            routeLabel = new Label("No route selected. Please use Route Planner first.");
-            root.getChildren().addAll(title, info, routeLabel);
-            return; // não continua se não houver rota
+            root.getChildren().add(new Label("No route selected. Please use Route Planner first."));
+            return;
         }
 
-        routeLabel = new Label("Selected route ID: " + selectedRoute.getId());
+        root.getChildren().add(new Label("Selected route: " + selectedRoute.getName()));
 
-// buscar paragens da rota (USLP08)
-        var stops = appService.listRouteStopsByRouteId(selectedRoute.getId());
+        // Listar paragens (USLP08)
+        List<RouteStop> stops = appService.listRouteStopsByRouteId(selectedRoute.getId());
+        if (!stops.isEmpty()) {
+            root.getChildren().add(new Label("Start station: " + stops.get(0).getStation().getName()));
+            root.getChildren().add(new Label("End station: " + stops.get(stops.size() - 1).getStation().getName()));
+        }
 
-        String startStation = stops.isEmpty()
-                ? "Unknown"
-                : stops.get(0).getStation().getName();
+        // Assign trains
+        TrainAssignmentService trainAssignmentService = new TrainAssignmentService(appService.listAllTrains());
+        TrainAssignmentResult result = trainAssignmentService.assignTrain(selectedRoute);
 
-        String endStation = stops.isEmpty()
-                ? "Unknown"
-                : stops.get(stops.size() - 1).getStation().getName();
+        root.getChildren().add(new Label("Trains in transit:"));
+        for (String s : result.getTrainsInTransit()) {
+            root.getChildren().add(new Label(s));
+        }
 
-        Label startLabel = new Label("Start station: " + startStation);
-        Label endLabel = new Label("End station: " + endStation);
-
-        root.getChildren().addAll(title, info, routeLabel, startLabel, endLabel);
-
-
-        root.getChildren().addAll(title, info, routeLabel);
+        root.getChildren().add(new Label("Trains parked/available:"));
+        for (String s : result.getTrainsParked()) {
+            root.getChildren().add(new Label(s));
+        }
     }
 
     public VBox getRoot() {

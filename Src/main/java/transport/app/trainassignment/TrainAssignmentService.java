@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Service for assigning trains to a route (USLP09)
+ * Service for assigning trains to a route (USLP09) - sem Stream
  */
 public class TrainAssignmentService {
 
@@ -23,19 +23,14 @@ public class TrainAssignmentService {
         List<String> trainsInTransit = new ArrayList<>();
         List<String> trainsParked = new ArrayList<>();
 
-        for (Train train : allTrains) {
-
-            // Train already associated with a route → "in transit"
-            if (train.getRoute() != null) {
+        for (Train t : allTrains) {
+            if (t.getRoute() != null) {
                 trainsInTransit.add(
-                        "Train " + train.getId() +
-                                " (route: " + train.getRoute().getName() + ")"
+                        "Train " + t.getId() + " (route: " + t.getRoute().getName() + ")"
                 );
-            }
-            // Train without route → "parked / available"
-            else if (train.getStatus() == TrainStatus.READY) {
+            } else if (t.getStatus() == TrainStatus.READY) {
                 trainsParked.add(
-                        "Train " + train.getId() + " (parked / available)"
+                        "Train " + t.getId() + " (parked / available)"
                 );
             }
         }
