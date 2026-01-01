@@ -2,6 +2,7 @@ package transport.domain.operations;
 import transport.domain.companies.Company;
 import transport.domain.rollingstock.Locomotive;
 import transport.domain.rollingstock.Wagon;
+import transport.domain.infrastructure.Station;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -14,6 +15,7 @@ public class Train {
   private Route route;
   private final TrainStatus status;
   private final LocalDateTime createdAt;
+  private Station currentStation;
   private final List<Locomotive> locomotives;
   private final List<Wagon> wagons;
 
@@ -60,6 +62,15 @@ public class Train {
   public List<Wagon> getWagons() {
     return Collections.unmodifiableList(wagons);
   }
+
+  public Station getCurrentStation() {
+    return currentStation;
+  }
+
+  public void setCurrentStation(Station currentStation) {
+    this.currentStation = currentStation;
+  }
+
   /**
    * Allows changing the route of this train during the dispatch phase.
    * This is used by the UI / scheduler when the Freight Manager manually
