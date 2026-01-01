@@ -111,7 +111,7 @@ public class RoutePlannerView extends BorderPane {
         freightList.setItems(FXCollections.observableArrayList(appService.listAllFreights()));
         freightList.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         freightList.setCellFactory(list -> new FreightCell());
-        freightList.setPrefHeight(160);
+        freightList.setPrefHeight(120);
         freightList.setStyle(
                 "-fx-control-inner-background: rgba(2,6,23,0.55);" +
                         "-fx-background-color: transparent;" +
@@ -120,6 +120,8 @@ public class RoutePlannerView extends BorderPane {
                         "-fx-background-radius: 10;" +
                         "-fx-text-fill: #e5e7eb;"
         );
+
+
 
         Button generateBtn = createBeigeButton("Generate Plan");
         generateBtn.setOnAction(e -> generatePlan());
@@ -138,6 +140,13 @@ public class RoutePlannerView extends BorderPane {
         });
 
         HBox buttons = new HBox(10, generateBtn, assignBtn, openAssignmentBtn);
+
+        // Put freights in the left column
+        HBox listsBox = new HBox(16);
+        VBox freightBox = new VBox(8, freightsLbl, freightList);
+        HBox.setHgrow(freightBox, Priority.ALWAYS);
+        listsBox.getChildren().addAll(freightBox);
+
         buttons.setAlignment(Pos.CENTER_LEFT);
 
         errorLabel = new Label();
@@ -175,7 +184,7 @@ public class RoutePlannerView extends BorderPane {
 
         planTable.getColumns().addAll(seqCol, stationCol, loadCol, unloadCol);
 
-        card.getChildren().addAll(routeRow, freightsLbl, freightList, buttons, errorLabel, infoLabel, planTable);
+        card.getChildren().addAll(routeRow, listsBox, buttons, errorLabel, infoLabel, planTable);
         VBox.setVgrow(planTable, Priority.ALWAYS);
 
         main.getChildren().addAll(headerBox, card);
@@ -227,7 +236,19 @@ public class RoutePlannerView extends BorderPane {
         appService.assignRouteToFreights(route, selected);
         // Remember the selected route so USLP09 can use it
         appService.setSelectedRoute(route);
-        infoLabel.setText("Assigned route '" + route.getName() + "' to " + selected.size() + " freight train(s).");
+
+        // Build a set of updated train IDs so the user sees which trains were affected
+        java.util.Set<Long> updatedTrains = new java.util.HashSet<>();
+        for (Freight f : selected) {
+            if (f != null && f.getTrain() != null) {
+                updatedTrains.add(f.getTrain().getId());
+            }
+        }
+        if (updatedTrains.isEmpty()) {
+            infoLabel.setText("Assigned route '" + route.getName() + "' to " + selected.size() + " freight train(s).");
+        } else {
+            infoLabel.setText("Assigned route '" + route.getName() + "' to " + selected.size() + " freight train(s). Updated trains: " + updatedTrains);
+        }
     }
 
     private static List<RoutePlanStopRow> toRows(List<RoutePlanStop> stops) {
@@ -306,6 +327,8 @@ public class RoutePlannerView extends BorderPane {
             setText("F" + item.getId() + " (Train " + (item.getTrain() != null ? item.getTrain().getId() : "?") + ") " + desc);
         }
     }
+
+
 
     private static void styleCombo(ComboBox<?> cb) {
         cb.setStyle(

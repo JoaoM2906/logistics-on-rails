@@ -488,6 +488,21 @@ public class DomainModelBootstrap {
             LocalDateTime.parse("06-10-2025 10:00:00", TRAIN_TS), new ArrayList<>(),
             new ArrayList<>()));
     locosByTrain.computeIfAbsent(5437L, k -> new ArrayList<>()).add(locomotives.get(5621L));
+
+    // Add parked trains (no route, status READY) with current station for assignment purposes
+    trains.put(5440L,
+        new Train(5440L, companies.get(2L), null, TrainStatus.fromString("ready"),
+            LocalDateTime.parse("01-10-2025 08:00:00", TRAIN_TS), new ArrayList<>(),
+            new ArrayList<>()));
+    locosByTrain.computeIfAbsent(5440L, k -> new ArrayList<>()).add(locomotives.get(5621L));
+    trains.get(5440L).setCurrentStation(stations.get(5L)); // Porto Campanhã
+
+    trains.put(5441L,
+        new Train(5441L, companies.get(2L), null, TrainStatus.fromString("ready"),
+            LocalDateTime.parse("02-10-2025 09:00:00", TRAIN_TS), new ArrayList<>(),
+            new ArrayList<>()));
+    locosByTrain.computeIfAbsent(5441L, k -> new ArrayList<>()).add(locomotives.get(5623L));
+    trains.get(5441L).setCurrentStation(stations.get(11L)); // Valença
   }
 
   private void loadWagons() {

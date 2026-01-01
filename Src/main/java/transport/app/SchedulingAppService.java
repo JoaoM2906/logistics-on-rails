@@ -51,6 +51,8 @@ public class SchedulingAppService {
     private ConflictResolutionResult lastSimulationResult;
     private LocalDateTime lastSimulationRunAt;
     private Route selectedRoute;
+    // last train ids updated by the last call to assignRouteToFreights
+    private java.util.Set<Long> lastAssignedTrainIds = new java.util.HashSet<>();
 
     public SchedulingAppService(MemoryDb db,
         TimetableService timetableService,
@@ -112,6 +114,41 @@ public class SchedulingAppService {
      */
     public void assignRouteToFreights(Route route, List<Freight> freights) {
         routePlannerService.assignRouteToFreights(route, freights);
+        // record which trains were updated by this operation so other views can use it
+        java.util.Set<Long> updated = new java.util.HashSet<>();
+        if (freights != null) {
+            for (Freight f : freights) {
+                if (f != null && f.getTrain() != null) {
+                    updated.add(f.getTrain().getId());
+                }
+            }
+        }
+        // replace the lastAssignedTrainIds with the set of updated trains from freights
+        this.lastAssignedTrainIds = updated;
+    }
+
+    /**
+     * Assigns the given route to the explicitly selected trains.
+     */
+    public void assignRouteToTrains(Route route, List<transport.domain.operations.Train> trains) {
+        if (route == null) {
+            throw new IllegalArgumentException("route must not be null");
+        }
+        java.util.Set<Long> updated = new java.util.HashSet<>();
+        if (trains != null) {
+            for (transport.domain.operations.Train t : trains) {
+                if (t != null) {
+                    t.setRoute(route);
+                    updated.add(t.getId());
+                }
+            }
+        }
+        // add to existing lastAssignedTrainIds set so we preserve previous updates from freights
+        this.lastAssignedTrainIds.addAll(updated);
+    }
+
+    public java.util.Set<Long> getLastAssignedTrainIds() {
+        return new java.util.HashSet<>(this.lastAssignedTrainIds);
     }
 
 
