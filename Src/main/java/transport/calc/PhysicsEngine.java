@@ -17,6 +17,10 @@ public class PhysicsEngine {
         this.trainRepository = trainRepository;
     }
 
+    public TrainRepository getTrainRepository() {
+        return this.trainRepository;
+    }
+
     /**
      * Calculates the time required to cross a specific track segment.
      * @param trainId The ID of the train.

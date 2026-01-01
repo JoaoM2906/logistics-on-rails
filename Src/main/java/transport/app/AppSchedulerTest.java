@@ -35,9 +35,9 @@ public class AppSchedulerTest {
             // --- CREATE TEST ROUTE ---
             List<LineSegment> route = new ArrayList<>();
             // Segment 1: Has Siding (Allows crossing)
-            LineSegment s1 = new LineSegment(); s1.setId(1); s1.setLength(2618); s1.setMaxSpeed(100); s1.setHasSiding(true);
+            LineSegment s1 = new LineSegment(); s1.setId(1); s1.setLength(2618); s1.setMaxSpeed(100); s1.setSidingLength(1000);
             // Segment 3: No Siding (Single track, causes conflict)
-            LineSegment s3 = new LineSegment(); s3.setId(3); s3.setLength(2443); s3.setMaxSpeed(100); s3.setHasSiding(false);
+            LineSegment s3 = new LineSegment(); s3.setId(3); s3.setLength(2443); s3.setMaxSpeed(100); s3.setSidingLength(0);
             route.add(s1); route.add(s3);
 
             System.out.println(">>> CALCULATING PRIORITIES (Weighted Scoring)...");
