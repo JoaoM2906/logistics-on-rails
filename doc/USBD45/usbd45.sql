@@ -1,0 +1,92 @@
+-- USBD45 - As a Planner, I want to add a new line.A line must have at least one segment.
+
+
+CREATE OR REPLACE FUNCTION addRailLine(
+    p_origin_facility_id NUMBER,
+    p_destination_facility_id NUMBER,
+    p_owner_company_id NUMBER,
+    p_gauge_id NUMBER,
+    p_line_name VARCHAR2,
+    p_track_type_id NUMBER,
+    p_electrified NUMBER,
+    p_max_weight NUMBER,
+    p_max_speed NUMBER,
+    p_length NUMBER
+) RETURN NUMBER AS
+    v_rail_line_id NUMBER(10);
+    v_line_segment_id NUMBER(10);
+    v_facility_count NUMBER;
+    v_owner_count NUMBER;
+    v_gauge_count NUMBER;
+    v_track_type_count NUMBER;
+BEGIN
+    -- Validation
+    IF p_origin_facility_id = p_destination_facility_id THEN
+        raise_application_error(-20003, 'Origin and destination facilities must be different!');
+    END IF;
+
+    -- Validation
+    SELECT COUNT(*) INTO v_facility_count
+    FROM Facility
+    WHERE id IN (p_origin_facility_id, p_destination_facility_id);
+
+    IF v_facility_count < 2 THEN
+        raise_application_error(-20004, 'Origin or destination facility does not exist!');
+    END IF;
+
+    -- Validation
+    SELECT COUNT(*) INTO v_owner_count
+    FROM Owner
+    WHERE company_id = p_owner_company_id;
+
+    IF v_owner_count = 0 THEN
+        raise_application_error(-20005, 'Owner company does not exist!');
+    END IF;
+
+    -- Validation
+    SELECT COUNT(*) INTO v_gauge_count
+    FROM Gauge
+    WHERE id = p_gauge_id;
+
+    IF v_gauge_count = 0 THEN
+        raise_application_error(-20006, 'Gauge does not exist!');
+    END IF;
+
+    -- Validation
+    SELECT COUNT(*) INTO v_track_type_count
+    FROM Track_Type
+    WHERE id = p_track_type_id;
+
+    IF v_track_type_count = 0 THEN
+        raise_application_error(-20007, 'Track type does not exist!');
+    END IF;
+
+    -- Validation
+    IF p_max_weight <= 0 OR p_max_speed <= 0 OR p_length < 0 THEN
+        raise_application_error(-20008, 'Invalid segment parameters!');
+    END IF;
+
+    IF p_electrified NOT IN (0, 1) THEN
+        raise_application_error(-20009, 'Electrified must be 0 or 1!');
+    END IF;
+
+    SELECT NVL(MAX(id), 0) + 1 INTO v_rail_line_id FROM RailLine;
+    SELECT NVL(MAX(id), 0) + 1 INTO v_line_segment_id FROM Line_Segment;
+
+    INSERT INTO RailLine (id, origin_facility_id, destination_facility_id,
+                          owner_company_id, gauge_id, name)
+    VALUES (v_rail_line_id, p_origin_facility_id, p_destination_facility_id,
+            p_owner_company_id, p_gauge_id, p_line_name);
+
+    INSERT INTO Line_Segment (id, track_type_id, rail_line_id, electrified,
+                              max_weight, max_speed, length, sequence_order)
+    VALUES (v_line_segment_id, p_track_type_id, v_rail_line_id, p_electrified,
+            p_max_weight, p_max_speed, p_length, 1);
+
+    RETURN v_rail_line_id;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        RAISE;
+END addRailLine;
+/

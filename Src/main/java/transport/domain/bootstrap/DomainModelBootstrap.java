@@ -438,36 +438,36 @@ public class DomainModelBootstrap {
   }
 
   private void loadRoutes() {
-    routes.put(1L, new Route(1L, companies.get(2L), "Rota do Douro"));
-    routes.put(2L, new Route(2L, companies.get(2L), "Rota do Minho"));
+    routes.put(1L, new Route(1L, companies.get(2L), "Rota do Douro",new RouteSegment[]{}));
+    routes.put(2L, new Route(2L, companies.get(2L), "Rota do Minho",new RouteSegment[]{}));
   }
 
   private void loadRouteSegments() {
     // Rota 1 (id=1) – Leixões -> Valença
-    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(24L))); // Leça do Balio - Leixões
-    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(23L))); // São Mamede - Leça do Balio
-    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(22L))); // São Gemil - São Mamede
-    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(21L))); // Contumil - São Gemil
-    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(3L)));  // Contumil - Nine
-    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(4L)));  // Nine - Barcelos
-    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(5L)));  // Barcelos - Darque
-    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(6L)));  // Darque - Viana
-    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(7L)));  // Viana - Caminha
-    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(8L)));  // Caminha - Torre
-    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(9L)));  // Torre - Valença
+    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(24L),1,0)); // Leça do Balio - Leixões
+    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(23L),2,0)); // São Mamede - Leça do Balio
+    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(22L),3,0)); // São Gemil - São Mamede
+    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(21L),4,0)); // Contumil - São Gemil
+    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(3L),5,0));  // Contumil - Nine
+    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(4L),6,0));  // Nine - Barcelos
+    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(5L),7,0));  // Barcelos - Darque
+    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(6L),8,0));  // Darque - Viana
+    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(7L),9,0));  // Viana - Caminha
+    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(8L),10,0));  // Caminha - Torre
+    routeSegments.add(new RouteSegment(routes.get(1L), railLines.get(9L),11,0));  // Torre - Valença
 
     // Rota 2 (id=2) – Valença -> Leixões (inverso)
-    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(9L)));  // Torre - Valença
-    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(8L)));  // Caminha - Torre
-    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(7L)));  // Viana - Caminha
-    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(6L)));  // Darque - Viana
-    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(5L)));  // Barcelos - Darque
-    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(4L)));  // Nine - Barcelos
-    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(3L)));  // Contumil - Nine
-    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(21L))); // Contumil - São Gemil
-    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(22L))); // São Gemil - São Mamede
-    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(23L))); // São Mamede - Leça do Balio
-    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(24L))); // Leça do Balio - Leixões
+    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(9L),12,0));  // Torre - Valença
+    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(8L),13,0));  // Caminha - Torre
+    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(7L),14,0));  // Viana - Caminha
+    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(6L),15,0));  // Darque - Viana
+    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(5L),16,0));  // Barcelos - Darque
+    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(4L),17,0));  // Nine - Barcelos
+    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(3L),18,0));  // Contumil - Nine
+    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(21L),19,0)); // Contumil - São Gemil
+    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(22L),20,0)); // São Gemil - São Mamede
+    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(23L),21,0)); // São Mamede - Leça do Balio
+    routeSegments.add(new RouteSegment(routes.get(2L), railLines.get(24L),22,0)); // Leça do Balio - Leixões
   }
 
 

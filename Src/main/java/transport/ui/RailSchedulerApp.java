@@ -52,6 +52,8 @@ public class RailSchedulerApp extends Application {
 
     private MenuBar createMainMenuBar(ScreenManager screenManager, Stage stage) {
         MenuBar menuBar = new MenuBar();
+        // style the top menu to match the dark theme
+        menuBar.setStyle("-fx-background-color: linear-gradient(to right, #0f172a, #1e293b); -fx-padding:4;");
 
         // --- App / Navigation ---
         Menu appMenu = new Menu("App");
@@ -73,9 +75,10 @@ public class RailSchedulerApp extends Application {
         MenuItem trainAssignmentItem = new MenuItem("Train Assignment (USLP09)");
         trainAssignmentItem.setOnAction(e -> screenManager.showTrainAssignment());
 
+        MenuItem networkOptItem = new MenuItem("Network Optimization (USEI15)");
+        networkOptItem.setOnAction(e -> screenManager.showNetworkOptimization());
 
-
-        appMenu.getItems().addAll(homeItem, dashboardItem, simulationItem, dispatchItem, routePlannerItem ,trainAssignmentItem);
+        appMenu.getItems().addAll(homeItem, dashboardItem, simulationItem, dispatchItem, routePlannerItem, trainAssignmentItem, networkOptItem);
 
         // --- File ---
         Menu fileMenu = new Menu("File");

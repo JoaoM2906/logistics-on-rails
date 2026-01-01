@@ -1,9 +1,11 @@
 package transport.ui.navigation;
 
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
+import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.StackPane;
 import transport.app.SchedulingAppService;
-import transport.app.trainassignment.TrainAssignmentService;
 import transport.ui.views.*;
 
 
@@ -63,12 +65,14 @@ public class ScreenManager {
         contentRoot.setCenter(view.getRoot());
     }
 
+    public void showNetworkOptimization() {
+        NetworkOptimizationView view = new NetworkOptimizationView();
+        contentRoot.setCenter(view.getRoot());
+    }
+
     public void showTrainAssignment() {
         TrainAssignmentView view = new TrainAssignmentView(appService);
         contentRoot.setCenter(view.getRoot());
     }
-
-
-
 
 }
