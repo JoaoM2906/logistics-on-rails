@@ -90,3 +90,102 @@ EXCEPTION
         RAISE;
 END addRailLine;
 /
+
+-----------------ANONYMOUS BLOCKS-------------------------
+
+
+-- TEST 1: Add valid new rail line with segment
+DECLARE
+    v_new_line_id NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== TEST 1: Add valid rail line ===');
+    v_new_line_id := addRailLine(
+        p_origin_facility_id => 5,
+        p_destination_facility_id => 30,
+        p_owner_company_id => 1,
+        p_gauge_id => 1,
+        p_line_name => 'Ramal Campanhã - Braga',
+        p_track_type_id => 2,
+        p_electrified => 1,
+        p_max_weight => 8000,
+        p_max_speed => 120,
+        p_length => 50000
+    );
+    DBMS_OUTPUT.PUT_LINE('SUCCESS: New rail line created with ID: ' || v_new_line_id);
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('FAILED: ' || SQLERRM);
+END;
+/
+
+-- TEST 2: Same origin and destination
+DECLARE
+    v_new_line_id NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== TEST 2: Same origin and destination ===');
+    v_new_line_id := addRailLine(
+        p_origin_facility_id => 5,
+        p_destination_facility_id => 5,
+        p_owner_company_id => 1,
+        p_gauge_id => 1,
+        p_line_name => 'Invalid Line',
+        p_track_type_id => 2,
+        p_electrified => 1,
+        p_max_weight => 8000,
+        p_max_speed => 120,
+        p_length => 50000
+    );
+    DBMS_OUTPUT.PUT_LINE('FAILED: Should have thrown an error!');
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('SUCCESS (expected error): ' || SQLERRM);
+END;
+/
+
+-- TEST 3: Non-existent origin facility
+DECLARE
+    v_new_line_id NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== TEST 3: Non-existent origin facility ===');
+    v_new_line_id := addRailLine(
+        p_origin_facility_id => 9999,
+        p_destination_facility_id => 30,
+        p_owner_company_id => 1,
+        p_gauge_id => 1,
+        p_line_name => 'Invalid Line',
+        p_track_type_id => 2,
+        p_electrified => 1,
+        p_max_weight => 8000,
+        p_max_speed => 120,
+        p_length => 50000
+    );
+    DBMS_OUTPUT.PUT_LINE('FAILED: Should have thrown an error!');
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('SUCCESS (expected error): ' || SQLERRM);
+END;
+/
+
+-- TEST 4: Non-existent owner
+DECLARE
+    v_new_line_id NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== TEST 4: Non-existent owner ===');
+    v_new_line_id := addRailLine(
+        p_origin_facility_id => 5,
+        p_destination_facility_id => 30,
+        p_owner_company_id => 999,
+        p_gauge_id => 1,
+        p_line_name => 'Invalid Line',
+        p_track_type_id => 2,
+        p_electrified => 1,
+        p_max_weight => 8000,
+        p_max_speed => 120,
+        p_length => 50000
+    );
+    DBMS_OUTPUT.PUT_LINE('FAILED: Should have thrown an error!');
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('SUCCESS (expected error): ' || SQLERRM);
+END;
+/
