@@ -1,0 +1,1 @@
+2025-11-19 23:48 | returnId=RET00001 | sku=SKU0001 | action=Partially Restocked | qtyRestocked=9 | qtyDiscarded=1
