@@ -101,3 +101,37 @@ EXCEPTION
         DBMS_OUTPUT.PUT_LINE('SUCCESS (expected error): ' || SQLERRM);
 END;
 /
+
+-- TEST 3: Try add gauge with negative widt
+DECLARE
+    v_new_gauge_id NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== TEST 3: Negative width ===');
+    v_new_gauge_id := addGauge(
+        p_gauge_type_id => 1,
+        p_code => 25,
+        p_width => -100
+    );
+    DBMS_OUTPUT.PUT_LINE('FAILED: Should have thrown an error!');
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('SUCCESS (expected error): ' || SQLERRM);
+END;
+/
+
+-- TEST 4: Try add gauge with zero width
+DECLARE
+    v_new_gauge_id NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== TEST 4: Zero width ===');
+    v_new_gauge_id := addGauge(
+        p_gauge_type_id => 1,
+        p_code => 30,
+        p_width => 0
+    );
+    DBMS_OUTPUT.PUT_LINE('FAILED: Should have thrown an error!');
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('SUCCESS (expected error): ' || SQLERRM);
+END;
+/

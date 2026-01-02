@@ -1,6 +1,7 @@
 package transport.app;
 
 import transport.calc.PhysicsEngine;
+import transport.calc.SmartDispatcher;
 import transport.calc.TrafficScheduler;
 import transport.domain.LineSegment;
 import transport.domain.TrainSchedule;
@@ -24,57 +25,57 @@ public class AppSchedulerTest {
         String pass = "NBABIA61R3!Y1Dv559A9EGUJHT6BPG";
 
         try (Connection conn = DriverManager.getConnection(url, user, pass)) {
-
-            // 2. Initialize Repositories and Engines
+            // Initialize Repositories and Engines
             TrainRepository trainRepo = new TrainRepository(conn);
             TopologyRepository topoRepo = new TopologyRepository(conn);
             PhysicsEngine physics = new PhysicsEngine(trainRepo);
 
-            // Using the new "Perfect" TrafficScheduler
             TrafficScheduler scheduler = new TrafficScheduler(topoRepo, physics);
 
-            // 3. DEFINE THE ROUTE MANUALLY (Simulating Dijkstra output)
-            // We create the list of segments that the train must pass through.
-            List<LineSegment> testRoute = new ArrayList<>();
+            // --- CREATE TEST ROUTE ---
+            List<LineSegment> route = new ArrayList<>();
+            // Segment 1: Has Siding (Allows crossing)
+            LineSegment s1 = new LineSegment(); s1.setId(1); s1.setLength(2618); s1.setMaxSpeed(100); s1.setSidingLength(1000);
+            // Segment 3: No Siding (Single track, causes conflict)
+            LineSegment s3 = new LineSegment(); s3.setId(3); s3.setLength(2443); s3.setMaxSpeed(100); s3.setSidingLength(0);
+            route.add(s1); route.add(s3);
 
-            // Segment 1 (e.g., S. Bento -> Campanhã)
-            LineSegment s1 = new LineSegment();
-            s1.setId(1);         // Important for conflict detection
-            s1.setLength(2618);  // Meters
-            s1.setMaxSpeed(100); // km/h
-            s1.setHasSiding(true);
-            testRoute.add(s1);
+            System.out.println(">>> CALCULATING PRIORITIES (Weighted Scoring)...");
 
-            // Segment 3 (e.g., Campanhã -> Contumil)
-            LineSegment s2 = new LineSegment();
-            s2.setId(3);
-            s2.setLength(2443);
-            s2.setMaxSpeed(100);
-            testRoute.add(s2);
+            // Unsorted Request List
+            List<SmartDispatcher.DispatchRequest> pendingList = new ArrayList<>();
 
-            // 4. SCENARIO SETUP
-            int trainId = 5421; // Our heavy train
+            // SCENARIO: 2 Trains want to depart at 08:00
+            LocalDateTime rushHour = LocalDateTime.of(2025, 10, 3, 8, 0);
 
-            // Train 1 departs at 08:00
-            LocalDateTime departure1 = LocalDateTime.of(2025, 10, 3, 8, 0);
+            // Train A: Freight (Slow, Low Priority)
+            pendingList.add(new SmartDispatcher.DispatchRequest(
+                    5421, route, rushHour,
+                    1,   // Priority 1
+                    80.0 // Slower simulation
+            ));
 
-            // Train 2 departs at 08:01 (Should cause conflict on Segment 1)
-            LocalDateTime departure2 = LocalDateTime.of(2025, 10, 3, 8, 1);
+            // Train B: High Speed Passenger (Fast, High Priority)
+            pendingList.add(new SmartDispatcher.DispatchRequest(
+                    5421, route, rushHour,
+                    2,    // Priority 2
+                    220.0 // Fast simulation
+            ));
 
-            // 5. EXECUTION
+            // 1. SMART SORTING
+            SmartDispatcher.sortTrains(pendingList);
 
-            System.out.println("\n--- Dispatching Train 1 (The Leader) ---");
-            // We pass the 'testRoute' list instead of node IDs
-            TrainSchedule schedule1 = scheduler.scheduleTrain(trainId, testRoute, departure1);
-            schedule1.printSchedule();
+            // 2. EXECUTE IN CORRECT ORDER
+            for (SmartDispatcher.DispatchRequest req : pendingList) {
+                System.out.printf("\n--- Processing Train %d (Score: %.2f) ---\n", req.trainId, req.finalScore);
+                System.out.println("Criteria: Priority=" + req.servicePriority + ", MaxSpeed=" + req.maxSpeed);
 
-            System.out.println("\n--- Dispatching Train 2 (The Follower - Expect Conflict) ---");
-            // Same route, same train ID (for physics test), but different time
-            TrainSchedule schedule2 = scheduler.scheduleTrain(trainId, testRoute, departure2);
-            schedule2.printSchedule();
+                scheduler.scheduleTrain(req.trainId, req.route, req.departureTime);
+            }
 
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
+
 }

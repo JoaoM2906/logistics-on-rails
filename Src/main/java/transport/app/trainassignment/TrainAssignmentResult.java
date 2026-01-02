@@ -10,15 +10,18 @@ public class TrainAssignmentResult {
     private final String routeName;
     private final List<String> trainsInTransit;
     private final List<String> trainsParked;
+    private final List<String> trainsWaiting;
 
     public TrainAssignmentResult(
             String routeName,
             List<String> trainsInTransit,
-            List<String> trainsParked
+            List<String> trainsParked,
+            List<String> trainsWaiting
     ) {
         this.routeName = routeName;
         this.trainsInTransit = trainsInTransit;
         this.trainsParked = trainsParked;
+        this.trainsWaiting = trainsWaiting;
     }
 
     public String getRouteName() {
@@ -32,4 +35,10 @@ public class TrainAssignmentResult {
     public List<String> getTrainsParked() {
         return trainsParked;
     }
+
+    public List<String> getTrainsWaiting() {
+        return trainsWaiting;
+    }
+
+
 }

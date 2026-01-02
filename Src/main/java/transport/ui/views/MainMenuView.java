@@ -131,6 +131,19 @@ public class MainMenuView {
         );
         routePlannerBtn.setOnAction(e -> screenManager.showRoutePlanner());
 
+        Button trainAssignmentBtn = createBeigeButton(
+                "Train Assignment",
+                "Assemble and assign trains to a route (USLP09)"
+        );
+        trainAssignmentBtn.setOnAction(e -> {
+            if (appService.getSelectedRoute() == null) {
+                System.out.println("No route selected. Use Route Planner first.");
+                return;
+            }
+            screenManager.showTrainAssignment();
+        });
+
+
         Button networkOptBtn = createBeigeButton(
                 "Network Optimization",
                 "Network analysis and graph optimizations (ESINF)"
@@ -141,7 +154,7 @@ public class MainMenuView {
 
 
         leftCol.getChildren().addAll(dashboardBtn, simulationBtn, routePlannerBtn, networkOptBtn);
-        rightCol.getChildren().addAll(dispatchBtn, exitBtn);
+        rightCol.getChildren().addAll(dispatchBtn,trainAssignmentBtn ,exitBtn);
 
         columns.getChildren().addAll(leftCol, rightCol);
 
