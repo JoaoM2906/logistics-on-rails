@@ -148,12 +148,19 @@ public class MainMenuView {
                 "Network Optimization",
                 "Network analysis and graph optimizations (ESINF)"
         );
+
         networkOptBtn.setOnAction(e -> screenManager.showNetworkOptimization());
 
+        Button upgradePlannerBtn = createBeigeButton(
+                "Upgrade Planner (US11)",
+                "Directed upgrade order / cycle detection (ESINF)"
+        );
+        upgradePlannerBtn.setOnAction(e -> screenManager.showUpgradePlanner());
 
 
 
-        leftCol.getChildren().addAll(dashboardBtn, simulationBtn, routePlannerBtn, networkOptBtn);
+
+        leftCol.getChildren().addAll(dashboardBtn, simulationBtn, routePlannerBtn, networkOptBtn, upgradePlannerBtn);
         rightCol.getChildren().addAll(dispatchBtn,trainAssignmentBtn ,exitBtn);
 
         columns.getChildren().addAll(leftCol, rightCol);

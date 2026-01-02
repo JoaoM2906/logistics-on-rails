@@ -75,4 +75,10 @@ public class ScreenManager {
         contentRoot.setCenter(view.getRoot());
     }
 
+    public void showUpgradePlanner() {
+        UpgradePlannerView view = new UpgradePlannerView(appService, this);
+        contentRoot.setCenter(view.getRoot());
+    }
+
+
 }

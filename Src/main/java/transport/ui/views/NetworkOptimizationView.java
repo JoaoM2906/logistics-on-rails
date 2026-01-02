@@ -3,9 +3,15 @@ package transport.ui.views;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.effect.DropShadow;
-import javafx.scene.layout.*;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
@@ -18,12 +24,10 @@ public class NetworkOptimizationView {
 
     public NetworkOptimizationView() {
         String base = "Src/main/java/warehouse/data/stationData/";
-
         this.service = new NetworkOptimizationService(
                 base + "stations.csv",
                 base + "lines.csv"
         );
-
         this.root = buildUi();
     }
 
@@ -32,17 +36,16 @@ public class NetworkOptimizationView {
     }
 
     private StackPane buildUi() {
-        // --- Background container (igual ao MainMenu) ---
+        // Background
         StackPane background = new StackPane();
         background.setPadding(new Insets(40));
         background.setStyle("-fx-background-color: linear-gradient(to bottom right, #0f172a, #1e293b);");
 
-        // --- Main card ---
+        // Card
         BorderPane card = new BorderPane();
         card.setPadding(new Insets(30));
         card.setPrefWidth(1100);
-        card.setMaxWidth(1200);
-
+        card.setMaxWidth(1250);
         card.setStyle(
                 "-fx-background-color: rgba(15,23,42,0.85);" +
                         "-fx-background-radius: 24;" +
@@ -58,44 +61,40 @@ public class NetworkOptimizationView {
         shadow.setColor(Color.color(0, 0, 0, 0.55));
         card.setEffect(shadow);
 
-        // --- Header (title + subtitle) ---
-        VBox headerBox = new VBox(8);
-        headerBox.setAlignment(Pos.TOP_LEFT);
+        // Header
+        VBox header = new VBox(8);
+        header.setAlignment(Pos.TOP_LEFT);
 
         Label title = new Label("ESINF Sprint 3 - US15 (Risk-Aware Shortest Paths)");
         title.setTextFill(Color.WHITE);
-        title.setFont(Font.font("System", FontWeight.BOLD, 26));
+        title.setFont(Font.font("System", FontWeight.BOLD, 28));
 
         Label subtitle = new Label("Shortest paths by cost (Bellman-Ford) + negative-cycle detection.");
         subtitle.setTextFill(Color.web("#cbd5f5"));
         subtitle.setFont(Font.font("System", 14));
 
-        headerBox.getChildren().addAll(title, subtitle);
+        header.getChildren().addAll(title, subtitle);
+        card.setTop(header);
+        BorderPane.setMargin(header, new Insets(0, 0, 18, 0));
 
-        card.setTop(headerBox);
-        BorderPane.setMargin(headerBox, new Insets(0, 0, 18, 0));
-
-        // --- Inputs row ---
+        // Inputs row
         HBox inputs = new HBox(10);
         inputs.setAlignment(Pos.CENTER_LEFT);
 
-        Label fromLbl = new Label("From:");
-        fromLbl.setTextFill(Color.web("#e5e7eb"));
-        Label toLbl = new Label("To:");
-        toLbl.setTextFill(Color.web("#e5e7eb"));
-
+        Label fromLbl = smallLabel("From:");
         TextField fromField = new TextField();
         fromField.setPromptText("Source stid (e.g. 12)");
-        fromField.setPrefWidth(170);
+        fromField.setPrefWidth(220);
 
+        Label toLbl = smallLabel("To:");
         TextField toField = new TextField();
         toField.setPromptText("Target stid (e.g. 77)");
-        toField.setPrefWidth(170);
+        toField.setPrefWidth(220);
 
-        Button runBtn = new Button("Run US15");
-        Button sampleBtn = new Button("Show sample IDs");
-        Button exampleBtn = new Button("Find reachable example");
-        Button cycleBtn = new Button("Find negative cycle");
+        Button runBtn = createToolbarButton("Run US15");
+        Button sampleBtn = createToolbarButton("Show sample IDs");
+        Button exampleBtn = createToolbarButton("Find reachable example");
+        Button cycleBtn = createToolbarButton("Find negative cycle");
 
         inputs.getChildren().addAll(
                 fromLbl, fromField,
@@ -103,29 +102,29 @@ public class NetworkOptimizationView {
                 runBtn, sampleBtn, exampleBtn, cycleBtn
         );
 
-        // --- Output area (dark themed) ---
+        // Output
         TextArea output = new TextArea();
         output.setEditable(false);
         output.setWrapText(true);
-        output.setPrefHeight(520);
-
-        // TextArea styling to match dark theme
+        output.setPrefHeight(620);
         output.setStyle(
-                "-fx-control-inner-background: rgba(2,6,23,0.75);" +
+                "-fx-control-inner-background: rgba(15,23,42,0.65);" +
                         "-fx-text-fill: #e5e7eb;" +
-                        "-fx-highlight-fill: rgba(224,201,166,0.35);" +
+                        "-fx-font-family: 'Consolas';" +
+                        "-fx-font-size: 13px;" +
+                        "-fx-highlight-fill: rgba(226, 232, 240, 0.25);" +
                         "-fx-highlight-text-fill: #ffffff;" +
+                        "-fx-background-radius: 12;" +
+                        "-fx-border-radius: 12;" +
                         "-fx-border-color: rgba(148,163,184,0.35);" +
-                        "-fx-border-radius: 10;" +
-                        "-fx-background-radius: 10;"
+                        "-fx-border-width: 1;"
         );
 
-        VBox center = new VBox(14);
-        center.getChildren().addAll(inputs, output);
-
+        VBox center = new VBox(12, inputs, output);
+        center.setAlignment(Pos.TOP_LEFT);
         card.setCenter(center);
 
-        // --- Actions ---
+        // Actions
         runBtn.setOnAction(e -> {
             try {
                 int from = Integer.parseInt(fromField.getText().trim());
@@ -151,12 +150,32 @@ public class NetworkOptimizationView {
 
         cycleBtn.setOnAction(e -> output.setText(service.findAnyNegativeCycleInDataset()));
 
-        // --- Wrap card centered on background ---
-        VBox centerBox = new VBox();
-        centerBox.setAlignment(Pos.CENTER);
-        centerBox.getChildren().add(card);
+        VBox wrap = new VBox(card);
+        wrap.setAlignment(Pos.CENTER);
+        background.getChildren().add(wrap);
 
-        background.getChildren().add(centerBox);
         return background;
+    }
+
+    private Label smallLabel(String text) {
+        Label l = new Label(text);
+        l.setTextFill(Color.web("#e5e7eb"));
+        l.setFont(Font.font("System", FontWeight.BOLD, 13));
+        return l;
+    }
+
+    private Button createToolbarButton(String text) {
+        Button btn = new Button(text);
+        btn.setStyle(
+                "-fx-background-color: rgba(245, 230, 211, 0.10);" +
+                        "-fx-background-radius: 10;" +
+                        "-fx-border-radius: 10;" +
+                        "-fx-border-color: rgba(224, 201, 166, 0.8);" +
+                        "-fx-border-width: 1;" +
+                        "-fx-text-fill: #f9fafb;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-cursor: hand;"
+        );
+        return btn;
     }
 }
