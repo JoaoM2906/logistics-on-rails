@@ -53,6 +53,8 @@ public class SchedulingAppService {
     private Route selectedRoute;
     // last train ids updated by the last call to assignRouteToFreights
     private java.util.Set<Long> lastAssignedTrainIds = new java.util.HashSet<>();
+    // train ids referenced in the most recently generated Route Planner plan (USLP08)
+    private java.util.Set<Long> lastPlannedFreightTrainIds = new java.util.HashSet<>();
 
     public SchedulingAppService(MemoryDb db,
         TimetableService timetableService,
@@ -149,6 +151,26 @@ public class SchedulingAppService {
 
     public java.util.Set<Long> getLastAssignedTrainIds() {
         return new java.util.HashSet<>(this.lastAssignedTrainIds);
+    }
+
+    /**
+     * Returns the set of train ids referenced in the most recent Route Planner (USLP08) plan.
+     * This helps USLP09 show the trains that were visible in the Route Planner, even when
+     * they were not assigned a route.
+     */
+    public java.util.Set<Long> getLastPlannedFreightTrainIds() {
+        return new java.util.HashSet<>(this.lastPlannedFreightTrainIds);
+    }
+
+    /**
+     * Stores the set of train ids referenced when generating a Route Planner plan (USLP08).
+     */
+    public void setLastPlannedFreightTrainIds(java.util.Set<Long> ids) {
+        if (ids == null) {
+            this.lastPlannedFreightTrainIds.clear();
+        } else {
+            this.lastPlannedFreightTrainIds = new java.util.HashSet<>(ids);
+        }
     }
 
 

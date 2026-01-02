@@ -44,11 +44,22 @@ public class TrainAssignmentService {
 
         // Get the set of last assigned train ids (if any)
         java.util.Set<Long> lastAssigned = appService.getLastAssignedTrainIds();
+        // Also get the set of trains that were visible in the last Route Planner plan (USLP08)
+        java.util.Set<Long> plannedFreightTrains = appService.getLastPlannedFreightTrainIds();
+
+        // Only show trains that were part of the last Route Planner plan (USLP08) or were recently assigned.
+        java.util.Set<Long> relevantIds = new java.util.HashSet<>();
+        relevantIds.addAll(lastAssigned);
+        relevantIds.addAll(plannedFreightTrains);
 
         for (Train t : allTrains) {
+            if (!relevantIds.contains(t.getId())) {
+                continue; // skip unrelated trains
+            }
+
             boolean addedAsInTransit = false;
 
-            // Normal case: train's route matches selected route
+            // In-transit: the train currently has the selected route
             if (t.getRoute() != null && t.getRoute().getId() == route.getId()) {
                 String destName = routeEnd != null ? routeEnd.getName() : "unknown";
                 trainsInTransit.add(
@@ -57,7 +68,8 @@ public class TrainAssignmentService {
                 addedAsInTransit = true;
             }
 
-            // Defensive: include trains that were just assigned (lastAssigned) even if route link not observed
+            // Defensive: include trains that were just assigned in USLP08 even if the train object
+            // hasn't had the route link updated yet.
             if (!addedAsInTransit && lastAssigned.contains(t.getId())) {
                 String destName = routeEnd != null ? routeEnd.getName() : "unknown";
                 trainsInTransit.add(
@@ -66,23 +78,22 @@ public class TrainAssignmentService {
                 addedAsInTransit = true;
             }
 
-            // Parked trains (READY) - only those not in transit
-            if (!addedAsInTransit && t.getStatus() == TrainStatus.READY) {
-                Station parked = t.getCurrentStation();
-                double distanceKm = -1.0;
-                String stationName = "unknown";
-                if (parked != null && routeStart != null) {
-                    stationName = parked.getName();
-                    distanceKm = haversine(routeStart.getLatitude(), routeStart.getLongitude(), parked.getLatitude(), parked.getLongitude());
-                } else if (parked != null) {
-                    stationName = parked.getName();
+            // Not in transit -> show as parked/available (include waiting as parked with annotation)
+            if (!addedAsInTransit) {
+                if (t.getStatus() == TrainStatus.WAITING) {
+                    trainsParked.add("Train " + t.getId() + " (waiting)");
+                } else {
+                    Station parked = t.getCurrentStation();
+                    double distanceKm = -1.0;
+                    String stationName = "unknown";
+                    if (parked != null && routeStart != null) {
+                        stationName = parked.getName();
+                        distanceKm = haversine(routeStart.getLatitude(), routeStart.getLongitude(), parked.getLatitude(), parked.getLongitude());
+                    } else if (parked != null) {
+                        stationName = parked.getName();
+                    }
+                    parkedInfos.add(new ParkedTrainInfo(t.getId(), stationName, distanceKm));
                 }
-                parkedInfos.add(new ParkedTrainInfo(t.getId(), stationName, distanceKm));
-            }
-
-            // Waiting trains (not available) — show separately if not in transit
-            if (!addedAsInTransit && t.getStatus() == TrainStatus.WAITING) {
-                trainsWaiting.add("Train " + t.getId() + " (waiting)");
             }
         }
 
