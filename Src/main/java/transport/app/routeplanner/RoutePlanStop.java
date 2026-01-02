@@ -4,56 +4,27 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * One stop in the USLP08 RoutePlan.
- *
- * Each stop has a station name and two lists of actions:
- * - loads: freights to load at this station
- * - unloads: freights to unload at this station
- */
 public class RoutePlanStop {
-
-    private final int sequence;
+    private final int seq;
     private final String stationName;
-    private final List<String> loads;
-    private final List<String> unloads;
+    private final List<String> loadTxt;
+    private final List<String> unloadTxt;
 
-    public RoutePlanStop(int sequence,
-                         String stationName,
-                         List<String> loads,
-                         List<String> unloads) {
-
-        this.sequence = sequence;
+    public RoutePlanStop(int seq, String stationName, List<String> loadTxt, List<String> unloadTxt) {
+        this.seq = seq;
         this.stationName = stationName;
-
-        this.loads = toUnmodifiableList(loads);
-        this.unloads = toUnmodifiableList(unloads);
+        this.loadTxt = (loadTxt == null) ? new ArrayList<>() : new ArrayList<>(loadTxt);
+        this.unloadTxt = (unloadTxt == null) ? new ArrayList<>() : new ArrayList<>(unloadTxt);
     }
 
-    public int getSequence() {
-        return sequence;
-    }
+    // --- getters "originais" (os teus) ---
+    public int getSeq() { return seq; }
+    public String getStationName() { return stationName; }
+    public List<String> getLoadTxt() { return Collections.unmodifiableList(loadTxt); }
+    public List<String> getUnloadTxt() { return Collections.unmodifiableList(unloadTxt); }
 
-    public String getStationName() {
-        return stationName;
-    }
-
-    public List<String> getLoads() {
-        return loads;
-    }
-
-    public List<String> getUnloads() {
-        return unloads;
-    }
-
-    private static List<String> toUnmodifiableList(List<String> in) {
-        List<String> tmp = new ArrayList<String>();
-        if (in != null) {
-            int i;
-            for (i = 0; i < in.size(); i++) {
-                tmp.add(in.get(i));
-            }
-        }
-        return Collections.unmodifiableList(tmp);
-    }
+    // --- ✅ getters que a UI (RoutePlannerView) está a usar ---
+    public int getSequence() { return seq; }
+    public List<String> getLoads() { return getLoadTxt(); }
+    public List<String> getUnloads() { return getUnloadTxt(); }
 }

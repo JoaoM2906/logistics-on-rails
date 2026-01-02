@@ -17,32 +17,27 @@ public final class DirectedUpgradePlanner {
         // 1) Try topological order (Kahn)
         List<V> topo = topoSortKahn(g);
         if (topo.size() == g.numVertices()) {
-            // Acyclic: valid full ordering
             return new UpgradePlanResult<>(topo, Collections.emptySet(), Collections.emptyList());
         }
 
-        // 2) Cyclic: compute SCCs, extract cycle nodes/edges
-        List<Set<V>> sccs = tarjanSCC(g);
+        // 2) Cyclic: extract ONE concrete cycle (not SCC union)
+        List<V> cycleVertices = findAnyDirectedCycleVertices(g);
 
-        Set<V> cycleStations = new LinkedHashSet<>();
-        for (Set<V> scc : sccs) {
-            if (scc.size() > 1) {
-                cycleStations.addAll(scc);
-            } else {
-                // size == 1: only a cycle if there is a self-loop
-                V v = scc.iterator().next();
-                if (g.edge(v, v) != null) cycleStations.add(v);
-            }
+        // Fallback (shouldn't happen if topo failed)
+        if (cycleVertices.isEmpty()) {
+            return new UpgradePlanResult<>(Collections.emptyList(), Collections.emptySet(), Collections.emptyList());
         }
 
+        // Build cycle edges following the vertex sequence
         List<Edge<V,E>> cycleEdges = new ArrayList<>();
-        if (!cycleStations.isEmpty()) {
-            for (Edge<V,E> e : g.edges()) {
-                if (cycleStations.contains(e.getVOrig()) && cycleStations.contains(e.getVDest())) {
-                    cycleEdges.add(e);
-                }
-            }
+        for (int i = 0; i < cycleVertices.size() - 1; i++) {
+            V a = cycleVertices.get(i);
+            V b = cycleVertices.get(i + 1);
+            Edge<V,E> e = g.edge(a, b);
+            if (e != null) cycleEdges.add(e);
         }
+
+        Set<V> cycleStations = new LinkedHashSet<>(cycleVertices);
 
         return new UpgradePlanResult<>(Collections.emptyList(), cycleStations, cycleEdges);
     }
@@ -75,66 +70,63 @@ public final class DirectedUpgradePlanner {
                 if (newDeg == 0) q.add(w);
             }
         }
-
-        return order; // if size < V => cycle exists
+        return order;
     }
 
     // -------------------------
-    // Tarjan SCC (cycle detection)
+    // Find one directed cycle (DFS + recursion stack)
+    // returns a list of vertices [v0, v1, ..., vk, v0]
     // -------------------------
-    private static <V,E> List<Set<V>> tarjanSCC(Graph<V,E> g) {
-        Map<V,Integer> index = new HashMap<>();
-        Map<V,Integer> lowlink = new HashMap<>();
-        Deque<V> stack = new ArrayDeque<>();
-        Set<V> onStack = new HashSet<>();
-        List<Set<V>> result = new ArrayList<>();
+    private static <V,E> List<V> findAnyDirectedCycleVertices(Graph<V,E> g) {
+        Map<V, Integer> state = new HashMap<>(); // 0=unvisited, 1=visiting, 2=done
+        Map<V, V> parent = new HashMap<>();
 
-        int[] idx = {0};
-
-        for (V v : g.vertices()) {
-            if (!index.containsKey(v)) {
-                strongConnect(v, g, idx, index, lowlink, stack, onStack, result);
+        for (V start : g.vertices()) {
+            if (state.getOrDefault(start, 0) == 0) {
+                List<V> cycle = dfsFindCycle(start, g, state, parent);
+                if (!cycle.isEmpty()) return cycle;
             }
         }
-        return result;
+        return Collections.emptyList();
     }
 
-    private static <V,E> void strongConnect(
+    private static <V,E> List<V> dfsFindCycle(
             V v,
             Graph<V,E> g,
-            int[] idx,
-            Map<V,Integer> index,
-            Map<V,Integer> lowlink,
-            Deque<V> stack,
-            Set<V> onStack,
-            List<Set<V>> result
+            Map<V,Integer> state,
+            Map<V,V> parent
     ) {
-        index.put(v, idx[0]);
-        lowlink.put(v, idx[0]);
-        idx[0]++;
-
-        stack.push(v);
-        onStack.add(v);
+        state.put(v, 1); // visiting
 
         for (Edge<V,E> e : g.outgoingEdges(v)) {
             V w = e.getVDest();
-            if (!index.containsKey(w)) {
-                strongConnect(w, g, idx, index, lowlink, stack, onStack, result);
-                lowlink.put(v, Math.min(lowlink.get(v), lowlink.get(w)));
-            } else if (onStack.contains(w)) {
-                lowlink.put(v, Math.min(lowlink.get(v), index.get(w)));
+            int st = state.getOrDefault(w, 0);
+
+            if (st == 0) {
+                parent.put(w, v);
+                List<V> cycle = dfsFindCycle(w, g, state, parent);
+                if (!cycle.isEmpty()) return cycle;
+            } else if (st == 1) {
+                // Found back-edge v -> w => cycle
+                // Reconstruct path from v back to w using parent
+                LinkedList<V> path = new LinkedList<>();
+                path.addFirst(w);
+
+                V cur = v;
+                path.addFirst(cur);
+                while (!cur.equals(w)) {
+                    cur = parent.get(cur);
+                    if (cur == null) break; // safety
+                    path.addFirst(cur);
+                }
+
+                // close the cycle by adding w at end
+                path.addLast(w);
+                return path;
             }
         }
 
-        if (Objects.equals(lowlink.get(v), index.get(v))) {
-            Set<V> scc = new LinkedHashSet<>();
-            V w;
-            do {
-                w = stack.pop();
-                onStack.remove(w);
-                scc.add(w);
-            } while (!w.equals(v));
-            result.add(scc);
-        }
+        state.put(v, 2); // done
+        return Collections.emptyList();
     }
 }

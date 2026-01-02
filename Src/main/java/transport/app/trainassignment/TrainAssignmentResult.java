@@ -3,29 +3,42 @@ package transport.app.trainassignment;
 import java.util.List;
 
 /**
- * DTO for the result of train assignment (USLP09)
+ * DTO for listing trains available for assignment (USLP09 – step 1)
  */
 public class TrainAssignmentResult {
 
-    private final String trainId;
-    private final List<String> locomotives;
-    private final List<String> carriages;
+    private final String routeName;
+    private final List<String> trainsInTransit;
+    private final List<String> trainsParked;
+    private final List<String> trainsWaiting;
 
-    public TrainAssignmentResult(String trainId, List<String> locomotives, List<String> carriages) {
-        this.trainId = trainId;
-        this.locomotives = locomotives;
-        this.carriages = carriages;
+    public TrainAssignmentResult(
+            String routeName,
+            List<String> trainsInTransit,
+            List<String> trainsParked,
+            List<String> trainsWaiting
+    ) {
+        this.routeName = routeName;
+        this.trainsInTransit = trainsInTransit;
+        this.trainsParked = trainsParked;
+        this.trainsWaiting = trainsWaiting;
     }
 
-    public String getTrainId() {
-        return trainId;
+    public String getRouteName() {
+        return routeName;
     }
 
-    public List<String> getLocomotives() {
-        return locomotives;
+    public List<String> getTrainsInTransit() {
+        return trainsInTransit;
     }
 
-    public List<String> getCarriages() {
-        return carriages;
+    public List<String> getTrainsParked() {
+        return trainsParked;
     }
+
+    public List<String> getTrainsWaiting() {
+        return trainsWaiting;
+    }
+
+
 }

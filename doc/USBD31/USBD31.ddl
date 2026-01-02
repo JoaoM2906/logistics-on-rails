@@ -151,7 +151,7 @@ CREATE TABLE Scheduled_Route_Stop
     scheduled_route_id number(10)   CONSTRAINT nn_Scheduled_Route_Stop_scheduled_route_id NOT NULL,
     facility_id        number(10)   CONSTRAINT nn_Scheduled_Route_Stop_facility_id        NOT NULL,
     planned_arrival    timestamp(0) CONSTRAINT nn_Scheduled_Route_Stop_planned_arrival    NOT NULL,
-    planned_departure  timestamp(0) CONSTRAINT nn_Scheduled_Route_Stop_planned_departure  NOT NULL,
+    planned_departure  timestamp(0)  ,
     CONSTRAINT pk_Scheduled_Route_Stop PRIMARY KEY (sequence_number, scheduled_route_id)
 );
 
@@ -161,7 +161,7 @@ CREATE TABLE Executed_Route_Stop
     executed_route_id  number(10)   CONSTRAINT nn_Executed_Route_Stop_executed_route_id NOT NULL,
     facility_id        number(10)   CONSTRAINT nn_Executed_Route_Stop_facility_id       NOT NULL,
     executed_arrival   timestamp(0) CONSTRAINT nn_Executed_Route_Stop_executed_arrival  NOT NULL,
-    executed_departure timestamp(0) CONSTRAINT nn_Executed_Route_Stop_executed_depart   NOT NULL,
+    executed_departure timestamp(0) ,
     CONSTRAINT pk_Executed_Route_Stop PRIMARY KEY (sequence_number, executed_route_id)
 );
 
@@ -303,8 +303,8 @@ CREATE TABLE Train_Composition
 (
     id         number(10),
     train_id   number(10) CONSTRAINT nn_Train_Composition_train_id   NOT NULL,
-    valid_from number(10) CONSTRAINT nn_Train_Composition_valid_from NOT NULL,
-    valid_to   number(10) CONSTRAINT nn_Train_Composition_valid_to   NOT NULL,
+    valid_from timestamp(0),
+    valid_to   timestamp(0) ,
     CONSTRAINT pk_Train_Composition_id PRIMARY KEY (id)
 );
 

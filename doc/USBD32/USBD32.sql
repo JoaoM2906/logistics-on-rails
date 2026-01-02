@@ -1039,94 +1039,94 @@ VALUES (3,5437, TO_TIMESTAMP('2025-10-06 10:00:00', 'YYYY-MM-DD HH24:MI:SS'), NU
 
 
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (1, 1, 5621);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (1, 2, 5623);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (1, 3, 3330001);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (1, 4, 3330002);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (1, 5, 3330004);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (1, 6, 3330005);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (1, 7, 3330006);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (1, 8, 3563089);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (1, 9, 1811011);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (1, 10, 1811012);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (1, 11, 1811013);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (1, 12, 3563077);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (1, 13,  3563078);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (1, 14,  3563079);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (1, 15,  3563080);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (2, 1,  5623);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (2, 2,  3330003);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (2, 3,   3330007);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (3, 1,   5621);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (3, 2,   3330001);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (3, 3,   3330002);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (3, 4,   3330004);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (3, 5,   3330005);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (3, 6,   3330006);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (3, 7,   1811011);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (3, 8,   1811012);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (3, 9,   3563077);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (3, 10,   3563078);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (3, 11,   3563079);
 
-INSERT INTO Train_Composition_Item (train_composition_id, position_index, roling_stock_id)
+INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
 VALUES (3, 12,   3563080);
 
 
@@ -1136,7 +1136,7 @@ VALUES (1, 'warehouse');
 INSERT INTO Building_Type (id, type_name)
 VALUES (2, 'refrigerated area');
 
-INSERT INTO Building (id, type_name)
+INSERT INTO Building_Type (id, type_name)
 VALUES (3,  'grain silo');
 
 

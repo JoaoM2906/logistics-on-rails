@@ -10,10 +10,11 @@ public class RouteSegment {
 
   private final Route route;
   private final RailLine railLine;
-
-  public RouteSegment(Route route, RailLine railLine) {
+  private final int sequence;
+  public RouteSegment(Route route, RailLine railLine , int sequence, int sequence1) {
     this.route = route;
     this.railLine = railLine;
+    this.sequence = sequence;
   }
 
   public Route getRoute() {
@@ -23,4 +24,9 @@ public class RouteSegment {
   public RailLine getRailLine() {
     return railLine;
   }
+
+
+    public int getSequence() {
+        return sequence;
+    }
 }
