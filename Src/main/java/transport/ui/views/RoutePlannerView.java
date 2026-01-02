@@ -214,7 +214,19 @@ public class RoutePlannerView extends BorderPane {
 
         RoutePlan plan = appService.buildRoutePlan(route, selected);
         planTable.setItems(FXCollections.observableArrayList(toRows(plan.getStops())));
-
+        // remember which train ids were visible in the Route Planner so Train Assignment (USLP09)
+        // can show the same set of trains even if the user only assigned some of them
+        java.util.Set<Long> planned = new java.util.HashSet<>();
+        for (Freight f : selected) {
+            if (f != null && f.getTrain() != null) {
+                planned.add(f.getTrain().getId());
+            }
+        }
+        // Preserve previously planned trains (union) so the Traffic Manager keeps visibility
+        // of trains that were part of earlier plans unless explicitly cleared.
+        java.util.Set<Long> existing = appService.getLastPlannedFreightTrainIds();
+        existing.addAll(planned);
+        appService.setLastPlannedFreightTrainIds(existing);
         infoLabel.setText("Generated plan for route '" + route.getName() + "' with " + selected.size() + " freight(s).");
     }
 

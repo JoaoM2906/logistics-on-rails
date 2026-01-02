@@ -167,53 +167,14 @@ public class TrainAssignmentView extends BorderPane {
 
         parkedBox.getChildren().addAll(parkedLbl, parkedList);
 
-        // Waiting / not available trains
-        VBox waitingBox = new VBox(8);
-        Label waitingLbl = new Label("Trains waiting / not available:");
-        waitingLbl.setTextFill(Color.web("#cbd5f5"));
-
-        ListView<String> waitingList = new ListView<>();
-        waitingList.setItems(FXCollections.observableArrayList(result.getTrainsWaiting()));
-        waitingList.setPrefHeight(200);
-        waitingList.setPlaceholder(new Label("No waiting trains."));
-        waitingList.setStyle(
-                "-fx-control-inner-background: rgba(2,6,23,0.85);" +
-                "-fx-background-color: transparent;" +
-                "-fx-border-color: rgba(59,130,246,0.8);" +
-                "-fx-border-width: 2;"
-        );
-        waitingList.setCellFactory(lv -> new javafx.scene.control.ListCell<String>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                    setStyle("");
-                } else {
-                    setText(item);
-                    setTextFill(Color.web("#e5e7eb"));
-                    setStyle("-fx-padding: 6 8 6 8; -fx-background-color: transparent;");
-                }
-            }
-
-            @Override
-            public void updateSelected(boolean selected) {
-                super.updateSelected(selected);
-                if (selected) {
-                    setStyle("-fx-background-color: rgba(59,130,246,0.6); -fx-border-color: rgba(59,130,246,1); -fx-border-width:1; -fx-padding:6 8 6 8;");
-                } else {
-                    setStyle("-fx-padding: 6 8 6 8; -fx-background-color: transparent;");
-                }
-            }
-        });
-
-        waitingBox.getChildren().addAll(waitingLbl, waitingList);
+        // (Removed separate waiting list — waiting trains are not shown as their own table in the
+        // simplified UI; relevant waiting trains will be shown in the parked/available list so the
+        // Traffic Manager has everything needed to assemble trains.)
 
         HBox.setHgrow(transitList, Priority.ALWAYS);
         HBox.setHgrow(parkedList, Priority.ALWAYS);
-        HBox.setHgrow(waitingList, Priority.ALWAYS);
 
-        lists.getChildren().addAll(transitBox, parkedBox, waitingBox);
+        lists.getChildren().addAll(transitBox, parkedBox);
         card.getChildren().add(lists);
 
         setCenter(card);
