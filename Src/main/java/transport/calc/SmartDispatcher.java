@@ -1,64 +1,130 @@
 package transport.calc;
 
-import transport.domain.LineSegment;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
+import transport.calc.model.PhysicalSegment;
 
-public class SmartDispatcher {
+public final class SmartDispatcher {
 
-    // --- WEIGHTS (The sum does not need to be 100, these are relative values) ---
-    // The Professor stated: "each criteria has a value". Here we define the importance.
-    private static final double WEIGHT_URGENCY = 10.0;  // Time urgency is significant
-    private static final double WEIGHT_SERVICE = 50.0;  // Service type (Passenger vs Freight)
-    private static final double WEIGHT_SPEED = 0.5;     // Speed (Faster is better)
+  private SmartDispatcher() {
+  }
 
-    // Inner class to hold the request with the calculated Score
-    public static class DispatchRequest {
-        public int trainId;
-        public List<LineSegment> route;
-        public LocalDateTime departureTime;
-        public int servicePriority; // 1 = Low (Freight), 2 = High (Passenger), 3 = Emergency
-        public double maxSpeed;     // Tie-breaker (faster trains flow better)
+  // Weights (relative)
+  private static final double WEIGHT_SERVICE = 50.0;
+  private static final double WEIGHT_SPEED = 0.5;
+  private static final double WEIGHT_TIME = 0.5;
 
-        public double finalScore;   // The result of the weighted formula
+  public enum ServicePriority {
+    FREIGHT(1),
+    PASSENGER(2),
+    EMERGENCY(3);
 
-        public DispatchRequest(int trainId, List<LineSegment> route, LocalDateTime departureTime, int servicePriority, double maxSpeed) {
-            this.trainId = trainId;
-            this.route = route;
-            this.departureTime = departureTime;
-            this.servicePriority = servicePriority;
-            this.maxSpeed = maxSpeed;
-            this.finalScore = calculateScore();
-        }
+    private final int level;
 
-        private double calculateScore() {
-            // CRITERIA 1: SERVICE (Priority given by the Manager)
-            // Ex: Freight (1) * 50 = 50 pts | Passenger (2) * 50 = 100 pts
-            double scoreService = this.servicePriority * WEIGHT_SERVICE;
-
-            // CRITERIA 2: SPEED
-            // Ex: 100 km/h * 0.5 = 50 pts | 200 km/h * 0.5 = 100 pts
-            // Faster trains gain points to clear the tracks quicker.
-            double scoreSpeed = this.maxSpeed * WEIGHT_SPEED;
-
-            // CRITERIA 3: TIME URGENCY (A bit more complex)
-            // The "earlier" the departure relative to a base time, the more points it gets.
-            // Trick: We subtract the departure time from a fixed value to invert it (Earlier = Higher Score).
-            // Simplifying: Base points (day minutes) minus minutes elapsed since midnight.
-            long minutesFromMidnight = (departureTime.getHour() * 60) + departureTime.getMinute();
-            double scoreTime = (24 * 60 - minutesFromMidnight) * 0.5; // (Remaining minutes in the day) * Weight
-
-            // WEIGHTED SUM (The Professor's Formula)
-            return scoreService + scoreSpeed + scoreTime;
-        }
+    ServicePriority(int level) {
+      this.level = level;
     }
 
-    /**
-     * Sorts the list of trains based on the calculated Score.
-     * The train with the HIGHEST score is placed first in the list.
-     */
-    public static void sortTrains(List<DispatchRequest> requests) {
-        requests.sort(Comparator.comparingDouble((DispatchRequest r) -> r.finalScore).reversed());
+    public int level() {
+      return level;
     }
+  }
+
+  public static final class DispatchRequest {
+
+    private final int trainId;
+    private final List<PhysicalSegment> path;
+    private final LocalDateTime plannedDeparture;
+    private final ServicePriority priority;
+    private final double maxSpeedKmh;
+    private final double score;
+
+    public DispatchRequest(int trainId,
+        List<PhysicalSegment> path,
+        LocalDateTime plannedDeparture,
+        ServicePriority priority,
+        double maxSpeedKmh) {
+
+      if (trainId <= 0) {
+        throw new IllegalArgumentException("trainId must be positive");
+      }
+      this.path = List.copyOf(Objects.requireNonNull(path, "path must not be null"));
+      this.plannedDeparture = Objects.requireNonNull(plannedDeparture,
+          "plannedDeparture must not be null");
+      this.priority = Objects.requireNonNull(priority, "priority must not be null");
+      if (maxSpeedKmh <= 0) {
+        throw new IllegalArgumentException("maxSpeedKmh must be positive");
+      }
+
+      this.trainId = trainId;
+      this.maxSpeedKmh = maxSpeedKmh;
+      this.score = computeScore(priority, maxSpeedKmh, plannedDeparture);
+    }
+
+    private static double computeScore(ServicePriority priority, double maxSpeedKmh,
+        LocalDateTime departure) {
+      double scoreService = priority.level() * WEIGHT_SERVICE;
+      double scoreSpeed = maxSpeedKmh * WEIGHT_SPEED;
+
+      long minutesFromMidnight = departure.getHour() * 60L + departure.getMinute();
+      double scoreTime = (24 * 60 - minutesFromMidnight) * WEIGHT_TIME;
+
+      return scoreService + scoreSpeed + scoreTime;
+    }
+
+    public int getTrainId() {
+      return trainId;
+    }
+
+    public List<PhysicalSegment> getPath() {
+      return path;
+    }
+
+    public LocalDateTime getPlannedDeparture() {
+      return plannedDeparture;
+    }
+
+    public ServicePriority getPriority() {
+      return priority;
+    }
+
+    public double getMaxSpeedKmh() {
+      return maxSpeedKmh;
+    }
+
+    public double getScore() {
+      return score;
+    }
+  }
+
+  public static void sortByHighestScoreFirst(List<DispatchRequest> requests) {
+    Objects.requireNonNull(requests, "requests must not be null");
+
+    Comparator<DispatchRequest> byScoreDesc =
+        Comparator.comparingDouble(DispatchRequest::getScore).reversed();
+
+    Comparator<DispatchRequest> byDepartureAsc =
+        Comparator.comparing(DispatchRequest::getPlannedDeparture);
+
+    Comparator<DispatchRequest> byPriorityDesc =
+        Comparator.comparingInt((DispatchRequest r) -> r.getPriority().level()).reversed();
+
+    Comparator<DispatchRequest> bySpeedDesc =
+        Comparator.comparingDouble(DispatchRequest::getMaxSpeedKmh).reversed();
+
+    Comparator<DispatchRequest> byTrainIdAsc =
+        Comparator.comparingInt(DispatchRequest::getTrainId);
+
+    requests.sort(
+        byScoreDesc
+            .thenComparing(byDepartureAsc)
+            .thenComparing(byPriorityDesc)
+            .thenComparing(bySpeedDesc)
+            .thenComparing(byTrainIdAsc)
+    );
+  }
+
 }
+

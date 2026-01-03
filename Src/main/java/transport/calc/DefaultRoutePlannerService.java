@@ -1,6 +1,6 @@
 package transport.calc;
 
-import transport.domain.LineSegment;
+import transport.calc.model.PhysicalSegment;
 import transport.domain.SchedulerReadRepository;
 import transport.dto.LineSegmentDto;
 import transport.dto.RailLineBetweenDto;
@@ -21,13 +21,13 @@ public final class DefaultRoutePlannerService implements RoutePlannerService {
   }
 
   @Override
-  public List<LineSegment> buildPhysicalPath(long routeId) throws SQLException {
+  public List<PhysicalSegment> buildPhysicalPath(long routeId) throws SQLException {
     List<RouteStopDto> stops = repo.getRouteStops(routeId);
     if (stops.size() < 2) {
       throw new IllegalArgumentException("Route " + routeId + " must have at least 2 stops.");
     }
 
-    List<LineSegment> path = new ArrayList<>();
+    List<PhysicalSegment> path = new ArrayList<>();
 
     for (int i = 0; i < stops.size() - 1; i++) {
       long a = stops.get(i).getFacilityId();
@@ -36,20 +36,38 @@ public final class DefaultRoutePlannerService implements RoutePlannerService {
       RailLineBetweenDto rail = repo.getRailLineBetween(a, b);
       List<LineSegmentDto> segs = repo.getSegmentsForRailLine(rail.getRailLineId());
 
-      if (rail.getDirection() == RailLineBetweenDto.Direction.REV) {
+      boolean reverse = rail.getDirection() == RailLineBetweenDto.Direction.REV;
+      if (reverse) {
         Collections.reverse(segs);
       }
 
       for (LineSegmentDto dto : segs) {
-        LineSegment s = new LineSegment();
-        s.setId((int) dto.getSegmentId());
-        s.setLength(dto.getLengthMeters());
-        s.setMaxSpeed(dto.getMaxSpeedKmh());
-        s.setSidingLength(dto.getSidingLengthMeters());
-        path.add(s);
+
+        long from = dto.getFromFacilityId();
+        long to = dto.getToFacilityId();
+
+        // ✅ Perfeito: se REV, troca endpoints
+        if (reverse) {
+          long tmp = from;
+          from = to;
+          to = tmp;
+        }
+
+        path.add(new PhysicalSegment(
+            dto.getSegmentId(),
+            dto.getRailLineId(),
+            dto.getSequenceOrder(),
+            from,
+            to,
+            dto.getLengthMeters(),
+            dto.getMaxSpeedKmh(),
+            dto.getNumTracks(),
+            dto.getSidingLengthMeters(),
+            dto.getSidingPosition()
+        ));
       }
     }
 
-    return path;
+    return Collections.unmodifiableList(path);
   }
 }
