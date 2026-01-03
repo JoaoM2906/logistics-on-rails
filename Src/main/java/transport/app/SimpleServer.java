@@ -1,0 +1,290 @@
+package transport.app;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+import com.sun.net.httpserver.HttpServer;
+
+import transport.calc.DefaultRoutePlannerService;
+import transport.calc.DispatchOrchestrator;
+import transport.calc.PhysicsEngine;
+import transport.calc.TrafficScheduler;
+import transport.calc.model.PhysicalSegment;
+import transport.calc.SmartDispatcher.ServicePriority;
+import transport.domain.OracleSchedulerReadRepository;
+import transport.domain.TrainRepository;
+import transport.domain.TrainSchedule;
+import transport.domain.TrainPhysicsData;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+public class SimpleServer {
+
+  // Serviços Globais
+  private static DispatchOrchestrator orchestrator;
+  private static TrainRepository trainRepo;
+  private static DefaultRoutePlannerService routePlanner;
+
+  // GSON para JSON bonito
+  private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
+
+  public static void main(String[] args) throws Exception {
+    System.out.println(">>> A iniciar Conexão Oracle...");
+
+    String url = "jdbc:oracle:thin:@db.freesql.com:1521/19c_fy05s";
+    String user = "SQL_1241343_SCHEMA_O7UWA";
+    String pass = "NBABIA61R3!Y1Dv559A9EGUJHT6BPG";
+
+    Connection conn = DriverManager.getConnection(url, user, pass);
+
+    // Inicializar Camadas
+    var readRepo = new OracleSchedulerReadRepository(conn);
+    trainRepo = new TrainRepository(conn);
+    routePlanner = new DefaultRoutePlannerService(readRepo);
+    var physics = new PhysicsEngine(trainRepo);
+    var scheduler = new TrafficScheduler(physics);
+
+    orchestrator = new DispatchOrchestrator(routePlanner, scheduler, trainRepo, true);
+
+    // Criar Servidor
+    HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
+    System.out.println(">>> Servidor Java ONLINE em http://localhost:8080");
+
+    // --- DEFINIR ROTAS REAIS ---
+
+    // 1. Lista de Comboios (GET)
+    server.createContext("/api/scheduler/trains", new TrainsHandler());
+
+    // 2. Detalhes/Contexto do Comboio (GET)
+    server.createContext("/api/scheduler/trains/context", new ContextHandler());
+
+    // 3. Calcular Caminho Auto (POST)
+    server.createContext("/api/scheduler/trains/path-auto", new AutoPathHandler());
+
+    // 4. Calcular Horário/Simulação (POST)
+    server.createContext("/api/scheduler/trains/schedule", new ScheduleHandler());
+
+    // 5. Commit (POST)
+    server.createContext("/api/scheduler/trains/commit", new CommitHandler());
+
+    server.setExecutor(null);
+    server.start();
+  }
+
+  // =================================================================================
+  // HANDLERS (A Lógica de cada endpoint)
+  // =================================================================================
+
+  // 1. GET /api/scheduler/trains
+  static class TrainsHandler implements HttpHandler {
+    @Override
+    public void handle(HttpExchange t) throws IOException {
+      addCors(t);
+      if ("OPTIONS".equals(t.getRequestMethod())) { t.sendResponseHeaders(204, -1); return; }
+
+      // NOTA: Num cenário real, irias ler a tabela de "Pending Dispatches".
+      // Como essa tabela não existe no teu esquema atual, usamos a lista de teste definida no Java.
+      // Isto garante que o Frontend vê exatamente o que o Backend espera processar.
+
+      List<PendingTrainDTO> list = new ArrayList<>();
+      list.add(new PendingTrainDTO("5421", "TR-5421", "Lisboa", "Porto", LocalDateTime.now().plusHours(1).toString(), "PENDING", "AUTO", 0));
+      list.add(new PendingTrainDTO("5435", "TR-5435", "Coimbra", "Faro", LocalDateTime.now().plusHours(2).toString(), "CONFLICT", "AUTO", 1));
+
+      sendJson(t, gson.toJson(list));
+    }
+  }
+
+  // 2. GET /api/scheduler/trains/context?id=5421
+  static class ContextHandler implements HttpHandler {
+    @Override
+    public void handle(HttpExchange t) throws IOException {
+      addCors(t);
+      if ("OPTIONS".equals(t.getRequestMethod())) { t.sendResponseHeaders(204, -1); return; }
+
+      String idStr = getQueryParam(t, "id");
+      int trainId = Integer.parseInt(idStr);
+
+      // Ler dados REAIS da BD via TrainRepository
+      TrainPhysicsData data = trainRepo.getTrainPhysicsData(trainId);
+
+      if (data == null) {
+        sendError(t, 404, "Train physics data not found for ID " + trainId);
+        return;
+      }
+
+      // Construir o DTO para o Frontend
+      // Nota: O teu repositorio atual dá totais. O frontend pede listas.
+      // Vamos enviar os totais corretos e listas vazias/simbólicas para não partir a UI.
+      TrainContextDTO dto = new TrainContextDTO();
+      dto.id = String.valueOf(trainId);
+      dto.code = "TR-" + trainId;
+      dto.origin = "Origin St."; // Viria da tabela de rotas
+      dto.destination = "Dest St.";
+      dto.status = "PENDING";
+      dto.plannedDeparture = LocalDateTime.now().plusHours(1).toString();
+
+      // DADOS FÍSICOS REAIS DA ORACLE:
+      dto.totalPowerKw = data.getTotalPowerKw();
+      dto.totalWeightTons = data.getTotalMassTons();
+      //dto.totalLengthMeters = data.getTotalLengthMeters();
+
+      // Listas simbólicas baseadas nos totais (para a UI não dar crash)
+      dto.locomotives.add(new LocoDTO("L1", "Generic", data.getTotalPowerKw()));
+      dto.wagons.add(new WagonDTO("W-Group", data.getTotalMassTons(), true));
+
+      sendJson(t, gson.toJson(dto));
+    }
+  }
+
+  // 3. POST /api/scheduler/trains/path-auto?id=5421
+  static class AutoPathHandler implements HttpHandler {
+    @Override
+    public void handle(HttpExchange t) throws IOException {
+      addCors(t);
+      if ("OPTIONS".equals(t.getRequestMethod())) { t.sendResponseHeaders(204, -1); return; }
+
+      String idStr = getQueryParam(t, "id");
+      // Num sistema real, farias: long routeId = trainRepo.getRouteId(trainId);
+      // Aqui simulamos a rota 1 para o comboio 5421
+      long routeId = idStr.equals("5421") ? 1 : 2;
+
+      try {
+        // LÓGICA REAL: Calcular caminho físico via PL/SQL
+        List<PhysicalSegment> path = routePlanner.buildPhysicalPath(routeId);
+
+        PathResultDTO result = new PathResultDTO();
+        result.isValid = !path.isEmpty();
+
+        // Converter Segmentos Físicos para DTO simples
+        for (PhysicalSegment seg : path) {
+          SegmentDTO s = new SegmentDTO();
+          s.sequence = seg.getSequenceOrder();
+          s.fromNode = "Fac-" + seg.getFromFacilityId();
+          s.toNode = "Fac-" + seg.getToFacilityId();
+          s.distanceKm = seg.getLengthMeters() / 1000.0;
+          s.lineType = seg.isSingleTrack() ? "SINGLE" : "DOUBLE";
+          result.segments.add(s);
+        }
+
+        sendJson(t, gson.toJson(result));
+
+      } catch (Exception e) {
+        e.printStackTrace();
+        sendError(t, 500, e.getMessage());
+      }
+    }
+  }
+
+  // 4. POST /api/scheduler/trains/schedule?id=5421
+  static class ScheduleHandler implements HttpHandler {
+    @Override
+    public void handle(HttpExchange t) throws IOException {
+      addCors(t);
+      if ("OPTIONS".equals(t.getRequestMethod())) { t.sendResponseHeaders(204, -1); return; }
+
+      String idStr = getQueryParam(t, "id");
+      int trainId = Integer.parseInt(idStr);
+
+      try {
+        // INPUT REAL para o Dispatcher
+        long routeId = idStr.equals("5421") ? 1 : 2;
+        var input = new DispatchOrchestrator.TrainDispatchInput(
+            trainId, routeId, LocalDateTime.now().plusHours(1), ServicePriority.PASSENGER, null
+        );
+
+        // EXECUTAR SIMULAÇÃO REAL
+        List<TrainSchedule> results = orchestrator.dispatchTrains(List.of(input));
+
+        sendJson(t, gson.toJson(results.get(0)));
+
+      } catch (Exception e) {
+        e.printStackTrace();
+        sendError(t, 500, e.getMessage());
+      }
+    }
+  }
+
+  // 5. POST /api/scheduler/trains/commit
+  static class CommitHandler implements HttpHandler {
+    @Override
+    public void handle(HttpExchange t) throws IOException {
+      addCors(t);
+      if ("OPTIONS".equals(t.getRequestMethod())) { t.sendResponseHeaders(204, -1); return; }
+
+      // Aqui gravarias na BD. Como é read-only por agora:
+      System.out.println(">>> SCHEDULE COMMITTED para ID " + getQueryParam(t, "id"));
+      sendJson(t, "{}");
+    }
+  }
+
+  // =================================================================================
+  // DTOs (Data Transfer Objects) - Estruturas para o JSON
+  // =================================================================================
+  static class PendingTrainDTO {
+    String id, code, origin, destination, plannedDeparture, status, pathMode;
+    int conflictCount;
+    public PendingTrainDTO(String i, String c, String o, String d, String pd, String s, String pm, int cc) {
+      id=i; code=c; origin=o; destination=d; plannedDeparture=pd; status=s; pathMode=pm; conflictCount=cc;
+    }
+  }
+  static class TrainContextDTO {
+    String id, code, origin, destination, plannedDeparture, status;
+    double totalPowerKw, totalWeightTons, totalLengthMeters;
+    List<LocoDTO> locomotives = new ArrayList<>();
+    List<WagonDTO> wagons = new ArrayList<>();
+  }
+  static class LocoDTO { String id, model; double powerKw; LocoDTO(String i, String m, double p){id=i;model=m;powerKw=p;} }
+  static class WagonDTO { String id; double tareWeight; boolean isLoaded; WagonDTO(String i, double t, boolean l){id=i;tareWeight=t;isLoaded=l;} }
+
+  static class PathResultDTO {
+    boolean isValid;
+    List<SegmentDTO> segments = new ArrayList<>();
+  }
+  static class SegmentDTO { int sequence; String fromNode, toNode, lineType; double distanceKm; }
+
+  // =================================================================================
+  // HELPERS
+  // =================================================================================
+  private static void addCors(HttpExchange t) {
+    t.getResponseHeaders().add("Access-Control-Allow-Origin", "http://localhost:5173");
+    t.getResponseHeaders().add("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    t.getResponseHeaders().add("Access-Control-Allow-Headers", "Content-Type");
+    t.getResponseHeaders().add("Content-Type", "application/json");
+  }
+
+  private static void sendJson(HttpExchange t, String json) throws IOException {
+    byte[] bytes = json.getBytes("UTF-8");
+    t.sendResponseHeaders(200, bytes.length);
+    OutputStream os = t.getResponseBody();
+    os.write(bytes);
+    os.close();
+  }
+
+  private static void sendError(HttpExchange t, int code, String msg) throws IOException {
+    String json = "{\"error\": \"" + msg + "\"}";
+    t.sendResponseHeaders(code, json.length());
+    t.getResponseBody().write(json.getBytes());
+    t.getResponseBody().close();
+  }
+
+  private static String getQueryParam(HttpExchange t, String key) {
+    String query = t.getRequestURI().getQuery(); // id=5421
+    if (query != null && query.contains(key + "=")) {
+      return query.split("=")[1];
+    }
+    // Fallback para o path /api/trains/5421/...
+    String[] parts = t.getRequestURI().getPath().split("/");
+    for(String p : parts) {
+      if (p.matches("\\d+")) return p;
+    }
+    return "0";
+  }
+}

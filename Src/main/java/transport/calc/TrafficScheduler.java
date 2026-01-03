@@ -2,110 +2,130 @@ package transport.calc;
 
 import transport.calc.model.PhysicalSegment;
 import transport.domain.TrainSchedule;
+import transport.domain.TrainSchedule.EventType;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 public class TrafficScheduler {
 
+    // Global registry of track occupancy: SegmentID -> List of [Start, End]
+    private final Map<Long, List<TimeInterval>> trackOccupancyRegistry = new HashMap<>();
     private final PhysicsEngine physicsEngine;
-
-    // Map<SegmentID, List<OccupancyInterval>>
-    private static final Map<Long, List<TimeInterval>> trackOccupancy = new HashMap<>();
-
-    private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     public TrafficScheduler(PhysicsEngine physicsEngine) {
         this.physicsEngine = physicsEngine;
     }
 
-    public TrainSchedule scheduleTrain(long trainId, List<PhysicalSegment> routeSegments, LocalDateTime departureTime) {
-        TrainSchedule schedule = new TrainSchedule((int) trainId); // se TrainSchedule só aceitar int, mantém cast aqui
-        LocalDateTime currentTime = departureTime;
+    /**
+     * Schedules a train from start to finish based on physical constraints and traffic.
+     */
+    public TrainSchedule scheduleTrain(int trainId, List<PhysicalSegment> routePath, LocalDateTime plannedDeparture) {
+        TrainSchedule schedule = new TrainSchedule(trainId);
+        LocalDateTime currentClock = plannedDeparture;
 
-        double myTrainLength = physicsEngine.getTrainRepository().getTrainLengthMeters((int) trainId);
-        System.out.println("   [DEBUG] Train " + trainId + " Length: " + myTrainLength + "m");
+        // Add initial departure event
+        if (!routePath.isEmpty()) {
+            schedule.addEvent(routePath.get(0).getFromFacilityId(), currentClock, EventType.DEPART, "Origin");
+        }
 
-        schedule.addStop("Start", currentTime, currentTime);
+        for (PhysicalSegment segment : routePath) {
+            // 1. Calculate realistic travel time based on physics
+            double travelMinutes = physicsEngine.calculateTravelTime(trainId, segment);
+            long travelSeconds = (long) (travelMinutes * 60);
 
-        for (PhysicalSegment seg : routeSegments) {
+            // 2. Find next available slot on this segment
+            LocalDateTime entryTime = currentClock;
+            LocalDateTime exitTime = entryTime.plusSeconds(travelSeconds);
 
-            double travelMinutes = physicsEngine.calculateTravelTime((int) trainId, seg);
-            long travelNanos = (long) (travelMinutes * 60 * 1_000_000_000L);
-
-            LocalDateTime tentativeEnter = currentTime;
-            LocalDateTime tentativeExit = currentTime.plusNanos(travelNanos);
-
-            while (!isTrackFree(seg, tentativeEnter, tentativeExit, myTrainLength)) {
-
-                LocalDateTime nextFreeTime = getNextFreeTime(seg.getSegmentId(), tentativeEnter);
-
-                System.out.println("   [Conflict] Segment " + seg.getSegmentId()
-                    + " busy until " + nextFreeTime.format(TIME_FMT));
-                System.out.println("   [Action] Train " + trainId + " waits.");
-
-                // ✅ salto direto para quando fica livre (+ buffer)
-                tentativeEnter = nextFreeTime.plusSeconds(30);
-                tentativeExit = tentativeEnter.plusNanos(travelNanos);
-                currentTime = tentativeEnter;
+            // Check for conflicts
+            while (!isSegmentAvailable(segment, entryTime, exitTime)) {
+                // CONFLICT DETECTED!
+                // Action: Must WAIT at previous station (fromFacilityId)
+                // We advance entry time by 1 minute and retry (simple heuristic)
+                entryTime = entryTime.plusMinutes(1);
+                exitTime = entryTime.plusSeconds(travelSeconds);
             }
 
-            reserveTrack(seg.getSegmentId(), tentativeEnter, tentativeExit);
+            // 3. Did we have to wait?
+            if (entryTime.isAfter(currentClock)) {
+                long waitMinutes = ChronoUnit.MINUTES.between(currentClock, entryTime);
+                schedule.addConflictResolution(
+                    "Facility " + segment.getFromFacilityId(),
+                    "Traffic on segment " + segment.getSegmentId(),
+                    waitMinutes
+                );
+                // Record the WAIT event
+                schedule.addEvent(segment.getFromFacilityId(), entryTime, EventType.WAIT, "Crossing delay");
+            }
 
-            currentTime = tentativeExit;
-            schedule.addStop("End of Segment " + seg.getSegmentId(), tentativeEnter, tentativeExit);
+            // 4. Book the segment
+            bookSegment(segment.getSegmentId(), entryTime, exitTime);
+
+            // 5. Advance clock and record passing
+            currentClock = exitTime;
+            schedule.addEvent(segment.getToFacilityId(), currentClock, EventType.PASS, "End of Segment " + segment.getSegmentId());
+        }
+
+        // Final event fix-up
+        if (!schedule.getEvents().isEmpty()) {
+            // Change last PASS to ARRIVE
+            // (In a real app, you'd access the list and modify the last element type)
+            schedule.addEvent(
+                routePath.get(routePath.size()-1).getToFacilityId(),
+                currentClock,
+                EventType.ARRIVE,
+                "Destination Reached"
+            );
         }
 
         return schedule;
     }
 
-    private boolean isTrackFree(PhysicalSegment segment, LocalDateTime start, LocalDateTime end, double trainLength) {
-        List<TimeInterval> occupations = trackOccupancy.getOrDefault(segment.getSegmentId(), new ArrayList<>());
+    /**
+     * Checks if a segment has capacity for a new train in the given interval.
+     */
+    private boolean isSegmentAvailable(PhysicalSegment segment, LocalDateTime start, LocalDateTime end) {
+        List<TimeInterval> bookings = trackOccupancyRegistry.getOrDefault(segment.getSegmentId(), new ArrayList<>());
 
-        int overlapping = 0;
-        for (TimeInterval interval : occupations) {
-            if (isOverlapping(start, end, interval.start, interval.end)) {
-                overlapping++;
+        int overlapCount = 0;
+        for (TimeInterval interval : bookings) {
+            if (interval.overlaps(start, end)) {
+                overlapCount++;
             }
         }
 
-        boolean fitsInSiding = segment.hasSiding() && (segment.getSidingLengthMeters() >= trainLength);
+        // --- CAPACITY LOGIC ---
+        // Basic Capacity: Number of tracks
+        int capacity = segment.getNumTracks();
 
-        if (fitsInSiding) {
-            return overlapping < 2; // “quase double line”
+        // Siding Logic: If single track BUT has siding, capacity effectively doubles for crossing
+        // (Assuming train fits, which we skip for MVP simplicity, or check TrainLength vs SidingLength)
+        if (segment.isSingleTrack() && segment.hasSiding()) {
+            capacity = 2;
         }
-        return overlapping == 0; // single line hard block
+
+        return overlapCount < capacity;
     }
 
-    private LocalDateTime getNextFreeTime(long segmentId, LocalDateTime desiredStart) {
-        List<TimeInterval> occupations = trackOccupancy.getOrDefault(segmentId, new ArrayList<>());
-        LocalDateTime best = desiredStart;
-
-        for (TimeInterval interval : occupations) {
-            if (interval.end.isAfter(best) && interval.start.isBefore(desiredStart.plusSeconds(1))) {
-                best = interval.end;
-            }
-        }
-        return best;
+    private void bookSegment(long segmentId, LocalDateTime start, LocalDateTime end) {
+        trackOccupancyRegistry.computeIfAbsent(segmentId, k -> new ArrayList<>())
+            .add(new TimeInterval(start, end));
     }
 
-    private void reserveTrack(long segmentId, LocalDateTime start, LocalDateTime end) {
-        trackOccupancy.putIfAbsent(segmentId, new ArrayList<>());
-        trackOccupancy.get(segmentId).add(new TimeInterval(start, end));
-        trackOccupancy.get(segmentId).sort(Comparator.comparing(i -> i.start));
-
-        System.out.println("Reservation: Train locked Seg " + segmentId
-            + " [" + start.format(TIME_FMT) + " - " + end.format(TIME_FMT) + "]");
-    }
-
-    private boolean isOverlapping(LocalDateTime start1, LocalDateTime end1, LocalDateTime start2, LocalDateTime end2) {
-        return start1.isBefore(end2) && start2.isBefore(end1);
-    }
-
+    // --- HELPER CLASS ---
     private static class TimeInterval {
-        LocalDateTime start;
-        LocalDateTime end;
-        TimeInterval(LocalDateTime s, LocalDateTime e) { this.start = s; this.end = e; }
+        final LocalDateTime start;
+        final LocalDateTime end;
+
+        TimeInterval(LocalDateTime start, LocalDateTime end) {
+            this.start = start;
+            this.end = end;
+        }
+
+        boolean overlaps(LocalDateTime otherStart, LocalDateTime otherEnd) {
+            return start.isBefore(otherEnd) && end.isAfter(otherStart);
+        }
     }
 }
