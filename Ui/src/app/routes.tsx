@@ -10,6 +10,7 @@ import Login from '../pages/Login';
 import USLP08 from '../pages/USLP08';
 import USLP09 from '../pages/USLP09';
 import USLP10 from '../pages/USLP10';
+import TrainDispatchDetail from '../pages/TrainDispatchDetail';
 
 export default function AppRoutes() {
     return (
@@ -24,6 +25,7 @@ export default function AppRoutes() {
                     <Route path="/uslp08" element={<USLP08 />} />
                     <Route path="/uslp09" element={<USLP09 />} />
                     <Route path="/uslp10" element={<USLP10 />} />
+                    <Route path="/scheduler/train/:trainId" element={<TrainDispatchDetail />} />
                 </Routes>
             </MainLayout>
         </BrowserRouter>
