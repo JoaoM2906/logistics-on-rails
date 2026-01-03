@@ -666,7 +666,7 @@ INSERT INTO Line_Segment (id,  track_type_id, rail_line_id, electrified, max_wei
 VALUES (15,  2,4, 1, 8000, 100, 5286, 1);
 
 INSERT INTO Line_Segment (id, track_type_id, rail_line_id, electrified, max_weight, max_speed, length, sequence_order)
-VALUES (16,  2,4, 1, 8000, 100, 0, 2);
+VALUES (16,  2,4, 1, 8000, 100, 6000, 2);
 
 INSERT INTO Line_Segment (id, track_type_id, rail_line_id,electrified, max_weight, max_speed, length, sequence_order)
 VALUES (14,  2,5, 1, 8000, 100, 10387, 1);
