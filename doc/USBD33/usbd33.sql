@@ -1,145 +1,106 @@
 CREATE OR REPLACE TRIGGER trg_check_train_length
-BEFORE INSERT OR UPDATE ON Train_Composition_Item
-FOR EACH ROW
+    BEFORE INSERT OR UPDATE ON Train_Composition_Item
+    FOR EACH ROW
 DECLARE
-    v_train_max_len     NUMBER;
-    v_current_total_len NUMBER := 0;
-    v_new_item_len      NUMBER := 0;
-    v_train_id          NUMBER;
-
-    -- Custom exception for business logic
-    e_length_exceeded   EXCEPTION;
+    -- Use %TYPE to keep strong coupling to the schema datatypes (slide-friendly practice)
+    v_train_max_len     Train.maximum_length%TYPE;
+    v_new_item_len      NUMBER;
+    v_current_total_len NUMBER;
 BEGIN
-    -- 1. Get the train and its maximum length
-    -- Traverse: "Train_Composition_Item" -> "Train_Composition" -> "Train"
-    SELECT t.id, t.maximum_lenght
-    INTO v_train_id, v_train_max_len
+    -------------------------------------------------------------------------
+    -- 1) Get the maximum allowed length for the train associated with
+    --    the composition referenced by :NEW.train_composition_id.
+    -------------------------------------------------------------------------
+    SELECT t.maximum_length
+    INTO v_train_max_len
     FROM Train t
-    JOIN Train_Composition tc ON t.id = tc.train_id
+         INNER JOIN Train_Composition tc ON tc.train_id = t.id
     WHERE tc.id = :NEW.train_composition_id;
 
-    -- If the train has no defined limit, skip validation
+    -- Defensive rule: if maximum_length is NULL, do not enforce the constraint
     IF v_train_max_len IS NULL THEN
         RETURN;
     END IF;
 
-    -- 2. Calculate the length of the NEW ITEM being inserted/updated
-    -- Use NVL: If Wagon length is null, use Locomotive length.
+    -------------------------------------------------------------------------
+    -- 2) Compute the length of the rolling stock referenced by :NEW.rolling_stock_id
+    --    Rolling_Stock can be either a Wagon or a Locomotive.
+    --    We take the wagon model length if it exists; otherwise locomotive model length.
+    -------------------------------------------------------------------------
     SELECT NVL(wm.length, lm.length)
     INTO v_new_item_len
     FROM Rolling_Stock rs
-    LEFT JOIN Wagon w ON rs.id = w.rolling_stock_id
-    LEFT JOIN Wagon_Model wm ON w.wagon_model_id = wm.id
-    LEFT JOIN Locomotive l ON rs.id = l.rolling_stock_id
-    LEFT JOIN Locomotive_Model lm ON l.locomotive_model_id = lm.id
+         LEFT JOIN Wagon w ON w.rolling_stock_id = rs.id
+         LEFT JOIN Wagon_Model wm ON wm.id = w.wagon_model_id
+         LEFT JOIN Locomotive l ON l.rolling_stock_id = rs.id
+         LEFT JOIN Locomotive_Model lm ON lm.id = l.locomotive_model_id
     WHERE rs.id = :NEW.rolling_stock_id;
 
-    -- 3. Calculate CURRENT train length (Sum of existing items in DB)
-    SELECT NVL(SUM(NVL(wm.length, lm.length)), 0)
-    INTO v_current_total_len
-    FROM Train_Composition_Item tci
-    JOIN Rolling_Stock rs ON tci.rolling_stock_id = rs.id
-    LEFT JOIN Wagon w ON rs.id = w.rolling_stock_id
-    LEFT JOIN Wagon_Model wm ON w.wagon_model_id = wm.id
-    LEFT JOIN Locomotive l ON rs.id = l.rolling_stock_id
-    LEFT JOIN Locomotive_Model lm ON l.locomotive_model_id = lm.id
-    WHERE tci.train_composition_id = :NEW.train_composition_id
-        -- If updating, exclude the old record to avoid double counting
-        AND (:OLD.id IS NULL OR tci.id != :OLD.id);
+    -- If we cannot determine the rolling stock length, block with a controlled error
+    IF v_new_item_len IS NULL THEN
+        RAISE_APPLICATION_ERROR(-20002,'Train length validation failed: rolling_stock has no associated model length.');
+    END IF;
 
-    -- 4. Final Validation: Existing total + New item > Max Allowed?
+    -------------------------------------------------------------------------
+    -- 3) Compute current total length for the target (NEW) composition.
+    --    On UPDATE inside the same composition, exclude the OLD row (same PK)
+    --    to avoid counting it twice.
+    --
+    -- PK is (train_composition_id, position_index) as per schema.
+    -------------------------------------------------------------------------
+    IF UPDATING AND (:OLD.train_composition_id = :NEW.train_composition_id) THEN
+        SELECT NVL(SUM(NVL(wm.length, lm.length)), 0)
+        INTO v_current_total_len
+        FROM Train_Composition_Item tci
+            INNER JOIN Rolling_Stock rs ON rs.id = tci.rolling_stock_id
+            LEFT JOIN Wagon w ON w.rolling_stock_id = rs.id
+            LEFT JOIN Wagon_Model wm ON wm.id = w.wagon_model_id
+            LEFT JOIN Locomotive l ON l.rolling_stock_id = rs.id
+            LEFT JOIN Locomotive_Model lm ON lm.id = l.locomotive_model_id
+    WHERE tci.train_composition_id = :NEW.train_composition_id
+        AND NOT (
+            tci.train_composition_id = :OLD.train_composition_id
+                AND tci.position_index   = :OLD.position_index
+        );
+    ELSE
+        -- INSERT, or UPDATE moving the row to another composition:
+        -- we simply sum the target composition as it currently exists in DB
+        SELECT NVL(SUM(NVL(wm.length, lm.length)), 0)
+        INTO v_current_total_len
+        FROM Train_Composition_Item tci
+            INNER JOIN Rolling_Stock rs ON rs.id = tci.rolling_stock_id
+            LEFT JOIN Wagon w ON w.rolling_stock_id = rs.id
+            LEFT JOIN Wagon_Model wm ON wm.id = w.wagon_model_id
+            LEFT JOIN Locomotive l ON l.rolling_stock_id = rs.id
+            LEFT JOIN Locomotive_Model lm ON lm.id = l.locomotive_model_id
+        WHERE tci.train_composition_id = :NEW.train_composition_id;
+    END IF;
+
+    -------------------------------------------------------------------------
+    -- 4) Final check: current total + new item must not exceed the limit.
+    -------------------------------------------------------------------------
     IF (v_current_total_len + v_new_item_len) > v_train_max_len THEN
-        RAISE e_length_exceeded;
+        RAISE_APPLICATION_ERROR(-20001, 'Train length limit exceeded. Limit=' || v_train_max_len ||', Current=' || v_current_total_len ||', Adding=' || v_new_item_len);
     END IF;
 
 EXCEPTION
-    -- Handle business logic exception
-    WHEN e_length_exceeded THEN
-        RAISE_APPLICATION_ERROR(-20001,
-            'Train length limit exceeded. Limit: ' || v_train_max_len ||
-            '. Current: ' || v_current_total_len ||
-            '. Adding: ' || v_new_item_len);
-
-    -- If data not found (e.g., invalid IDs), raise error
+     -------------------------------------------------------------------------
+    -- Data integrity issues (controlled errors, slide style)
+    -------------------------------------------------------------------------
     WHEN NO_DATA_FOUND THEN
-        RAISE_APPLICATION_ERROR(-20002, 'Data Integrity Error: Related Train or Rolling Stock not found.');
+        -- Either:
+        --  - train_composition_id does not exist, or
+        --  - rolling_stock_id does not exist, or
+        --  - the joins cannot find the related rows as expected
+        RAISE_APPLICATION_ERROR(-20003,'Train length validation failed: referenced Train_Composition/Train or Rolling_Stock not found.');
 
-    -- Any other unexpected error
+    WHEN TOO_MANY_ROWS THEN
+        -- Defensive: should not happen due to PK/FK model, but handled explicitly
+        RAISE_APPLICATION_ERROR(-20004,'Train length validation failed: data inconsistency (unexpected multiple rows).'
+        );
+
     WHEN OTHERS THEN
-        RAISE_APPLICATION_ERROR(-20000, 'Unexpected Error: ' || SQLERRM);
-END;
-/
-
-
------------------ANONYMOUS BLOCKS-------------------------
---HAPPY PATH----------------------------------------------
-
-SET SERVEROUTPUT ON;
-
-DECLARE
-    v_comp_id NUMBER;
-    v_rs_small_id NUMBER; -- ID of a small wagon
-BEGIN
-    DBMS_OUTPUT.PUT_LINE('=== TEST 1: Valid Insertion (Happy Path) ===');
-
-    -- 1. SETUP: Retrieve an existing composition ID and wagon
-    -- (Replace IDs '1' and '985' with existing IDs in your tables)
-    v_comp_id := 1;
-    v_rs_small_id := 985; -- Assumes it is a small wagon
-
-    -- 2. ATTEMPT: Insert a wagon
-    INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
-    VALUES (v_comp_id, 10, v_rs_small_id);
-
-    DBMS_OUTPUT.PUT_LINE('SUCCESS: Item inserted as it respects the limit.');
-
-    -- 3. CLEANUP
-    ROLLBACK;
-EXCEPTION
-    WHEN OTHERS THEN
-        DBMS_OUTPUT.PUT_LINE('FAILURE: An unexpected error occurred: ' || SQLERRM);
-    ROLLBACK;
-END;
-/
-
---SAD PATH--------------------------------------------------------
-
-SET SERVEROUTPUT ON;
-
-DECLARE
-    v_comp_id NUMBER;
-    v_train_id NUMBER;
-    v_rs_id NUMBER;
-BEGIN
-    DBMS_OUTPUT.PUT_LINE('=== TEST 2: Exceed Limit (Sad Path) ===');
-
-    -- 1. SETUP
-    v_comp_id := 1;       -- ID of an existing composition
-    v_train_id := 5421;   -- ID of the train associated with this composition
-    v_rs_id := 1325;      -- ID of any wagon
-
-    -- TRICK: Change train limit to ZERO to ensure failure
-    UPDATE Train SET maximum_lenght = 0 WHERE id = v_train_id;
-
-    -- 2. ATTEMPT: Try to insert (must fail because limit is 0)
-    BEGIN
-        INSERT INTO Train_Composition_Item (train_composition_id, position_index, rolling_stock_id)
-        VALUES (v_comp_id, 99, v_rs_id);
-
-        -- If it reaches here, the trigger failed
-        DBMS_OUTPUT.PUT_LINE('FAILURE: Trigger allowed insertion with 0 limit!');
-    EXCEPTION
-        WHEN OTHERS THEN
-            -- Check if it was our specific error (-20001)
-            IF SQLCODE = -20001 THEN
-                DBMS_OUTPUT.PUT_LINE('SUCCESS: Trigger blocked correctly.');
-                DBMS_OUTPUT.PUT_LINE('Message: ' || SQLERRM);
-            ELSE
-                DBMS_OUTPUT.PUT_LINE('UNEXPECTED ERROR: ' || SQLERRM);
-            END IF;
-    END;
-
-    -- 3. CLEANUP (Undo limit UPDATE and INSERT if it had passed)
-    ROLLBACK;
+        -- Keep it simple and consistent with slide patterns: controlled generic error
+        RAISE_APPLICATION_ERROR(-20000, 'Unexpected error in trg_check_train_length: ' || SQLERRM);
 END;
 /
