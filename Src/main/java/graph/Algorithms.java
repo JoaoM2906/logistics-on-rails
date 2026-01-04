@@ -299,6 +299,10 @@ public class Algorithms {
      * @return a new Graph representing the Minimum Spanning Tree (MST)
      */
     public static <V, E> Graph<V, E> kruskal(Graph<V, E> g, Comparator<E> ce) {
+
+        if (g == null) {
+            return null;
+        }
         // 1. Create a new empty undirected graph for the MST
         MatrixGraph<V, E> mst = new MatrixGraph<>(false, g.numVertices());
 
