@@ -5,6 +5,15 @@ import com.google.gson.GsonBuilder;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
+import com.google.gson.TypeAdapter;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonSerializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonParseException;
+import java.lang.reflect.Type;
 
 import transport.calc.DefaultRoutePlannerService;
 import transport.calc.DispatchOrchestrator;
@@ -416,4 +425,22 @@ public class SimpleServer {
     }
     return "0";
   }
-}
+  // ... (resto do código do SimpleServer) ...
+
+  // =================================================================================
+  // ADAPTERS GSON
+  // =================================================================================
+  static class LocalDateTimeAdapter implements JsonSerializer<LocalDateTime>, JsonDeserializer<LocalDateTime> {
+    @Override
+    public JsonElement serialize(LocalDateTime localDateTime, Type srcType, JsonSerializationContext context) {
+      return new JsonPrimitive(localDateTime.toString());
+    }
+
+    @Override
+    public LocalDateTime deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context)
+        throws JsonParseException {
+      return LocalDateTime.parse(json.getAsString());
+    }
+  }
+
+} // Fim da classe SimpleServer

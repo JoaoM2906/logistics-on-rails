@@ -169,10 +169,9 @@ public class Algorithms {
         int n = g.numVertices();
         boolean[] visited = new boolean[n];
 
-        @SuppressWarnings("unchecked")
         V[] pathKeys = (V[]) new Object[n];
 
-        @SuppressWarnings("unchecked")
+
         E[] dist = (E[]) new Object[n];
 
         shortestPathDijkstra(g, vOrig, ce, sum, zero, visited, pathKeys, dist);
@@ -200,7 +199,9 @@ public class Algorithms {
         Comparator<E> ce, BinaryOperator<E> sum, E zero,
         ArrayList<LinkedList<V>> paths, ArrayList<E> dists) {
 
-        if (paths == null || dists == null) throw new IllegalArgumentException("paths and dists must not be null");
+        if (paths == null || dists == null)
+            throw new IllegalArgumentException("paths and dists must not be null");
+
         paths.clear();
         dists.clear();
 
@@ -210,30 +211,35 @@ public class Algorithms {
         int n = g.numVertices();
         boolean[] visited = new boolean[n];
 
-        @SuppressWarnings("unchecked")
         V[] pathKeys = (V[]) new Object[n];
 
-        @SuppressWarnings("unchecked")
         E[] dist = (E[]) new Object[n];
 
+        // Run Dijkstra from vOrig
         shortestPathDijkstra(g, vOrig, ce, sum, zero, visited, pathKeys, dist);
 
+        // Ensure paths/dists are aligned with vertex keys [0..n-1]
+        for (int i = 0; i < n; i++) {
+            paths.add(new LinkedList<>()); // empty path by default
+            dists.add(null);               // null distance = unreachable
+        }
+
+        // Fill results by vertex key
         for (V vDest : g.vertices()) {
             int vKey = g.key(vDest);
+            if (vKey < 0) continue;
 
-            if (vKey != -1 && dist[vKey] != null) {
+            if (dist[vKey] != null) {
                 LinkedList<V> path = new LinkedList<>();
-                getPath(g, vOrig, vDest, pathKeys, path);
-
-                if (!path.isEmpty()) {
-                    paths.add(path);
-                    dists.add(dist[vKey]);
-                }
+                getPath(g, vOrig, vDest, pathKeys, path); // builds in correct order
+                paths.set(vKey, path);
+                dists.set(vKey, dist[vKey]);
             }
         }
 
         return true;
     }
+
 
 
     /**
