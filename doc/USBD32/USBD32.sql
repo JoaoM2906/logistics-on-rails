@@ -226,14 +226,14 @@ VALUES (2, 'diesel');
 
 
 
-INSERT INTO Locomotive_Model (id, maker_id, locomotive_type_id, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction)
-VALUES (1, 1, 1 ,2, 'Bo-Bo', 5600, 19.2, 3, 4.375, 87, 220, 70, 300);
+INSERT INTO Locomotive_Model (id, maker_id, locomotive_type_id, model_name, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction)
+VALUES (1, 1, 1 ,'Eurosprinter',2, 'Bo-Bo', 5600, 19.2, 3, 4.375, 87, 220, 70, 300);
 
-INSERT INTO Locomotive_Model (id, maker_id, locomotive_type_id, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction)
-VALUES (2, 2, 2,  2, 'Co-Co', 1623, 19.084, 3.062, 4.31, 117, 100, 42.5, 396);
+INSERT INTO Locomotive_Model (id, maker_id, locomotive_type_id, model_name, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction)
+VALUES (2, 2, 2, 'CP 1900',2, 'Co-Co', 1623, 19.084, 3.062, 4.31, 117, 100, 42.5, 396);
 
-INSERT INTO Locomotive_Model (id, maker_id, locomotive_type_id, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction)
-VALUES (3, 3, 2,  3, 'Co-Co', 3178, 23.02, 3000, 4.264, 124, 120, 100, 400);
+INSERT INTO Locomotive_Model (id, maker_id, locomotive_type_id, model_name, num_bogies, bogie_config, power, length, width, height, weight, max_speed, operational_speed, traction)
+VALUES (3, 3, 2, 'E4000' , 3, 'Co-Co', 3178, 23.02, 3000, 4.264, 124, 120, 100, 400);
 
 
 
