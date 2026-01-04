@@ -33,8 +33,10 @@ CREATE TABLE Facility
     facility_type_id number(10)       CONSTRAINT nn_Facility_facility_type_id NOT NULL,
     name             varchar2(255)    CONSTRAINT nn_Facility_name             NOT NULL,
     address          varchar2(255)    CONSTRAINT nn_Facility_address          NOT NULL,
-    latitude         double precision CONSTRAINT nn_Facility_latitude         NOT NULL,
-    longitude        double precision CONSTRAINT nn_Facility_longitude        NOT NULL,
+    latitude         double precision CONSTRAINT nn_Facility_latitude         NOT NULL
+                                      CONSTRAINT ck_Facility_lat CHECK (latitude BETWEEN -90 AND 90),
+    longitude        double precision CONSTRAINT nn_Facility_longitude        NOT NULL
+                                      CONSTRAINT ck_Facility_lon CHECK (longitude BETWEEN -180 AND 180),
     CONSTRAINT pk_Facility_id PRIMARY KEY (id)
 );
 
@@ -107,11 +109,16 @@ CREATE TABLE Line_Segment
     id             number(10),
     track_type_id  number(10) CONSTRAINT nn_Line_Segment_track_type_id  NOT NULL,
     rail_line_id   number(10) CONSTRAINT nn_Line_Segment_rail_line_id   NOT NULL,
-    electrified    number(1)  CONSTRAINT nn_Line_Segment_electrified    NOT NULL,
-    max_weight     number(10) CONSTRAINT nn_Line_Segment_max_weight     NOT NULL,
-    max_speed      number(3)  CONSTRAINT nn_Line_Segment_max_speed      NOT NULL,
-    length         number(10) CONSTRAINT nn_Line_Segment_length         NOT NULL,
-    sequence_order number(3)  CONSTRAINT nn_Line_Segment_sequence_order NOT NULL,
+    electrified    number(1)  CONSTRAINT nn_Line_Segment_electrified    NOT NULL
+                              CONSTRAINT ck_LineSeg_electrified CHECK (electrified IN (0, 1)),
+    max_weight     number(10) CONSTRAINT nn_Line_Segment_max_weight     NOT NULL
+                              CONSTRAINT ck_LineSeg_weight_pos CHECK (max_weight > 0),
+    max_speed      number(3)  CONSTRAINT nn_Line_Segment_max_speed      NOT NULL
+                              CONSTRAINT ck_LineSeg_speed_pos CHECK (max_speed > 0),
+    length         number(10) CONSTRAINT nn_Line_Segment_length         NOT NULL
+                              CONSTRAINT ck_LineSeg_len_pos CHECK (length > 0),
+    sequence_order number(3)  CONSTRAINT nn_Line_Segment_sequence_order NOT NULL
+                              CONSTRAINT ck_LineSeg_seq_pos CHECK (sequence_order >= 1),
     CONSTRAINT pk_Line_Segment_id PRIMARY KEY (id)
 );
 
@@ -152,7 +159,8 @@ CREATE TABLE Scheduled_Route_Stop
     facility_id        number(10)   CONSTRAINT nn_Scheduled_Route_Stop_facility_id        NOT NULL,
     planned_arrival    timestamp(0) CONSTRAINT nn_Scheduled_Route_Stop_planned_arrival    NOT NULL,
     planned_departure  timestamp(0)  ,
-    CONSTRAINT pk_Scheduled_Route_Stop PRIMARY KEY (sequence_number, scheduled_route_id)
+    CONSTRAINT pk_Scheduled_Route_Stop PRIMARY KEY (sequence_number, scheduled_route_id),
+    CONSTRAINT ck_SchedStop_times CHECK (planned_departure >= planned_arrival)
 );
 
 CREATE TABLE Executed_Route_Stop
@@ -162,7 +170,8 @@ CREATE TABLE Executed_Route_Stop
     facility_id        number(10)   CONSTRAINT nn_Executed_Route_Stop_facility_id       NOT NULL,
     executed_arrival   timestamp(0) CONSTRAINT nn_Executed_Route_Stop_executed_arrival  NOT NULL,
     executed_departure timestamp(0) ,
-    CONSTRAINT pk_Executed_Route_Stop PRIMARY KEY (sequence_number, executed_route_id)
+    CONSTRAINT pk_Executed_Route_Stop PRIMARY KEY (sequence_number, executed_route_id),
+    CONSTRAINT ck_ExecStop_times CHECK (executed_departure >= executed_arrival)
 );
 
 CREATE TABLE Train
@@ -208,14 +217,22 @@ CREATE TABLE Wagon_Model
     wagon_type_id number(10)       CONSTRAINT nn_Wagon_Model_wagon_type_id NOT NULL,
     maker_id      number(10)       CONSTRAINT nn_Wagon_Model_maker_id      NOT NULL,
     model_name    varchar2(255)    CONSTRAINT nn_Wagon_Model_model_name    NOT NULL,
-    payload       double precision CONSTRAINT nn_Wagon_Model_payload       NOT NULL,
-    volume        double precision CONSTRAINT nn_Wagon_Model_volume        NOT NULL,
-    tare          double precision CONSTRAINT nn_Wagon_Model_tare          NOT NULL,
-    width         number(5)        CONSTRAINT nn_Wagon_Model_width         NOT NULL,
-    length        number(6)        CONSTRAINT nn_Wagon_Model_length        NOT NULL,
-    height        double precision CONSTRAINT nn_Wagon_Model_height        NOT NULL,
-    max_speed     number(3)        CONSTRAINT nn_Wagon_Model_max_speed     NOT NULL,
-    num_bogies    number(2)        CONSTRAINT nn_Wagon_Model_num_bogies    NOT NULL,
+    payload       double precision CONSTRAINT nn_Wagon_Model_payload       NOT NULL
+                                   CONSTRAINT ck_Wagon_Model_payload       CHECK (payload >= 0),
+    volume        double precision CONSTRAINT nn_Wagon_Model_volume        NOT NULL
+                                   CONSTRAINT ck_Wagon_Model_volume        CHECK (volume >= 0),
+    tare          double precision CONSTRAINT nn_Wagon_Model_tare          NOT NULL
+                                   CONSTRAINT ck_Wagon_Model_tare          CHECK (tare > 0),
+    width         number(5)        CONSTRAINT nn_Wagon_Model_width         NOT NULL
+                                   CONSTRAINT ck_Wagon_Model_width         CHECK (width > 0),
+    length        number(6)        CONSTRAINT nn_Wagon_Model_length        NOT NULL
+                                   CONSTRAINT ck_Wagon_Model_length        CHECK (length > 0),
+    height        double precision CONSTRAINT nn_Wagon_Model_height        NOT NULL
+                                   CONSTRAINT ck_Wagon_Model_height        CHECK (height > 0),
+    max_speed     number(3)        CONSTRAINT nn_Wagon_Model_max_speed     NOT NULL
+                                   CONSTRAINT ck_Wagon_Model_max_speed     CHECK (max_speed > 0),
+    num_bogies    number(2)        CONSTRAINT nn_Wagon_Model_num_bogies    NOT NULL
+                                   CONSTRAINT ck_Wagon_Model_num_bogies    CHECK (num_bogies > 0),
     bogies_layout varchar2(20)     CONSTRAINT nn_Wagon_Model_bogies_layout NOT NULL,
     CONSTRAINT pk_Wagon_Model_id PRIMARY KEY (id)
 );
@@ -225,38 +242,51 @@ CREATE TABLE Locomotive_Model
     id                 number(10),
     maker_id           number(10)       CONSTRAINT nn_Locomotive_Model_maker_id           NOT NULL,
     locomotive_type_id number(10)       CONSTRAINT nn_Locomotive_Model_locomotive_type_id NOT NULL,
-    num_bogies         number(2)        CONSTRAINT nn_Locomotive_Model_num_bogies         NOT NULL,
+    num_bogies         number(2)        CONSTRAINT nn_Locomotive_Model_num_bogies         NOT NULL
+                                        CONSTRAINT ck_Locomotive_Model_num_bogies         CHECK (num_bogies > 0),
     bogie_config       varchar2(255)    CONSTRAINT nn_Locomotive_Model_bogie_config       NOT NULL,
-    power              number(5)        CONSTRAINT nn_Locomotive_Model_power              NOT NULL,
-    length             double precision CONSTRAINT nn_Locomotive_Model_length             NOT NULL,
-    width              double precision CONSTRAINT nn_Locomotive_Model_width              NOT NULL,
-    height             double precision CONSTRAINT nn_Locomotive_Model_height             NOT NULL,
-    weight             number(5)        CONSTRAINT nn_Locomotive_Model_weight             NOT NULL,
-    max_speed          number(3)        CONSTRAINT nn_Locomotive_Model_max_speed          NOT NULL,
-    operational_speed  number(3)        CONSTRAINT nn_Locomotive_Model_operational_speed  NOT NULL,
-    traction           number(3)        CONSTRAINT nn_Locomotive_Model_traction           NOT NULL,
+    power              number(5)        CONSTRAINT nn_Locomotive_Model_power              NOT NULL
+                                        CONSTRAINT ck_Locomotive_Model_power              CHECK (power > 0),
+    length             double precision CONSTRAINT nn_Locomotive_Model_length             NOT NULL
+                                        CONSTRAINT ck_Locomotive_Model_length             CHECK (length > 0),
+    width              double precision CONSTRAINT nn_Locomotive_Model_width              NOT NULL
+                                        CONSTRAINT ck_Locomotive_Model_width              CHECK (width > 0),
+    height             double precision CONSTRAINT nn_Locomotive_Model_height             NOT NULL
+                                        CONSTRAINT ck_Locomotive_Model_height             CHECK (height > 0),
+    weight             number(5)        CONSTRAINT nn_Locomotive_Model_weight             NOT NULL
+                                        CONSTRAINT ck_Locomotive_Model_weight             CHECK (weight > 0),
+    max_speed          number(3)        CONSTRAINT nn_Locomotive_Model_max_speed          NOT NULL
+                                        CONSTRAINT ck_Locomotive_Model_max_speed          CHECK (max_speed > 0),
+    operational_speed  number(3)        CONSTRAINT nn_Locomotive_Model_operational_speed  NOT NULL
+                                        CONSTRAINT ck_Locomotive_Model_op_speed           CHECK (operational_speed > 0),
+    traction           number(3)        CONSTRAINT nn_Locomotive_Model_traction           NOT NULL
+                                        CONSTRAINT ck_Locomotive_Model_traction           CHECK (traction >= 0),
     CONSTRAINT pk_Locomotive_Model_id PRIMARY KEY (id)
 );
 
 CREATE TABLE Diesel_Locomotive_Model
 (
     locomotive_model_id number(10) CONSTRAINT nn_Diesel_Locomotive_Model_locomotive_model_id NOT NULL,
-    fuel_quantity       number(10) CONSTRAINT nn_Diesel_Locomotive_Model_fuel_quantity       NOT NULL,
+    fuel_quantity       number(10) CONSTRAINT nn_Diesel_Locomotive_Model_fuel_quantity       NOT NULL
+                                   CONSTRAINT ck_Diesel_Loco_fuel_qty            CHECK (fuel_quantity > 0),
     CONSTRAINT pk_Diesel_Locomotive_Model_id PRIMARY KEY (locomotive_model_id)
 );
 
 CREATE TABLE Electric_Locomotive_Model
 (
     locomotive_model_id number(10) CONSTRAINT nn_Electric_Locomotive_Model_locomotive_model_id NOT NULL,
-    voltage             number(10) CONSTRAINT nn_Electric_Locomotive_Model_voltage             NOT NULL,
-    frequency           number(10) CONSTRAINT nn_Electric_Locomotive_Model_frequency           NOT NULL,
+    voltage             number(10) CONSTRAINT nn_Electric_Locomotive_Model_voltage             NOT NULL
+                                   CONSTRAINT ck_Electric_Loco_voltage             CHECK (voltage > 0),
+    frequency           number(10) CONSTRAINT nn_Electric_Locomotive_Model_frequency           NOT NULL
+                                   CONSTRAINT ck_Electric_Loco_frequency           CHECK (frequency > 0),
     CONSTRAINT pk_Electric_Locomotive_Model_id PRIMARY KEY (locomotive_model_id)
 );
 
 CREATE TABLE Rolling_Stock
 (
     id                  number(10),
-    service_year        number(10) CONSTRAINT nn_Rolling_Stock_service_year        NOT NULL,
+    service_year        number(10) CONSTRAINT nn_Rolling_Stock_service_year        NOT NULL
+                                   CONSTRAINT ck_Rolling_Stock_year CHECK (service_year BETWEEN 1800 AND 2030),
     operator_company_id number(10) CONSTRAINT nn_Rolling_Stock_operator_company_id NOT NULL,
     CONSTRAINT pk_Rolling_Stock_id PRIMARY KEY (id)
 );
@@ -305,7 +335,8 @@ CREATE TABLE Train_Composition
     train_id   number(10) CONSTRAINT nn_Train_Composition_train_id   NOT NULL,
     valid_from timestamp(0),
     valid_to   timestamp(0) ,
-    CONSTRAINT pk_Train_Composition_id PRIMARY KEY (id)
+    CONSTRAINT pk_Train_Composition_id PRIMARY KEY (id),
+    CONSTRAINT ck_TrainComp_dates CHECK (valid_to >= valid_from)
 );
 
 CREATE TABLE Train_Composition_Item
