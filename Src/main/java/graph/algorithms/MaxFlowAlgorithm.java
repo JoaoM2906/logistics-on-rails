@@ -19,6 +19,10 @@ class MaxFlowAlgorithm {
         Map<Edge<V, Integer>, Integer> residual = new HashMap<>();
         for (Edge<V, Integer> e : graph.edges()) {
             residual.put(e, e.getWeight());
+            Edge<V, Integer> reverse = graph.edge(e.getVDest(), e.getVOrig());
+            if (reverse != null && !residual.containsKey(reverse)) {
+                residual.put(reverse, 0);
+            }
         }
 
         int maxFlow = 0;
@@ -40,9 +44,9 @@ class MaxFlowAlgorithm {
 
                 Edge<V, Integer> reverse = graph.edge(e.getVDest(), e.getVOrig());
                 if (reverse != null) {
-                    residual.put(reverse,
-                            residual.getOrDefault(reverse, 0) + pathFlow);
+                    residual.put(reverse, residual.get(reverse) + pathFlow);
                 }
+
 
                 v = e.getVOrig();
             }

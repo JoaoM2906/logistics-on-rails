@@ -119,10 +119,16 @@ public class MatrixGraph<V,E> extends CommonGraph<V,E> {
 
     @Override
     public Collection<Edge<V, E>> outgoingEdges(V vert) {
-        
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
+        Collection<Edge<V, E>> ce = new ArrayList<>();
+        int vertKey = key(vert);
+        if (vertKey == -1) return ce;
 
+        for (int i = 0; i < numVerts; i++) {
+            Edge<V, E> e = edgeMatrix[vertKey][i];
+            if (e != null) ce.add(e);
+        }
+        return ce;
+    }
     @Override
     public Collection<Edge<V, E>> incomingEdges(V vert) {
         Collection <Edge<V, E>> ce = new ArrayList<>();

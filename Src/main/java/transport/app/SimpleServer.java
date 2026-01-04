@@ -5,6 +5,15 @@ import com.google.gson.GsonBuilder;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
+import com.google.gson.TypeAdapter;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonSerializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonParseException;
+import java.lang.reflect.Type;
 
 import transport.calc.DefaultRoutePlannerService;
 import transport.calc.DispatchOrchestrator;
@@ -36,7 +45,8 @@ public class SimpleServer {
   private static Connection dbConnection; // shared DB connection reference for health checks
 
   // GSON para JSON bonito
-  private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
+  private static final Gson gson = new GsonBuilder().setPrettyPrinting().registerTypeAdapter(LocalDateTime.class, new LocalDateTimeAdapter())
+  .create();
 
   public static void main(String[] args) throws Exception {
     System.out.println(">>> A iniciar Conexão Oracle...");
@@ -259,7 +269,7 @@ public class SimpleServer {
         e.printStackTrace();
         sendError(t, 500, e.getMessage());
       }
-    }
+      }
   }
 
   // ================== USLP09 Handlers ==================
@@ -415,4 +425,22 @@ public class SimpleServer {
     }
     return "0";
   }
-}
+  // ... (resto do código do SimpleServer) ...
+
+  // =================================================================================
+  // ADAPTERS GSON
+  // =================================================================================
+  static class LocalDateTimeAdapter implements JsonSerializer<LocalDateTime>, JsonDeserializer<LocalDateTime> {
+    @Override
+    public JsonElement serialize(LocalDateTime localDateTime, Type srcType, JsonSerializationContext context) {
+      return new JsonPrimitive(localDateTime.toString());
+    }
+
+    @Override
+    public LocalDateTime deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context)
+        throws JsonParseException {
+      return LocalDateTime.parse(json.getAsString());
+    }
+  }
+
+} // Fim da classe SimpleServer

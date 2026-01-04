@@ -34,13 +34,11 @@ public class MaxFlowUS14Main {
         System.out.println("Connections     : " + graph.numEdges());
         System.out.println();
 
-        // Show a few example stations (do NOT flood the console)
-        System.out.println("Example station IDs (use exact value):");
-        graph.vertices().stream().limit(10).forEach(v ->
-                System.out.println(" - " + v)
-        );
-        System.out.println("... (" + graph.numVertices() + " total stations)");
-        System.out.println();
+        System.out.println("Stations loaded:");
+        for (String station : graph.vertices()) {
+            System.out.println(station);
+        }
+
 
         Scanner scanner = new Scanner(System.in);
 

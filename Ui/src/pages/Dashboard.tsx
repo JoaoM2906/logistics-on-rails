@@ -5,11 +5,10 @@ import { useDashboard } from '../modules/dashboard/useDashboard';
 import { KpiData, StatusColor, TrendDirection } from '../modules/dashboard/data';
 import { PortugalMap } from '@/components/ui/PortugalMap';
 
-// --- VISUAL STYLES: FORCED VIBRANCY ---
+// --- VISUAL STYLES ---
 const getColorStyles = (color: StatusColor) => {
   switch (color) {
     case 'emerald': return {
-      // Bright Green for "Active"
       value: 'text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.5)]',
       title: 'text-emerald-300/80',
       border: 'border-emerald-500/30',
@@ -19,7 +18,6 @@ const getColorStyles = (color: StatusColor) => {
       icon: 'text-emerald-400'
     };
     case 'yellow': return {
-      // Bright Yellow for "Load"
       value: 'text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.5)]',
       title: 'text-yellow-200/80',
       border: 'border-yellow-500/30',
@@ -29,7 +27,6 @@ const getColorStyles = (color: StatusColor) => {
       icon: 'text-yellow-400'
     };
     case 'red': return {
-      // Neon Red for "Alerts"
       value: 'text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.6)]',
       title: 'text-red-300/80',
       border: 'border-red-500/30',
@@ -38,8 +35,17 @@ const getColorStyles = (color: StatusColor) => {
       badgeBorder: 'border-red-500/30',
       icon: 'text-red-400'
     };
+      // NOVO ESTILO: VIOLET (Roxo)
+    case 'violet': return {
+      value: 'text-purple-400 drop-shadow-[0_0_8px_rgba(192,132,252,0.5)]',
+      title: 'text-purple-300/80',
+      border: 'border-purple-500/30',
+      bg: 'bg-purple-500/10',
+      badgeText: 'text-purple-300',
+      badgeBorder: 'border-purple-500/30',
+      icon: 'text-purple-400'
+    };
     default: return {
-      // Electric Blue for "Orders"
       value: 'text-blue-400 drop-shadow-[0_0_8px_rgba(96,165,250,0.5)]',
       title: 'text-blue-300/80',
       border: 'border-blue-500/30',
@@ -65,23 +71,19 @@ const KpiCard = ({ data }: { data: KpiData }) => {
       <div className={`
       relative overflow-hidden rounded-xl p-5 h-full transition-all duration-300
       bg-slate-900/60 backdrop-blur-md border 
-      ${styles.border} /* Colored Border */
+      ${styles.border}
       hover:shadow-2xl hover:scale-[1.02] hover:-translate-y-1
     `}>
         <div className="relative z-10 flex flex-col justify-between h-full min-h-[100px]">
           <div>
-            {/* TITLE with slight tint */}
             <p className={`text-xs font-bold uppercase tracking-widest ${styles.title}`}>
               {data.title}
             </p>
-
-            {/* BIG VALUE with Glow */}
             <h3 className={`mt-2 text-4xl font-extrabold tracking-tight ${styles.value}`}>
               {data.value}
             </h3>
           </div>
 
-          {/* Trend Badge */}
           <div className="mt-4 flex items-center">
             <div className={`
             flex items-center gap-1.5 px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wide 
@@ -93,7 +95,6 @@ const KpiCard = ({ data }: { data: KpiData }) => {
           </div>
         </div>
 
-        {/* Background Chart */}
         <div className="absolute bottom-0 left-0 right-0 h-24 opacity-30 pointer-events-none mix-blend-screen">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data.chartData}>
@@ -179,39 +180,30 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* LIVE FEED PANEL */}
+          {/* LIVE FEED PANEL (SILENT/EMPTY) */}
           <div className="col-span-3 rounded-xl border border-white/10 bg-slate-900/40 backdrop-blur-md overflow-hidden flex flex-col h-full shadow-2xl">
 
-            {/* Header with BRIGHTER Live Indicator */}
+            {/* Header */}
             <div className="p-4 border-b border-white/5 flex items-center justify-between bg-slate-900/50 backdrop-blur-sm">
               <h3 className="font-semibold text-white text-sm">Live Feed</h3>
-              <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-red-500/10 border border-red-500/30 shadow-[0_0_10px_rgba(239,68,68,0.3)]">
-                <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_5px_#ef4444]" />
-                <span className="text-[9px] font-bold text-red-500 tracking-widest">LIVE</span>
+              <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-500/10 border border-slate-500/30">
+                <span className="text-[9px] font-bold text-slate-500 tracking-widest">SILENT</span>
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-6 scrollbar-none">
-              {data.activityLog.map((log, i) => (
-                  <div key={log.id} className="relative pl-6 group">
-                    {i !== data.activityLog.length - 1 && (
-                        <div className="absolute left-[5px] top-2 bottom-[-24px] w-[1px] bg-slate-800 group-hover:bg-slate-700 transition-colors"></div>
-                    )}
-
-                    {/* Dot Color Matching Status */}
-                    <div className={`
-                  absolute left-0 top-1.5 w-2.5 h-2.5 rounded-full border-2 border-[#0b101b] transition-all duration-300 group-hover:scale-125
-                  ${log.statusColor === 'emerald' ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-blue-400 shadow-[0_0_8px_#60a5fa]'}
-                `}></div>
-
-                    <p className="text-xs font-medium text-slate-300 leading-relaxed group-hover:text-white transition-colors">
-                      {log.message}
-                    </p>
-                    <span className="text-[10px] text-slate-500 font-mono mt-1 block opacity-60">
-                  {log.timestamp}
-                </span>
+            {/* Empty Body */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-6 scrollbar-none flex items-center justify-center">
+              {data.activityLog.length === 0 ? (
+                  <div className="text-center text-slate-600 text-xs italic">
+                    No recent activity signals.
                   </div>
-              ))}
+              ) : (
+                  data.activityLog.map((log, i) => (
+                      <div key={log.id} className="relative pl-6 group">
+                        {/* Lógica mantida caso seja reativada */}
+                      </div>
+                  ))
+              )}
             </div>
           </div>
 

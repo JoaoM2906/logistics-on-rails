@@ -22,8 +22,31 @@ public class Algorithms {
      * @return a LinkedList with the vertices of breadth-first search
      */
     public static <V, E> LinkedList<V> BreadthFirstSearch(Graph<V, E> g, V vert) {
+        if (!g.validVertex(vert)) return null;
 
-        throw new UnsupportedOperationException("Not supported yet.");
+        LinkedList<V> qbfs = new LinkedList<>(); // Stores the visit order (result)
+        LinkedList<V> aux = new LinkedList<>();  // Queue for the algorithm
+        boolean[] visited = new boolean[g.numVertices()];
+
+        qbfs.add(vert);
+        aux.add(vert);
+
+        int vKey = g.key(vert);
+        if (vKey != -1) visited[vKey] = true;
+
+        while (!aux.isEmpty()) {
+            V v = aux.removeFirst(); // Dequeue
+
+            for (V adj : g.adjVertices(v)) {
+                vKey = g.key(adj);
+                if (vKey != -1 && !visited[vKey]) {
+                    qbfs.add(adj);
+                    aux.add(adj); // Enqueue
+                    visited[vKey] = true;
+                }
+            }
+        }
+        return qbfs;
     }
 
     /** Performs depth-first search starting in a vertex
@@ -34,8 +57,19 @@ public class Algorithms {
      * @param qdfs return LinkedList with vertices of depth-first search
      */
     private static <V, E> void DepthFirstSearch(Graph<V, E> g, V vOrig, boolean[] visited, LinkedList<V> qdfs) {
+        int vKey = g.key(vOrig);
 
-        throw new UnsupportedOperationException("Not supported yet.");
+        if (vKey != -1) {
+            visited[vKey] = true;
+            qdfs.add(vOrig);
+
+            for (V vAdj : g.adjVertices(vOrig)) {
+                vKey = g.key(vAdj);
+                if (vKey != -1 && !visited[vKey]) {
+                    DepthFirstSearch(g, vAdj, visited, qdfs);
+                }
+            }
+        }
     }
 
     /** Performs depth-first search starting in a vertex
@@ -46,8 +80,14 @@ public class Algorithms {
      * @return a LinkedList with the vertices of depth-first search
      */
     public static <V, E> LinkedList<V> DepthFirstSearch(Graph<V, E> g, V vert) {
+        if (!g.validVertex(vert)) return null;
 
-        throw new UnsupportedOperationException("Not supported yet.");
+        LinkedList<V> qdfs = new LinkedList<>();
+        boolean[] visited = new boolean[g.numVertices()];
+
+        DepthFirstSearch(g, vert, visited, qdfs);
+
+        return qdfs;
     }
 
     /** Returns all paths from vOrig to vDest
@@ -62,7 +102,25 @@ public class Algorithms {
     private static <V, E> void allPaths(Graph<V, E> g, V vOrig, V vDest, boolean[] visited,
                                         LinkedList<V> path, ArrayList<LinkedList<V>> paths) {
 
-        throw new UnsupportedOperationException("Not supported yet.");
+        int vKey = g.key(vOrig);
+        if (vKey != -1) visited[vKey] = true; // Mark as visited on the way down
+        path.add(vOrig);
+
+        if (vOrig.equals(vDest)) {
+            // Path found, store a copy
+            paths.add(new LinkedList<>(path));
+        } else {
+            for (V vAdj : g.adjVertices(vOrig)) {
+                int adjKey = g.key(vAdj);
+                if (adjKey != -1 && !visited[adjKey]) {
+                    allPaths(g, vAdj, vDest, visited, path, paths);
+                }
+            }
+        }
+
+        // Backtracking: Unmark as visited on the way up to allow other paths to pass here
+        if (vKey != -1) visited[vKey] = false;
+        path.removeLast();
     }
 
     /** Returns all paths from vOrig to vDest
@@ -73,8 +131,15 @@ public class Algorithms {
      * @return paths ArrayList with all paths from vOrig to vDest
      */
     public static <V, E> ArrayList<LinkedList<V>> allPaths(Graph<V, E> g, V vOrig, V vDest) {
+        if (!g.validVertex(vOrig) || !g.validVertex(vDest)) return null;
 
-        throw new UnsupportedOperationException("Not supported yet.");
+        ArrayList<LinkedList<V>> paths = new ArrayList<>();
+        LinkedList<V> path = new LinkedList<>();
+        boolean[] visited = new boolean[g.numVertices()];
+
+        allPaths(g, vOrig, vDest, visited, path, paths);
+
+        return paths;
     }
 
     /**
@@ -169,10 +234,9 @@ public class Algorithms {
         int n = g.numVertices();
         boolean[] visited = new boolean[n];
 
-        @SuppressWarnings("unchecked")
         V[] pathKeys = (V[]) new Object[n];
 
-        @SuppressWarnings("unchecked")
+
         E[] dist = (E[]) new Object[n];
 
         shortestPathDijkstra(g, vOrig, ce, sum, zero, visited, pathKeys, dist);
@@ -200,7 +264,9 @@ public class Algorithms {
         Comparator<E> ce, BinaryOperator<E> sum, E zero,
         ArrayList<LinkedList<V>> paths, ArrayList<E> dists) {
 
-        if (paths == null || dists == null) throw new IllegalArgumentException("paths and dists must not be null");
+        if (paths == null || dists == null)
+            throw new IllegalArgumentException("paths and dists must not be null");
+
         paths.clear();
         dists.clear();
 
@@ -210,30 +276,35 @@ public class Algorithms {
         int n = g.numVertices();
         boolean[] visited = new boolean[n];
 
-        @SuppressWarnings("unchecked")
         V[] pathKeys = (V[]) new Object[n];
 
-        @SuppressWarnings("unchecked")
         E[] dist = (E[]) new Object[n];
 
+        // Run Dijkstra from vOrig
         shortestPathDijkstra(g, vOrig, ce, sum, zero, visited, pathKeys, dist);
 
+        // Ensure paths/dists are aligned with vertex keys [0..n-1]
+        for (int i = 0; i < n; i++) {
+            paths.add(new LinkedList<>()); // empty path by default
+            dists.add(null);               // null distance = unreachable
+        }
+
+        // Fill results by vertex key
         for (V vDest : g.vertices()) {
             int vKey = g.key(vDest);
+            if (vKey < 0) continue;
 
-            if (vKey != -1 && dist[vKey] != null) {
+            if (dist[vKey] != null) {
                 LinkedList<V> path = new LinkedList<>();
-                getPath(g, vOrig, vDest, pathKeys, path);
-
-                if (!path.isEmpty()) {
-                    paths.add(path);
-                    dists.add(dist[vKey]);
-                }
+                getPath(g, vOrig, vDest, pathKeys, path); // builds in correct order
+                paths.set(vKey, path);
+                dists.set(vKey, dist[vKey]);
             }
         }
 
         return true;
     }
+
 
 
     /**
@@ -279,9 +350,59 @@ public class Algorithms {
      * @param sum sum two elements of type E
      * @return the minimum distance graph
      */
-    public static <V,E> MatrixGraph <V,E> minDistGraph(Graph <V,E> g, Comparator<E> ce, BinaryOperator<E> sum) {
-        
-        throw new UnsupportedOperationException("Not supported yet.");
+    public static <V,E> MatrixGraph<V,E> minDistGraph(Graph <V,E> g, Comparator<E> ce, BinaryOperator<E> sum) {
+        int n = g.numVertices();
+        if (n == 0) return null;
+
+        // 1. Create new graph (Matrix) which will contain the Transitive Closure / Min Distances
+        MatrixGraph<V, E> newGraph = new MatrixGraph<>(g.isDirected(), n);
+
+        // Copy vertices
+        for (V v : g.vertices()) {
+            newGraph.addVertex(v);
+        }
+
+        // 2. Initialize matrix with existing direct edges
+        for (V i : g.vertices()) {
+            for (V j : g.vertices()) {
+                if (i.equals(j)) continue;
+
+                Edge<V, E> e = g.edge(i, j);
+                if (e != null) {
+                    newGraph.addEdge(i, j, e.getWeight());
+                }
+            }
+        }
+
+        // 3. Floyd-Warshall Algorithm (3 Nested Loops)
+        // k = intermediate vertex
+        for (V k : g.vertices()) {
+            // i = source vertex
+            for (V i : g.vertices()) {
+                if (i.equals(k)) continue;
+
+                // j = destination vertex
+                for (V j : g.vertices()) {
+                    if (j.equals(i) || j.equals(k)) continue;
+
+                    Edge<V, E> edgeIK = newGraph.edge(i, k);
+                    Edge<V, E> edgeKJ = newGraph.edge(k, j);
+                    Edge<V, E> edgeIJ = newGraph.edge(i, j);
+
+                    // If path i->k AND path k->j exist
+                    if (edgeIK != null && edgeKJ != null) {
+                        E distViaK = sum.apply(edgeIK.getWeight(), edgeKJ.getWeight());
+
+                        // If no direct path i->j exists OR path via K is shorter
+                        if (edgeIJ == null || ce.compare(distViaK, edgeIJ.getWeight()) < 0) {
+                            newGraph.addEdge(i, j, distViaK);
+                        }
+                    }
+                }
+            }
+        }
+
+        return newGraph;
     }
 
     /**
