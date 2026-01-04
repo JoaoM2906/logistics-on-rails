@@ -189,3 +189,75 @@ EXCEPTION
         DBMS_OUTPUT.PUT_LINE('SUCCESS (expected error): ' || SQLERRM);
 END;
 /
+
+-- TEST 5: Valid rail line
+DECLARE
+    v_new_line_id NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== TEST 5: Another valid rail line ===');
+    v_new_line_id := addRailLine(
+        p_origin_facility_id => 14,
+        p_destination_facility_id => 18,
+        p_owner_company_id => 1,
+        p_gauge_id => 1,
+        p_line_name => 'Ramal Ermesinde - Famalicão',
+        p_track_type_id => 2,
+        p_electrified => 1,
+        p_max_weight => 8000,
+        p_max_speed => 100,
+        p_length => 25000
+    );
+    DBMS_OUTPUT.PUT_LINE('SUCCESS: New rail line created with ID: ' || v_new_line_id);
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('FAILED: ' || SQLERRM);
+END;
+/
+
+-- TEST 6: Negative length
+DECLARE
+    v_new_line_id NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== TEST 6: Negative length ===');
+    v_new_line_id := addRailLine(
+        p_origin_facility_id => 5,
+        p_destination_facility_id => 30,
+        p_owner_company_id => 1,
+        p_gauge_id => 1,
+        p_line_name => 'Invalid Line',
+        p_track_type_id => 2,
+        p_electrified => 1,
+        p_max_weight => 8000,
+        p_max_speed => 120,
+        p_length => -1000
+    );
+    DBMS_OUTPUT.PUT_LINE('FAILED: Should have thrown an error!');
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('SUCCESS (expected error): ' || SQLERRM);
+END;
+/
+
+-- TEST 7: Negative max_speed
+DECLARE
+    v_new_line_id NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== TEST 7: Negative max_speed ===');
+    v_new_line_id := addRailLine(
+        p_origin_facility_id => 5,
+        p_destination_facility_id => 30,
+        p_owner_company_id => 1,
+        p_gauge_id => 1,
+        p_line_name => 'Invalid Line',
+        p_track_type_id => 2,
+        p_electrified => 1,
+        p_max_weight => 8000,
+        p_max_speed => -50,
+        p_length => 50000
+    );
+    DBMS_OUTPUT.PUT_LINE('FAILED: Should have thrown an error!');
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('SUCCESS (expected error): ' || SQLERRM);
+END;
+/

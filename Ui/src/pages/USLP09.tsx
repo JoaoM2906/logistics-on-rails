@@ -1,11 +1,35 @@
 import React, { useMemo, useState } from 'react';
 import { TrainFront, List, Loader2 } from 'lucide-react';
 import { useRoute } from '../context/RouteContext';
+import { fetchStockForRoute, assembleTrain } from '../modules/us9/api';
 
 export default function USLP09() {
   const { route, stock = [], setStock, computeStockForRoute } = useRoute();
   const [selected, setSelected] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
+  const [loadingList, setLoadingList] = useState(false);
+
+  // fetch real stock from backend when route changes
+  React.useEffect(() => {
+    let mounted = true;
+    async function load() {
+      if (!route) return;
+      setLoadingList(true);
+      try {
+        const items = await fetchStockForRoute(route.id);
+        const mapped = items.map((i) => ({ id: String(i.id), kind: i.kind, status: i.status as any, station: i.station, finalDestination: i.finalDestination, distance: i.distance }));
+        if (mounted) setStock(mapped);
+      } catch (e) {
+        console.error('Failed to load stock', e);
+        if (mounted) setToast('Failed to load stock for route');
+        setTimeout(() => setToast(null), 3000);
+      } finally {
+        if (mounted) setLoadingList(false);
+      }
+    }
+    load();
+    return () => { mounted = false; };
+  }, [route, setStock]);
 
   // split stock into inTransit and parked (parked already has distance computed in context)
   const inTransit = useMemo(() => stock.filter((s) => s.status === 'in-transit'), [stock]);
@@ -15,7 +39,7 @@ export default function USLP09() {
     setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
-  const assemble = () => {
+  const assemble = async () => {
     try {
       if (!route) {
         setToast('No route selected. Please define and confirm a route in Route Planner (US08).');
@@ -26,20 +50,29 @@ export default function USLP09() {
         return;
       }
 
-      // find selected items from current stock
+      // split selected ids by kind
       const selectedItems = stock.filter((s) => selected.includes(s.id));
-      const itemsText = selectedItems.map((s) => `${s.id} (${s.kind})`).join(', ');
+      const locoIds = selectedItems.filter((s) => s.kind === 'loco').map((s) => Number(s.id)).filter(Number.isFinite);
+      const wagonIds = selectedItems.filter((s) => s.kind === 'wagon').map((s) => Number(s.id)).filter(Number.isFinite);
 
-      // update stock: mark selected items as in-transit and set finalDestination to route last station
-      const finalStation = route.steps[route.steps.length - 1]?.station ?? undefined;
-      const newStock = stock.map((s) => selected.includes(s.id) ? { ...s, status: 'in-transit', finalDestination: finalStation, station: undefined, distance: -1 } : s);
-      // recompute distances and ordering using the helper
-      setStock(computeStockForRoute(route, newStock));
+      // call backend
+      const res = await assembleTrain(route.id, locoIds, wagonIds);
+      if (res && res.ok) {
+        setToast(`Train assembled (id ${res.trainId}) for route ${route.id}`);
+        // refresh stock from server
+        try {
+          const items = await fetchStockForRoute(route.id);
+          // map api StockItem to RouteContext.StockItem
+          const mapped = items.map((i) => ({ id: String(i.id), kind: i.kind, status: i.status as any, station: i.station, finalDestination: i.finalDestination, distance: i.distance }));
+          setStock(mapped);
+        } catch (e) {
+          console.error('Failed to refresh stock', e);
+        }
+      } else {
+        setToast('Failed to assemble train (server error)');
+      }
 
-      // show a toast-like notification
-      setToast(`Train assembled for route ${route.id} with: ${itemsText}`);
       setTimeout(() => setToast(null), 4000);
-
       setSelected([]);
     } catch (err) {
       console.error('Assemble failed', err);
