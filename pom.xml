@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
-  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>pt.isep.ipp.dei</groupId>
   <artifactId>project-template</artifactId>
   <version>1.0-SNAPSHOT</version>
-
 
   <properties>
     <java.version>23</java.version>
@@ -17,8 +16,10 @@
 
     <!-- unified JUnit version -->
     <junit.jupiter.version>5.12.0</junit.jupiter.version>
-  </properties>
 
+    <!-- Jackson version (JSON) -->
+    <jackson.version>2.17.2</jackson.version>
+  </properties>
 
   <dependencies>
     <dependency>
@@ -32,6 +33,13 @@
       <groupId>com.oracle.database.jdbc</groupId>
       <artifactId>ojdbc11</artifactId>
       <version>23.4.0.24.05</version>
+    </dependency>
+
+    <!-- JSON (Jackson) -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
     </dependency>
 
     <!-- JUnit 5 (single aggregate dependency, no conflicts) -->
@@ -76,7 +84,6 @@
 
   </dependencies>
 
-
   <build>
     <plugins>
 
@@ -120,7 +127,6 @@
 
     </plugins>
   </build>
-
 
   <repositories>
     <repository>

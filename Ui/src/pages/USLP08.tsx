@@ -19,9 +19,7 @@ import {
 
 export default function USLP08() {
   const [pendingFreights, setPendingFreights] = useState<PendingFreight[]>([]);
-  const [selectedFreightId, setSelectedFreightId] = useState<string | null>(
-    null
-  );
+  const [selectedFreightId, setSelectedFreightId] = useState<string | null>(null);
 
   const [loadingList, setLoadingList] = useState(true);
   const [errorList, setErrorList] = useState<string | null>(null);
@@ -30,12 +28,11 @@ export default function USLP08() {
   const [loadingSteps, setLoadingSteps] = useState(false);
   const [errorSteps, setErrorSteps] = useState<string | null>(null);
 
-  // Confirm route state
+  // confirmar rota
   const [confirming, setConfirming] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [confirmOk, setConfirmOk] = useState(false);
 
-  // ---- helpers ----
   async function reloadPendingFreights(
     keepSelected = true,
     currentSelectedId: string | null = selectedFreightId
@@ -61,7 +58,7 @@ export default function USLP08() {
     }
   }
 
-  // 1) Load pending freights on mount (DB -> API -> UI)
+  // lista
   useEffect(() => {
     let cancelled = false;
 
@@ -74,9 +71,6 @@ export default function USLP08() {
         if (cancelled) return;
 
         setPendingFreights(items);
-
-        // opcional: selecionar o 1º automaticamente
-        // setSelectedFreightId(items[0]?.id ?? null);
       } catch (e: any) {
         if (cancelled) return;
         setErrorList(e?.message ?? "Erro a carregar pending freights");
@@ -95,11 +89,10 @@ export default function USLP08() {
     [pendingFreights, selectedFreightId]
   );
 
-  // 2) Load route steps when selecting a freight (DB -> API -> UI)
+  // steps
   useEffect(() => {
     let cancelled = false;
 
-    // clear confirm feedback when changing selection
     setConfirmError(null);
     setConfirmOk(false);
 
@@ -115,7 +108,7 @@ export default function USLP08() {
         setLoadingSteps(true);
         setErrorSteps(null);
 
-        const res = await fetchRoutePlan(selectedFreightId); // { steps: [...] }
+        const res = await fetchRoutePlan(selectedFreightId);
         if (cancelled) return;
 
         setRouteSteps(res.steps ?? []);
@@ -133,7 +126,6 @@ export default function USLP08() {
     };
   }, [selectedFreightId]);
 
-  // 3) Confirm route
   async function onConfirmRoute() {
     if (!selectedFreightId) return;
 
@@ -145,10 +137,8 @@ export default function USLP08() {
 
     try {
       const res: ConfirmRouteResponse = await confirmRoute(currentId);
-
       if (res?.ok) setConfirmOk(true);
 
-      // refresh list (often confirmed freight disappears or status changes)
       await reloadPendingFreights(true, currentId);
     } catch (e: any) {
       setConfirmError(e?.message ?? "Erro ao confirmar rota");
@@ -168,15 +158,13 @@ export default function USLP08() {
   return (
     <div className="h-full w-full p-6 grid grid-cols-12 gap-6 bg-[#0b101b]">
       {/* 1) LISTA (Esquerda) */}
-      <div className="col-span-3 flex flex-col gap-4 h-full">
+      <div className="col-span-3 flex flex-col gap-4 h-full min-h-0">
         <h2 className="text-xl font-bold text-white flex items-center gap-2">
           <Package className="text-blue-400" /> Pending Freight
         </h2>
 
-        <div className="flex-1 overflow-y-auto space-y-3 pr-2 scrollbar-none">
-          {loadingList && (
-            <div className="text-slate-400 text-sm">A carregar...</div>
-          )}
+        <div className="flex-1 min-h-0 overflow-y-auto space-y-3 pr-2 scrollbar-none">
+          {loadingList && <div className="text-slate-400 text-sm">A carregar...</div>}
 
           {errorList && (
             <div className="text-red-400 text-sm">
@@ -207,10 +195,7 @@ export default function USLP08() {
                 `}
               >
                 <div className="flex justify-between items-start mb-2">
-                  <span className="text-xs font-mono text-slate-400">
-                    {freight.id}
-                  </span>
-
+                  <span className="text-xs font-mono text-slate-400">{freight.id}</span>
                   {freight.status?.toLowerCase() === "urgent" && (
                     <span className="text-[10px] bg-red-500/20 text-red-400 px-2 rounded-full border border-red-500/20 animate-pulse">
                       URGENT
@@ -218,9 +203,7 @@ export default function USLP08() {
                   )}
                 </div>
 
-                <h3 className="text-white font-semibold text-sm">
-                  {freight.client}
-                </h3>
+                <h3 className="text-white font-semibold text-sm">{freight.client}</h3>
 
                 <div className="mt-3 flex items-center gap-2 text-xs text-slate-300">
                   <span className="bg-slate-800 px-2 py-1 rounded flex items-center gap-1">
@@ -237,20 +220,19 @@ export default function USLP08() {
       </div>
 
       {/* 2) MAPA (Centro) */}
-      <div className="col-span-6 rounded-xl border border-white/10 bg-slate-900/40 backdrop-blur overflow-hidden relative flex flex-col h-full shadow-xl">
+      <div className="col-span-6 rounded-xl border border-white/10 bg-slate-900/40 backdrop-blur overflow-hidden relative flex flex-col h-full shadow-xl min-h-0">
         <div className="p-3 border-b border-white/5 bg-slate-900/50 backdrop-blur text-sm font-semibold text-white flex justify-between">
           <span>Route Visualization</span>
         </div>
 
-        <div className="flex-1 relative bg-slate-900/50">
-          {/* Se já tiveres o PortugalMap com routeSteps, usa isto: */}
+        <div className="flex-1 min-h-0 relative bg-slate-900/50">
           <PortugalMap routeSteps={routeSteps} />
+
 
           {!selectedFreightId && (
             <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center z-10">
               <p className="text-slate-400 flex items-center gap-2 border border-white/10 px-4 py-2 rounded-full bg-slate-900">
-                <Truck className="text-blue-400" /> Select a freight to plan
-                route
+                <Truck className="text-blue-400" /> Select a freight to plan route
               </p>
             </div>
           )}
@@ -258,13 +240,13 @@ export default function USLP08() {
       </div>
 
       {/* 3) ROUTE DEFINITION (Direita) */}
-      <div className="col-span-3 flex flex-col h-full">
+      <div className="col-span-3 flex flex-col h-full min-h-0">
         <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-4">
           <Layers className="text-emerald-400" /> Route Definition
         </h2>
 
         <div
-          className={`flex-1 rounded-xl bg-slate-900/40 border border-white/10 p-4 flex flex-col ${
+          className={`flex-1 min-h-0 rounded-xl bg-slate-900/40 border border-white/10 flex flex-col overflow-hidden ${
             !selectedFreightId ? "opacity-50 pointer-events-none" : ""
           }`}
         >
@@ -274,10 +256,9 @@ export default function USLP08() {
             </div>
           ) : (
             <>
-              <div className="mb-4 pb-4 border-b border-white/10">
-                <p className="text-xs text-slate-400 uppercase">
-                  Selected Freight
-                </p>
+              {/* HEADER */}
+              <div className="p-4 border-b border-white/10">
+                <p className="text-xs text-slate-400 uppercase">Selected Freight</p>
                 <p className="text-emerald-400 font-mono text-sm font-bold">
                   {selectedFreight?.id}
                 </p>
@@ -298,15 +279,10 @@ export default function USLP08() {
                 )}
               </div>
 
-              {/* TIMELINE */}
-              <div className="flex-1 overflow-y-auto space-y-0 relative">
-                {loadingSteps && (
-                  <div className="text-slate-400 text-sm">A gerar rota...</div>
-                )}
-
-                {errorSteps && (
-                  <div className="text-red-400 text-sm">Erro: {errorSteps}</div>
-                )}
+              {/* BODY (scroll aqui) */}
+              <div className="flex-1 min-h-0 overflow-y-auto p-4 relative">
+                {loadingSteps && <div className="text-slate-400 text-sm">A gerar rota...</div>}
+                {errorSteps && <div className="text-red-400 text-sm">Erro: {errorSteps}</div>}
 
                 {!loadingSteps && !errorSteps && routeSteps.length === 0 && (
                   <div className="h-full flex items-center justify-center text-xs text-slate-500">
@@ -316,75 +292,70 @@ export default function USLP08() {
 
                 {!loadingSteps && !errorSteps && routeSteps.length > 0 && (
                   <>
-                    <div className="absolute left-[15px] top-2 bottom-2 w-[2px] bg-slate-700"></div>
+                    <div className="absolute left-[31px] top-6 bottom-6 w-[2px] bg-slate-700" />
+                    <div className="space-y-4">
+                      {routeSteps.map((step) => (
+                        <div key={step.sequence} className="relative pl-10">
+                          <div
+                            className={`
+                              absolute left-[24px] top-2 w-3.5 h-3.5 rounded-full border-2 border-slate-900
+                              ${
+                                step.action === "LOAD" || step.action === "UNLOAD"
+                                  ? "bg-emerald-500"
+                                  : "bg-slate-500"
+                              }
+                            `}
+                          />
 
-                    {routeSteps.map((step) => (
-                      <div
-                        key={step.sequence}
-                        className="relative pl-8 pb-6 group"
-                      >
-                        <div
-                          className={`
-                            absolute left-[9px] top-1 w-3.5 h-3.5 rounded-full border-2 border-slate-900 z-10
-                            ${
-                              step.action === "LOAD" || step.action === "UNLOAD"
-                                ? "bg-emerald-500"
-                                : "bg-slate-500"
-                            }
-                          `}
-                        />
+                          <div className="bg-slate-800/50 p-3 rounded-lg border border-white/5 hover:border-emerald-500/30 transition-colors">
+                            <div className="flex justify-between items-center">
+                              <span className="text-sm font-bold text-white">{step.station}</span>
+                              <span className="text-[10px] font-mono text-slate-400">{step.time}</span>
+                            </div>
 
-                        <div className="bg-slate-800/50 p-2 rounded border border-white/5 hover:border-emerald-500/30 transition-colors">
-                          <div className="flex justify-between items-center mb-1">
-                            <span className="text-sm font-bold text-white">
-                              {step.station}
-                            </span>
-                            <span className="text-[10px] font-mono text-slate-400">
-                              {step.time}
-                            </span>
-                          </div>
+                            <div className="mt-1 flex items-center gap-2">
+                              <span
+                                className={`
+                                  text-[10px] font-bold px-2 py-0.5 rounded
+                                  ${
+                                    step.action === "LOAD"
+                                      ? "bg-blue-500/20 text-blue-400"
+                                      : step.action === "UNLOAD"
+                                      ? "bg-emerald-500/20 text-emerald-400"
+                                      : "bg-slate-700 text-slate-300"
+                                  }
+                                `}
+                              >
+                                {step.action}
+                              </span>
 
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`
-                                text-[10px] font-bold px-1.5 py-0.5 rounded
-                                ${
-                                  step.action === "LOAD"
-                                    ? "bg-blue-500/20 text-blue-400"
-                                    : step.action === "UNLOAD"
-                                    ? "bg-emerald-500/20 text-emerald-400"
-                                    : "bg-slate-700 text-slate-400"
-                                }
-                              `}
-                            >
-                              {step.action}
-                            </span>
-
-                            <span className="text-[11px] text-slate-300 truncate">
-                              {step.cargo}
-                            </span>
+                              <span className="text-[11px] text-slate-300 truncate">{step.cargo}</span>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </>
                 )}
               </div>
 
-              <button
-                className={`
-                  mt-4 w-full py-3 text-white font-bold rounded transition-all
-                  ${
-                    canConfirm
-                      ? "bg-emerald-500 hover:bg-emerald-600 shadow-[0_0_15px_rgba(16,185,129,0.3)]"
-                      : "bg-slate-700 cursor-not-allowed opacity-70"
-                  }
-                `}
-                disabled={!canConfirm}
-                onClick={onConfirmRoute}
-              >
-                {confirming ? "CONFIRMING..." : "CONFIRM ROUTE"}
-              </button>
+              {/* FOOTER (botão sempre visível) */}
+              <div className="p-4 border-t border-white/10 bg-slate-900/60">
+                <button
+                  className={`
+                    w-full py-3 text-white font-bold rounded-lg transition-all
+                    ${
+                      canConfirm
+                        ? "bg-emerald-500 hover:bg-emerald-600 shadow-[0_0_15px_rgba(16,185,129,0.3)]"
+                        : "bg-slate-700 cursor-not-allowed opacity-70"
+                    }
+                  `}
+                  disabled={!canConfirm}
+                  onClick={onConfirmRoute}
+                >
+                  {confirming ? "CONFIRMING..." : "CONFIRM ROUTE"}
+                </button>
+              </div>
             </>
           )}
         </div>
