@@ -1,0 +1,43 @@
+@startuml
+title USLP08 - Route Planner (Simple Sequence)
+
+actor "Freight Manager" as FM
+boundary "RoutePlannerView" as UI
+control "SchedulingAppService" as APP
+control "RoutePlannerService" as SVC
+database "MemoryDb" as DB
+
+== List pending freights and routes ==
+FM -> UI : openRoutePlanner
+UI -> APP : getRoutes
+APP -> DB : findAllRoutes
+DB --> APP : routes
+APP --> UI : routes
+
+UI -> APP : getPendingFreights
+APP -> DB : findPendingFreights
+DB --> APP : freights
+APP --> UI : freights
+UI --> FM : show routes + pending freights
+
+== Plan route for selected freights ==
+FM -> UI : planRoute(route, freights)
+UI -> APP : planRoute(route, freights)
+APP -> SVC : buildPlan(route, freights)
+SVC -> DB : getRouteStops(route)
+DB --> SVC : stops
+SVC --> APP : plan
+APP --> UI : plan
+UI --> FM : show station sequence + load/unload
+
+== Assign route to freights ==
+FM -> UI : assignRoute(route, freights)
+UI -> APP : assignRoute(route, freights)
+APP -> SVC : assignRoute(route, freights)
+SVC -> DB : saveAssignments
+DB --> SVC : ok
+SVC --> APP : ok
+APP --> UI : ok
+UI --> FM : confirmation
+
+@enduml
