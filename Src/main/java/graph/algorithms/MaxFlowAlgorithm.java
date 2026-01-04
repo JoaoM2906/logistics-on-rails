@@ -11,10 +11,7 @@ import java.util.*;
  */
 class MaxFlowAlgorithm {
 
-    static <V> int compute(
-            Graph<V, Integer> graph,
-            V source,
-            V sink) {
+    static <V> int compute(Graph<V, Integer> graph, V source, V sink) {
 
         Map<Edge<V, Integer>, Integer> residual = new HashMap<>();
         for (Edge<V, Integer> e : graph.edges()) {
@@ -43,10 +40,11 @@ class MaxFlowAlgorithm {
                 residual.put(e, residual.get(e) - pathFlow);
 
                 Edge<V, Integer> reverse = graph.edge(e.getVDest(), e.getVOrig());
-                if (reverse != null) {
-                    residual.put(reverse, residual.get(reverse) + pathFlow);
+                if (reverse == null) {
+                    reverse = new Edge<>(e.getVDest(), e.getVOrig(), 0);
+                    residual.put(reverse, 0);
                 }
-
+                residual.put(reverse, residual.get(reverse) + pathFlow);
 
                 v = e.getVOrig();
             }
