@@ -1,0 +1,85 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+actor "Traffic Controller" as TC
+participant ":DispatchBoardUI" as UI
+participant "schedulerApi\n:SchedulerController" as API
+participant "physics\n:PhysicsEngine" as SIM
+participant "trainRepo\n:TrainRepository" as DB
+
+activate TC
+
+    ' === 1. INITIALIZATION & INPUT ===
+    TC -> UI : opens Dispatch Board
+    activate UI
+        UI -> API : getPendingTrains()
+        activate API
+            API -> DB : findPendingTrains("PENDING")
+            activate DB
+                DB --> API : trainList
+            deactivate DB
+
+            API --> UI : trainList
+        deactivate API
+
+        UI --> TC : displays train table
+    deactivate UI
+
+    TC -> UI : sets Departure Time (e.g., "23:04")
+    activate UI
+        note right of UI
+            Stores exact Target Time
+            in local state
+        end note
+    deactivate UI
+
+    ' === 2. SIMULATION & CORRECTION ===
+    TC -> UI : clicks "Validate Scenario"
+    activate UI
+        UI -> API : computeSchedule(trainId)
+        activate API
+            API -> SIM : calculatePhysics(trainId)
+            activate SIM
+                SIM --> API : rawSchedule (Base Timestamps)
+            deactivate SIM
+
+            API --> UI : rawSchedule
+        deactivate API
+
+        ' THE FIX: UI Logic
+        UI -> UI : realignSchedule(rawSchedule)
+        note right
+            <b>Time Correction Logic:</b>
+            1. Get Simulation Start (T_sim)
+            2. Calculate Delta = TargetTime - T_sim
+            3. Shift all timestamps by Delta
+        end note
+
+        UI --> TC : opens Report Modal (with Corrected Times)
+    deactivate UI
+
+    ' === 3. COMMIT & DISPATCH ===
+    TC -> UI : clicks "Confirm Dispatch"
+    activate UI
+        UI -> API : commitSchedule(trainId)
+        activate API
+            API -> DB : updateStatus(trainId, "SCHEDULED")
+            activate DB
+                DB --> API : true
+            deactivate DB
+
+            API --> UI : success
+        deactivate API
+
+        UI -> UI : updateTable()
+        UI --> TC : displays "Valid" green badge
+    deactivate UI
+
+deactivate TC
+
+@enduml
