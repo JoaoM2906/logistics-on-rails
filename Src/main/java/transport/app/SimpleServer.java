@@ -1,9 +1,5 @@
 package transport.app;
 
-
-import com.google.gson.TypeAdapter;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.sun.net.httpserver.HttpExchange;
@@ -40,8 +36,7 @@ public class SimpleServer {
   private static Connection dbConnection; // shared DB connection reference for health checks
 
   // GSON para JSON bonito
-  private static final Gson gson = new GsonBuilder().setPrettyPrinting().registerTypeAdapter(LocalDateTime.class, new LocalDateTimeAdapter())
-  .create();
+  private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
   public static void main(String[] args) throws Exception {
     System.out.println(">>> A iniciar Conexão Oracle...");
@@ -93,6 +88,10 @@ public class SimpleServer {
     // 5. Commit (POST)
     server.createContext("/api/scheduler/trains/commit", new CommitHandler());
 
+    // USLP09: stock (GET) and assemble (POST)
+    server.createContext("/api/us9/stock", new Us9StockHandler());
+    server.createContext("/api/us9/assemble", new Us9AssembleHandler());
+
     server.setExecutor(null);
     server.start();
   }
@@ -102,31 +101,23 @@ public class SimpleServer {
   // =================================================================================
 
   // 1. GET /api/scheduler/trains
- // 1. GET /api/scheduler/trains
- static class TrainsHandler implements HttpHandler {
-  @Override
-  public void handle(HttpExchange t) throws IOException {
+  static class TrainsHandler implements HttpHandler {
+    @Override
+    public void handle(HttpExchange t) throws IOException {
       addCors(t);
       if ("OPTIONS".equals(t.getRequestMethod())) { t.sendResponseHeaders(204, -1); return; }
 
-      // LISTA DE COMBOIOS PENDENTES (Mockada mas com IDs que a DB conhece)
+      // NOTA: Num cenário real, irias ler a tabela de "Pending Dispatches".
+      // Como essa tabela não existe no teu esquema atual, usamos a lista de teste definida no Java.
+      // Isto garante que o Frontend vê exatamente o que o Backend espera processar.
+
       List<PendingTrainDTO> list = new ArrayList<>();
-      
-      // Comboio 1: Passageiro Rápido (Lisboa -> Porto)
-      list.add(new PendingTrainDTO("5421", "TR-5421", "Lisboa", "Porto", 
-          LocalDateTime.now().plusHours(1).toString(), "PENDING", "AUTO", 0));
-      
-      // Comboio 2: Mercadorias Pesado (Coimbra -> Faro)
-      list.add(new PendingTrainDTO("5435", "TR-5435", "Coimbra", "Faro", 
-          LocalDateTime.now().plusHours(2).toString(), "PENDING", "AUTO", 0));
-          
-      // Comboio 3: Emergência (Gera Conflito propositado na demo)
-      list.add(new PendingTrainDTO("5437", "TR-EMERG", "Entroncamento", "Lisboa", 
-          LocalDateTime.now().plusHours(2).plusMinutes(10).toString(), "CONFLICT", "MANUAL", 1));
+      list.add(new PendingTrainDTO("5421", "TR-5421", "Lisboa", "Porto", LocalDateTime.now().plusHours(1).toString(), "PENDING", "AUTO", 0));
+      list.add(new PendingTrainDTO("5435", "TR-5435", "Coimbra", "Faro", LocalDateTime.now().plusHours(2).toString(), "CONFLICT", "AUTO", 1));
 
       sendJson(t, gson.toJson(list));
+    }
   }
-}
 
   // 2. GET /api/scheduler/trains/context?id=5421
   static class ContextHandler implements HttpHandler {
@@ -271,6 +262,97 @@ public class SimpleServer {
     }
   }
 
+  // ================== USLP09 Handlers ==================
+  // GET /api/us9/stock?routeId=XXXX
+  static class Us9StockHandler implements HttpHandler {
+    @Override
+    public void handle(HttpExchange t) throws IOException {
+      addCors(t);
+      if ("OPTIONS".equals(t.getRequestMethod())) { t.sendResponseHeaders(204, -1); return; }
+
+      if (!"GET".equalsIgnoreCase(t.getRequestMethod())) {
+        sendError(t, 405, "Method not allowed");
+        return;
+      }
+
+      try {
+        String routeIdStr = getQueryParam(t, "routeId");
+        if (routeIdStr == null || routeIdStr.isBlank()) {
+          sendError(t, 400, "Missing query param: routeId");
+          return;
+        }
+
+        int routeId = Integer.parseInt(routeIdStr);
+        var repo = new transport.us9.Us9Repository(dbConnection);
+        var items = repo.getStockForRoute(routeId);
+
+        // Convert to a simple map-friendly structure
+        var out = new java.util.ArrayList<java.util.Map<String, Object>>();
+        for (var it : items) {
+          var m = new java.util.HashMap<String, Object>();
+          m.put("id", String.valueOf(it.unitId));
+          m.put("name", it.unitName);
+          m.put("kind", it.kind);
+          m.put("status", it.status);
+          m.put("finalDestination", it.finalDestination);
+          m.put("station", it.station);
+          m.put("distance", it.distance);
+          out.add(m);
+        }
+
+        sendJson(t, gson.toJson(java.util.Map.of("items", out)));
+
+      } catch (NumberFormatException nfe) {
+        sendError(t, 400, "routeId must be a number");
+      } catch (Exception e) {
+        e.printStackTrace();
+        sendError(t, 500, e.getMessage());
+      }
+    }
+  }
+
+  // POST /api/us9/assemble  Body: { routeId, locoIds, wagonIds }
+  static class Us9AssembleHandler implements HttpHandler {
+    @Override
+    public void handle(HttpExchange t) throws IOException {
+      addCors(t);
+      if ("OPTIONS".equals(t.getRequestMethod())) { t.sendResponseHeaders(204, -1); return; }
+
+      if (!"POST".equalsIgnoreCase(t.getRequestMethod())) {
+        sendError(t, 405, "Method not allowed");
+        return;
+      }
+
+      try {
+        // parse body as JSON
+        java.io.InputStream is = t.getRequestBody();
+        java.util.Map<String, Object> body = gson.fromJson(new java.io.InputStreamReader(is, java.nio.charset.StandardCharsets.UTF_8), java.util.Map.class);
+
+        Double r = (Double) body.get("routeId");
+        if (r == null) { sendError(t, 400, "Missing routeId"); return; }
+        int routeId = r.intValue();
+
+        java.util.List<Double> locoDs = (java.util.List<Double>) body.getOrDefault("locoIds", java.util.List.of());
+        java.util.List<Double> wagonDs = (java.util.List<Double>) body.getOrDefault("wagonIds", java.util.List.of());
+
+        var locoIds = new java.util.ArrayList<Integer>();
+        for (Double d : locoDs) locoIds.add(d.intValue());
+        var wagonIds = new java.util.ArrayList<Integer>();
+        for (Double d : wagonDs) wagonIds.add(d.intValue());
+
+        var repo = new transport.us9.Us9Repository(dbConnection);
+        int newTrainId = repo.assembleTrain(routeId, locoIds, wagonIds);
+
+        sendJson(t, gson.toJson(java.util.Map.of("ok", true, "trainId", newTrainId)));
+      } catch (ClassCastException cce) {
+        sendError(t, 400, "Invalid request body");
+      } catch (Exception e) {
+        e.printStackTrace();
+        sendError(t, 500, e.getMessage());
+      }
+    }
+  }
+
   // =================================================================================
   // DTOs (Data Transfer Objects) - Estruturas para o JSON
   // =================================================================================
@@ -332,16 +414,5 @@ public class SimpleServer {
       if (p.matches("\\d+")) return p;
     }
     return "0";
-  }
-  // Adapter GSON para LocalDateTime
-  static class LocalDateTimeAdapter extends TypeAdapter<LocalDateTime> {
-    @Override
-    public void write(JsonWriter out, LocalDateTime value) throws IOException {
-        out.value(value.toString());
-    }
-    @Override
-    public LocalDateTime read(JsonReader in) throws IOException {
-        return LocalDateTime.parse(in.nextString());
-    }
   }
 }

@@ -1,0 +1,27 @@
+@startuml
+title USLP09 - Train Assembler (Simple Sequence)
+
+actor "Traffic Manager" as TM
+boundary "TrainAssignmentView" as UI
+control "SchedulingAppService" as APP
+control "TrainAssemblerService" as SVC
+database "MemoryDb" as DB
+
+== List stock & routes ==
+TM -> UI : openTrainAssembler
+UI -> APP : getRoutes / getStockForRoute(routeId)
+APP -> DB : fn_get_stock_for_route(routeId)
+DB --> APP : stockCursor
+APP --> UI : parked + in-transit (parked sorted by distance)
+
+== Assemble train ==
+TM -> UI : assembleTrain(routeId, locoIds, wagonIds)
+UI -> APP : assembleTrain(routeId, locoIds, wagonIds)
+APP -> SVC : assembleTrain(routeId, locoIds, wagonIds)
+SVC -> DB : sp_assemble_train(routeId, locoIds, wagonIds, newTrainId)
+DB --> SVC : OK (newTrainId)
+SVC --> APP : OK (newTrainId)
+APP --> UI : OK (newTrainId)
+UI --> TM : show confirmation
+
+@enduml
