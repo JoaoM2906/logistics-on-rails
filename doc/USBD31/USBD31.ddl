@@ -17,14 +17,16 @@ CREATE TABLE Track_Type
     id         number(10),
     name       varchar2(255) CONSTRAINT nn_Track_Type_name       NOT NULL,
     num_tracks number(10)    CONSTRAINT nn_Track_Type_num_tracks NOT NULL,
-    CONSTRAINT pk_Track_Type_id PRIMARY KEY (id)
+    CONSTRAINT pk_Track_Type_id PRIMARY KEY (id),
+    CONSTRAINT uq_Track_Type_name UNIQUE (name)
 );
 
 CREATE TABLE Facility_Type
 (
     id        number(10),
     type_name varchar2(255) CONSTRAINT nn_Facility_Type_type_name NOT NULL,
-    CONSTRAINT pk_Facility_Type_id PRIMARY KEY (id)
+    CONSTRAINT pk_Facility_Type_id PRIMARY KEY (id),
+    CONSTRAINT uq_Facility_Type_name UNIQUE (type_name)
 );
 
 CREATE TABLE Facility
@@ -37,7 +39,8 @@ CREATE TABLE Facility
                                       CONSTRAINT ck_Facility_lat CHECK (latitude BETWEEN -90 AND 90),
     longitude        double precision CONSTRAINT nn_Facility_longitude        NOT NULL
                                       CONSTRAINT ck_Facility_lon CHECK (longitude BETWEEN -180 AND 180),
-    CONSTRAINT pk_Facility_id PRIMARY KEY (id)
+    CONSTRAINT pk_Facility_id PRIMARY KEY (id),
+    CONSTRAINT uq_Facility_name UNIQUE (name)
 );
 
 CREATE TABLE Building_Type
@@ -60,7 +63,8 @@ CREATE TABLE Gauge_Type
     id          number(10),
     name        varchar2(255) CONSTRAINT nn_Gauge_Type_name        NOT NULL,
     description varchar2(255) CONSTRAINT nn_Gauge_Type_description NOT NULL,
-    CONSTRAINT pk_Gauge_Type_id PRIMARY KEY (id)
+    CONSTRAINT pk_Gauge_Type_id PRIMARY KEY (id),
+    CONSTRAINT uq_Gauge_Type_name UNIQUE (name)
 );
 
 CREATE TABLE Gauge
@@ -69,7 +73,8 @@ CREATE TABLE Gauge
     gauge_type_id number(10) CONSTRAINT nn_Gauge_gauge_type_id NOT NULL,
     code          number(10) CONSTRAINT nn_Gauge_code          NOT NULL,
     width         number(6)  CONSTRAINT nn_Gauge_width         NOT NULL,
-    CONSTRAINT pk_Gauge_id PRIMARY KEY (id)
+    CONSTRAINT pk_Gauge_id PRIMARY KEY (id),
+    CONSTRAINT uq_Gauge_code UNIQUE (code)
 );
 
 CREATE TABLE Owner
@@ -89,7 +94,8 @@ CREATE TABLE Maker
     id         number(10),
     name       varchar2(255) CONSTRAINT nn_Maker_name       NOT NULL,
     short_name varchar2(255) CONSTRAINT nn_Maker_short_name NOT NULL,
-    CONSTRAINT pk_Maker_id PRIMARY KEY (id)
+    CONSTRAINT pk_Maker_id PRIMARY KEY (id),
+    CONSTRAINT uq_Maker_name UNIQUE (name)
 );
 
 CREATE TABLE RailLine
@@ -101,6 +107,7 @@ CREATE TABLE RailLine
     gauge_id                number(10)    CONSTRAINT nn_RailLine_gauge_id                NOT NULL,
     name                    varchar2(255) CONSTRAINT nn_RailLine_name                    NOT NULL,
     CONSTRAINT pk_RailLine_id PRIMARY KEY (id),
+    CONSTRAINT uq_RailLine_name UNIQUE (name),
     CONSTRAINT ck_RailLine_origin_not_equal_destination CHECK (origin_facility_id <> destination_facility_id)
 );
 
@@ -119,7 +126,8 @@ CREATE TABLE Line_Segment
                               CONSTRAINT ck_LineSeg_len_pos CHECK (length > 0),
     sequence_order number(3)  CONSTRAINT nn_Line_Segment_sequence_order NOT NULL
                               CONSTRAINT ck_LineSeg_seq_pos CHECK (sequence_order >= 1),
-    CONSTRAINT pk_Line_Segment_id PRIMARY KEY (id)
+    CONSTRAINT pk_Line_Segment_id PRIMARY KEY (id),
+    CONSTRAINT uq_Line_Segment_order UNIQUE (rail_line_id, sequence_order)
 );
 
 CREATE TABLE Siding
@@ -135,7 +143,8 @@ CREATE TABLE Route
     id                  number(10),
     operator_company_id number(10)    CONSTRAINT nn_Route_operator_company_id NOT NULL,
     name                varchar2(255) CONSTRAINT nn_Route_name                NOT NULL,
-    CONSTRAINT pk_Route_id PRIMARY KEY (id)
+    CONSTRAINT pk_Route_id PRIMARY KEY (id),
+    CONSTRAINT uq_Route_name UNIQUE (name)
 );
 
 CREATE TABLE Scheduled_Route
@@ -201,14 +210,16 @@ CREATE TABLE Wagon_Type
 (
     id   number(10),
     name varchar2(255) CONSTRAINT nn_Wagon_Type_name NOT NULL,
-    CONSTRAINT pk_Wagon_Type_id PRIMARY KEY (id)
+    CONSTRAINT pk_Wagon_Type_id PRIMARY KEY (id),
+    CONSTRAINT uq_Wagon_Type_name UNIQUE (name)
 );
 
 CREATE TABLE Locomotive_Type
 (
     id   number(10),
     name varchar2(255) CONSTRAINT nn_Locomotive_Type_name NOT NULL,
-    CONSTRAINT pk_Locomotive_Type_id PRIMARY KEY (id)
+    CONSTRAINT pk_Locomotive_Type_id PRIMARY KEY (id),
+    CONSTRAINT uq_Locomotive_Type_name UNIQUE (name)
 );
 
 CREATE TABLE Wagon_Model
@@ -234,7 +245,8 @@ CREATE TABLE Wagon_Model
     num_bogies    number(2)        CONSTRAINT nn_Wagon_Model_num_bogies    NOT NULL
                                    CONSTRAINT ck_Wagon_Model_num_bogies    CHECK (num_bogies > 0),
     bogies_layout varchar2(20)     CONSTRAINT nn_Wagon_Model_bogies_layout NOT NULL,
-    CONSTRAINT pk_Wagon_Model_id PRIMARY KEY (id)
+    CONSTRAINT pk_Wagon_Model_id PRIMARY KEY (id),
+    CONSTRAINT uq_Wagon_Model_ref UNIQUE (maker_id, model_name)
 );
 
 CREATE TABLE Locomotive_Model
@@ -242,6 +254,7 @@ CREATE TABLE Locomotive_Model
     id                 number(10),
     maker_id           number(10)       CONSTRAINT nn_Locomotive_Model_maker_id           NOT NULL,
     locomotive_type_id number(10)       CONSTRAINT nn_Locomotive_Model_locomotive_type_id NOT NULL,
+    model_name    varchar2(255)         CONSTRAINT nn_Locomotive_Model_model_name    NOT NULL,
     num_bogies         number(2)        CONSTRAINT nn_Locomotive_Model_num_bogies         NOT NULL
                                         CONSTRAINT ck_Locomotive_Model_num_bogies         CHECK (num_bogies > 0),
     bogie_config       varchar2(255)    CONSTRAINT nn_Locomotive_Model_bogie_config       NOT NULL,
@@ -261,7 +274,8 @@ CREATE TABLE Locomotive_Model
                                         CONSTRAINT ck_Locomotive_Model_op_speed           CHECK (operational_speed > 0),
     traction           number(3)        CONSTRAINT nn_Locomotive_Model_traction           NOT NULL
                                         CONSTRAINT ck_Locomotive_Model_traction           CHECK (traction >= 0),
-    CONSTRAINT pk_Locomotive_Model_id PRIMARY KEY (id)
+    CONSTRAINT pk_Locomotive_Model_id PRIMARY KEY (id),
+    CONSTRAINT uq_Locomotive_Model_Ref UNIQUE (maker_id, model_name)
 );
 
 CREATE TABLE Diesel_Locomotive_Model
@@ -344,7 +358,8 @@ CREATE TABLE Train_Composition_Item
     train_composition_id number(10) CONSTRAINT nn_Train_Composition_Item_train_composition_id NOT NULL,
     position_index       number(10) CONSTRAINT nn_Train_Composition_Item_position_index       NOT NULL,
     rolling_stock_id     number(10) CONSTRAINT nn_Train_Composition_Item_rolling_stock_id     NOT NULL,
-    CONSTRAINT pk_Train_Composition_Item PRIMARY KEY (train_composition_id, position_index)
+    CONSTRAINT pk_Train_Composition_Item PRIMARY KEY (train_composition_id, position_index),
+    CONSTRAINT uq_Train_Item_Stock UNIQUE (train_composition_id, rolling_stock_id)
 );
 
 /* =======================================================================
