@@ -268,10 +268,10 @@ public class SimpleServer {
         e.printStackTrace();
         sendError(t, 500, e.getMessage());
       }
-    }
+      }
   }
 
-  // =================================================================================
+    // =================================================================================
   // DTOs (Data Transfer Objects) - Estruturas para o JSON
   // =================================================================================
   static class PendingTrainDTO {

@@ -47,5 +47,6 @@ export interface ScheduleResult {
   estimatedArrival: string;
   conflicts: { id: string; conflictingTrainCode: string; location: string; startTime: string; endTime: string }[];
   crossingOperations: { id: string; location: string; action: string; startTime: string; endTime: string; reason: string }[];
-  passageTimes: { sequence: number; locationName: string; arrivalTime: string; departureTime: string;type: 'DEPART' | 'ARRIVE' | 'PASS' | 'STOP' | 'WAIT'; }[];
+  passageTimes: { sequence: number; locationName: string; arrivalTime: string; departureTime: string;
+    type: 'DEPART' | 'ARRIVE' | 'PASS' | 'STOP' | 'WAIT'; }[];
 }
