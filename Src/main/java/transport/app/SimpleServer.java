@@ -1,5 +1,9 @@
 package transport.app;
 
+
+import com.google.gson.TypeAdapter;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonWriter;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.sun.net.httpserver.HttpExchange;
@@ -34,7 +38,8 @@ public class SimpleServer {
   private static DefaultRoutePlannerService routePlanner;
 
   // GSON para JSON bonito
-  private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
+  private static final Gson gson = new GsonBuilder().setPrettyPrinting().registerTypeAdapter(LocalDateTime.class, new LocalDateTimeAdapter())
+  .create();
 
   public static void main(String[] args) throws Exception {
     System.out.println(">>> A iniciar Conexão Oracle...");
@@ -84,23 +89,31 @@ public class SimpleServer {
   // =================================================================================
 
   // 1. GET /api/scheduler/trains
-  static class TrainsHandler implements HttpHandler {
-    @Override
-    public void handle(HttpExchange t) throws IOException {
+ // 1. GET /api/scheduler/trains
+ static class TrainsHandler implements HttpHandler {
+  @Override
+  public void handle(HttpExchange t) throws IOException {
       addCors(t);
       if ("OPTIONS".equals(t.getRequestMethod())) { t.sendResponseHeaders(204, -1); return; }
 
-      // NOTA: Num cenário real, irias ler a tabela de "Pending Dispatches".
-      // Como essa tabela não existe no teu esquema atual, usamos a lista de teste definida no Java.
-      // Isto garante que o Frontend vê exatamente o que o Backend espera processar.
-
+      // LISTA DE COMBOIOS PENDENTES (Mockada mas com IDs que a DB conhece)
       List<PendingTrainDTO> list = new ArrayList<>();
-      list.add(new PendingTrainDTO("5421", "TR-5421", "Lisboa", "Porto", LocalDateTime.now().plusHours(1).toString(), "PENDING", "AUTO", 0));
-      list.add(new PendingTrainDTO("5435", "TR-5435", "Coimbra", "Faro", LocalDateTime.now().plusHours(2).toString(), "CONFLICT", "AUTO", 1));
+      
+      // Comboio 1: Passageiro Rápido (Lisboa -> Porto)
+      list.add(new PendingTrainDTO("5421", "TR-5421", "Lisboa", "Porto", 
+          LocalDateTime.now().plusHours(1).toString(), "PENDING", "AUTO", 0));
+      
+      // Comboio 2: Mercadorias Pesado (Coimbra -> Faro)
+      list.add(new PendingTrainDTO("5435", "TR-5435", "Coimbra", "Faro", 
+          LocalDateTime.now().plusHours(2).toString(), "PENDING", "AUTO", 0));
+          
+      // Comboio 3: Emergência (Gera Conflito propositado na demo)
+      list.add(new PendingTrainDTO("5437", "TR-EMERG", "Entroncamento", "Lisboa", 
+          LocalDateTime.now().plusHours(2).plusMinutes(10).toString(), "CONFLICT", "MANUAL", 1));
 
       sendJson(t, gson.toJson(list));
-    }
   }
+}
 
   // 2. GET /api/scheduler/trains/context?id=5421
   static class ContextHandler implements HttpHandler {
@@ -286,5 +299,16 @@ public class SimpleServer {
       if (p.matches("\\d+")) return p;
     }
     return "0";
+  }
+  // Adapter GSON para LocalDateTime
+  static class LocalDateTimeAdapter extends TypeAdapter<LocalDateTime> {
+    @Override
+    public void write(JsonWriter out, LocalDateTime value) throws IOException {
+        out.value(value.toString());
+    }
+    @Override
+    public LocalDateTime read(JsonReader in) throws IOException {
+        return LocalDateTime.parse(in.nextString());
+    }
   }
 }
