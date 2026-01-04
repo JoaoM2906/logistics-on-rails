@@ -3,7 +3,7 @@ import { TrainFront, List, Loader2 } from 'lucide-react';
 import { useRoute } from '../context/RouteContext';
 
 export default function USLP09() {
-  const { route, stock, setStock, computeStockForRoute } = useRoute();
+  const { route, stock = [], setStock, computeStockForRoute } = useRoute();
   const [selected, setSelected] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
 

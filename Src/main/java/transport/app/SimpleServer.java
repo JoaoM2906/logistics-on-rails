@@ -22,6 +22,7 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +33,7 @@ public class SimpleServer {
   private static DispatchOrchestrator orchestrator;
   private static TrainRepository trainRepo;
   private static DefaultRoutePlannerService routePlanner;
+  private static Connection dbConnection; // shared DB connection reference for health checks
 
   // GSON para JSON bonito
   private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
@@ -39,15 +41,23 @@ public class SimpleServer {
   public static void main(String[] args) throws Exception {
     System.out.println(">>> A iniciar Conexão Oracle...");
 
-    String url = "jdbc:oracle:thin:@db.freesql.com:1521/19c_fy05s";
-    String user = "SQL_1241343_SCHEMA_O7UWA";
-    String pass = "NBABIA61R3!Y1Dv559A9EGUJHT6BPG";
+    // Ler credenciais da environment (recomendado) com fallback para os valores anteriores (somente para desenvolvimento)
+    String url = System.getenv().getOrDefault("DB_URL", "jdbc:oracle:thin:@db.freesql.com:1521/19c_fy05s");
+    String user = System.getenv().getOrDefault("DB_USER", "SQL_1241343_SCHEMA_O7UWA");
+    String pass = System.getenv().getOrDefault("DB_PASS", "NBABIA61R3!Y1Dv559A9EGUJHT6BPG");
 
-    Connection conn = DriverManager.getConnection(url, user, pass);
+    try {
+      dbConnection = DriverManager.getConnection(url, user, pass);
+      System.out.println(">>> Conexão Oracle estabelecida com sucesso (não exponha credenciais em produção)");
+    } catch (SQLException e) {
+      System.err.println(">>> Falha ao conectar à Oracle: " + e.getMessage());
+      e.printStackTrace();
+      throw e; // abortar startup, o sistema depende da BD
+    }
 
     // Inicializar Camadas
-    var readRepo = new OracleSchedulerReadRepository(conn);
-    trainRepo = new TrainRepository(conn);
+    var readRepo = new OracleSchedulerReadRepository(dbConnection);
+    trainRepo = new TrainRepository(dbConnection);
     routePlanner = new DefaultRoutePlannerService(readRepo);
     var physics = new PhysicsEngine(trainRepo);
     var scheduler = new TrafficScheduler(physics);
@@ -59,6 +69,9 @@ public class SimpleServer {
     System.out.println(">>> Servidor Java ONLINE em http://localhost:8080");
 
     // --- DEFINIR ROTAS REAIS ---
+
+    // 0. Health (verifica ligação à BD)
+    server.createContext("/api/health", new HealthHandler());
 
     // 1. Lista de Comboios (GET)
     server.createContext("/api/scheduler/trains", new TrainsHandler());
@@ -222,6 +235,26 @@ public class SimpleServer {
       // Aqui gravarias na BD. Como é read-only por agora:
       System.out.println(">>> SCHEDULE COMMITTED para ID " + getQueryParam(t, "id"));
       sendJson(t, "{}");
+    }
+  }
+
+  // 0b. GET /api/health -> verifica a ligação à BD
+  static class HealthHandler implements HttpHandler {
+    @Override
+    public void handle(HttpExchange t) throws IOException {
+      addCors(t);
+      if ("OPTIONS".equals(t.getRequestMethod())) { t.sendResponseHeaders(204, -1); return; }
+
+      try {
+        if (dbConnection != null && !dbConnection.isClosed() && dbConnection.isValid(2)) {
+          sendJson(t, "{\"status\": \"ok\"}");
+        } else {
+          sendError(t, 503, "DB connection not available");
+        }
+      } catch (Exception e) {
+        e.printStackTrace();
+        sendError(t, 500, e.getMessage());
+      }
     }
   }
 
