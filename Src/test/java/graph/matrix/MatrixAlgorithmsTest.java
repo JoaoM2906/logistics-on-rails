@@ -203,9 +203,43 @@ class MatrixAlgorithmsTest {
      */
     @Test
     public void testminDistGraph() {
-    
-        throw new UnsupportedOperationException("Not supported yet.");
-        
+        System.out.println("Test minDistGraph");
+
+        // 1. Calculate the minimum distance matrix for the complete map
+        // Assuming signature: minDistGraph(Graph, Comparator, SumOperator)
+        MatrixGraph<String, Integer> minDist = Algorithms.minDistGraph(completeMap, Integer::compare, Integer::sum);
+
+        // 2. Verify basic properties
+        assertNotNull(minDist, "Resulting graph should not be null");
+        assertEquals(completeMap.numVertices(), minDist.numVertices(), "Must have the same number of vertices");
+
+        // 3. Verify specific known distances (based on setUp)
+
+        // Porto -> Lisboa (Path: Porto-Aveiro-Coimbra-Lisboa = 75+60+200 = 335)
+        // Note: There is another path via Leiria (345), but the algorithm must choose the shortest.
+        assertEquals(335, minDist.edge("Porto", "Lisboa").getWeight(), "Distance Porto -> Lisboa should be 335");
+
+        // Braga -> Leiria (Path: Braga-Porto-Aveiro-Leiria = 60+75+120 = 255)
+        assertEquals(255, minDist.edge("Braga", "Leiria").getWeight(), "Distance Braga -> Leiria should be 255");
+
+        // Porto -> Castelo Branco (Path: Porto-Aveiro-Viseu-Guarda-CB = 75+85+75+100 = 335)
+        assertEquals(335, minDist.edge("Porto", "Castelo Branco").getWeight(), "Distance Porto -> C.Branco should be 335");
+
+        // 4. Test with incomplete map (where some nodes are unreachable)
+        MatrixGraph<String, Integer> minDistIncomplete = Algorithms.minDistGraph(incompleteMap, Integer::compare, Integer::sum);
+
+        // Verify connections that still exist in incompleteMap
+        // Porto -> Lisboa is still possible (335), as the removed edges do not affect this specific path
+        assertEquals(335, minDistIncomplete.edge("Porto", "Lisboa").getWeight(), "Porto -> Lisboa (incomplete) should be 335");
+
+        // Verify impossible connections:
+        // In setUp, the edge Lisboa->Faro is added AFTER the clone of incompleteMap.
+        // Therefore, in incompleteMap, Faro is isolated.
+        assertNull(minDistIncomplete.edge("Porto", "Faro"), "There should be no path between Porto and Faro in the incomplete map");
+
+        // In setUp, the edge Aveiro->Viseu is added AFTER the clone.
+        // Therefore, there is no link between the coastal cluster and the interior cluster (Viseu/Guarda/CB).
+        assertNull(minDistIncomplete.edge("Porto", "Viseu"), "There should be no path between Porto and Viseu in the incomplete map");
     }
     
     
