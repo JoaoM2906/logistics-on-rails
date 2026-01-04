@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Package, MapPin, ArrowRight, Truck, Weight, Box, Layers } from 'lucide-react';
 // IMPORTANTE: Verifica se este caminho está certo na tua pasta components!
 // Se estiver apenas em components, remove o ".ui"
 import { PortugalMap } from '../components/ui/PortugalMap';
+import { useRoute } from '../context/RouteContext';
 
 // --- MOCK DATA ---
 const PENDING_FREIGHTS = [
@@ -20,6 +22,8 @@ const MOCK_ROUTE_DETAILS = [
 
 export default function USLP08() {
     const [selectedFreight, setSelectedFreight] = useState<string | null>(null);
+    const { setRoute, setStock, computeStockForRoute } = useRoute();
+    const navigate = useNavigate();
 
     return (
         <div className="h-full w-full p-6 grid grid-cols-12 gap-6 bg-[#0b101b]">
@@ -34,7 +38,13 @@ export default function USLP08() {
                     {PENDING_FREIGHTS.map((freight) => (
                         <div
                             key={freight.id}
-                            onClick={() => setSelectedFreight(freight.id)}
+                            onClick={() => {
+                              setSelectedFreight(freight.id);
+                              // create a preview route so the Train Assembler shows data immediately
+                              const previewRoute = { id: `RT-preview-${freight.id}`, freightId: freight.id, steps: MOCK_ROUTE_DETAILS };
+                              setRoute(previewRoute);
+                              setStock(computeStockForRoute(previewRoute));
+                            }}
                             className={`
                 p-4 rounded-xl border cursor-pointer transition-all duration-200 group
                 ${selectedFreight === freight.id
@@ -125,7 +135,15 @@ export default function USLP08() {
                                 ))}
                             </div>
 
-                            <button className="mt-4 w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded shadow-[0_0_15px_rgba(16,185,129,0.3)] transition-all">
+                            <button
+                                onClick={() => {
+                                  const newRoute = { id: 'RT-8842-X', freightId: selectedFreight ?? undefined, steps: MOCK_ROUTE_DETAILS };
+                                  setRoute(newRoute);
+                                  // compute and set stock relative to this route
+                                  setStock(computeStockForRoute(newRoute));
+                                  navigate('/uslp09');
+                                }}
+                                className="mt-4 w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded shadow-[0_0_15px_rgba(16,185,129,0.3)] transition-all">
                                 CONFIRM ROUTE
                             </button>
                         </>

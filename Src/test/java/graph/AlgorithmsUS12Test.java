@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class AlgorithmsUS12Test {
 
     // Paths to the CSV files (Ensure these paths are correct for your environment)
-    final String STATIONS_FILE = "/Users/macbook/IdeaProjects/sem3-pi-25-26-g033-repo/Src/main/java/warehouse/data/stationData/stations.csv";
-    final String LINES_FILE = "/Users/macbook/IdeaProjects/sem3-pi-25-26-g033-repo/Src/main/java/warehouse/data/stationData/lines.csv";
+    final String STATIONS_FILE = "src/main/java/warehouse/data/stationData/stations.csv";
+    final String LINES_FILE = "src/main/java/warehouse/data/stationData/lines.csv";
 
     @Test
     void testRealWorldKruskal() {

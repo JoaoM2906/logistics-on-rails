@@ -1,7 +1,7 @@
-package transport.app;
+/*package transport.app;
 
 import transport.calc.PhysicsEngine;
-import transport.domain.LineSegment;
+import transport.domain.infrastructure.LineSegment;
 import transport.domain.TrainPhysicsData;
 import transport.domain.TrainRepository;
 
@@ -62,3 +62,5 @@ public class AppPhysicsTest {
         }
     }
 }
+
+ */

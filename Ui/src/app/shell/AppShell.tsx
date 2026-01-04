@@ -5,7 +5,8 @@ export default function AppShell() {
   const location = useLocation();
 
   const getLinkClass = (path: string) => {
-    const isActive = location.pathname === path;
+    // treat subpaths as active too (e.g., /uslp09/details)
+    const isActive = location.pathname === path || location.pathname.startsWith(path + '/') || location.pathname === path + '/';
     // IMPROVED STYLING:
     return `flex items-center gap-3 px-3 py-2 rounded-md transition-all duration-200 text-sm font-medium ${
         isActive
