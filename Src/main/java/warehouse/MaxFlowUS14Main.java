@@ -26,7 +26,7 @@ public class MaxFlowUS14Main {
 
         MapGraph<String, Integer> graph = new MapGraph<>(true);
 
-        loadCsvIntoGraph(csvPath, graph);
+        Map<String, String> idToKey = loadCsvIntoGraph(csvPath, graph);
 
         System.out.println("=== USEI14 – Maximum Throughput Between Two Hubs ===");
         System.out.println("Input CSV: " + csvPath.toAbsolutePath());
@@ -34,29 +34,28 @@ public class MaxFlowUS14Main {
         System.out.println("Connections     : " + graph.numEdges());
         System.out.println();
 
-        // Show a few example stations (do NOT flood the console)
-        System.out.println("Example station IDs (use exact value):");
-        graph.vertices().stream().limit(10).forEach(v ->
-                System.out.println(" - " + v)
-        );
-        System.out.println("... (" + graph.numVertices() + " total stations)");
-        System.out.println();
+        System.out.println("Stations loaded:");
+        for (String station : graph.vertices()) {
+            System.out.println(station);
+        }
 
         Scanner scanner = new Scanner(System.in);
 
         System.out.print("Enter source station ID: ");
-        String source = scanner.nextLine().trim();
+        String sourceId = scanner.nextLine().trim();
+        String source = idToKey.get(sourceId);
 
         System.out.print("Enter target station ID: ");
-        String target = scanner.nextLine().trim();
+        String targetId = scanner.nextLine().trim();
+        String target = idToKey.get(targetId);
 
         // Validation
-        if (!graph.vertices().contains(source)) {
+        if (source == null) {
             System.out.println("Error: source station not found in the graph.");
             return;
         }
 
-        if (!graph.vertices().contains(target)) {
+        if (target == null) {
             System.out.println("Error: target station not found in the graph.");
             return;
         }
@@ -76,20 +75,13 @@ public class MaxFlowUS14Main {
         System.out.println("Source station : " + result.getSourceStid());
         System.out.println("Target station : " + result.getTargetStid());
         System.out.println("Maximum flow   : " + result.getMaxFlowValue());
+
     }
 
     // ---------------------------------------------------------------------
-    // CSV loading (robust parser, same style as US11)
+    // CSV loading (returns map id -> key)
     // ---------------------------------------------------------------------
-
-    private static Path resolveCsvPath(String[] args) {
-        if (args != null && args.length > 0 && !args[0].isBlank()) {
-            return Paths.get(args[0]);
-        }
-        return Paths.get(DEFAULT_CSV_PATH);
-    }
-
-    private static void loadCsvIntoGraph(Path csvPath, MapGraph<String, Integer> g)
+    private static Map<String, String> loadCsvIntoGraph(Path csvPath, MapGraph<String, Integer> g)
             throws IOException {
 
         List<String> lines = Files.readAllLines(csvPath, StandardCharsets.UTF_8);
@@ -110,6 +102,8 @@ public class MaxFlowUS14Main {
         int idxToName   = col.get("Aankomststation");
         int idxLen      = col.get("Lengte");
 
+        Map<String, String> idToKey = new HashMap<>();
+
         for (int i = 1; i < lines.size(); i++) {
             String line = lines.get(i);
             if (line == null || line.isBlank()) continue;
@@ -117,20 +111,32 @@ public class MaxFlowUS14Main {
             List<String> fields = parseSemicolonCsvLine(line);
             if (fields.size() <= idxLen) continue;
 
-            String fromKey = fields.get(idxFromId).trim() + "-" +
-                    fields.get(idxFromName).trim();
-            String toKey   = fields.get(idxToId).trim() + "-" +
-                    fields.get(idxToName).trim();
+            String fromKey = fields.get(idxFromId).trim() + "-" + fields.get(idxFromName).trim();
+            String toKey   = fields.get(idxToId).trim() + "-" + fields.get(idxToName).trim();
 
             int capacity = parseIntSafe(fields.get(idxLen));
+            if (capacity <= 0) {
+                System.out.println("Ignoring edge with 0 capacity: " + fromKey + " -> " + toKey);
+                continue;
+            }
 
             g.addEdge(fromKey, toKey, capacity);
+
+
+            idToKey.put(fields.get(idxFromId).trim(), fromKey);
+            idToKey.put(fields.get(idxToId).trim(), toKey);
         }
+
+        return idToKey;
     }
 
-    /**
-     * Minimal CSV parser for semicolon-separated lines with quotes.
-     */
+    private static Path resolveCsvPath(String[] args) {
+        if (args != null && args.length > 0 && !args[0].isBlank()) {
+            return Paths.get(args[0]);
+        }
+        return Paths.get(DEFAULT_CSV_PATH);
+    }
+
     private static List<String> parseSemicolonCsvLine(String line) {
         List<String> out = new ArrayList<>();
         StringBuilder cur = new StringBuilder();
