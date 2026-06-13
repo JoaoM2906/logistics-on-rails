@@ -1,36 +1,55 @@
-# sem3-pi-2025-26-G033-repo
+﻿# Logistics on Rails — Railway Network Management System
 
-> An Integrative Project for Railway Logistics Management.
+> Semester 3 Integrative Project · ISEP (Instituto Superior de Engenharia do Porto) · 2025-26
+
+A full-stack management platform for critical operations in a railway logistics network. Built across 3 Agile SCRUM sprints, integrating a Java backend, Oracle database, TypeScript frontend, and low-level C/Assembly components.
+
+---
+
+## Features
+
+- Railway logistics management — freight, routes, and scheduling across a network
+- Full-stack architecture — Java backend + TypeScript/HTML/CSS frontend
+- Oracle PL/SQL — stored procedures, triggers, and complex query layer
+- Low-level integration — C and x86 Assembly components
+- Agile delivery — 3 SCRUM sprints with full planning, reviews, and retrospectives
 
 ---
 
-## About This Project
+## Tech Stack
 
-This repository contains the source code and documentation for the "Logistics On Rails" project, developed as part of the Integrative Project for the 3rd Semester at ISEP.
-
-The primary goal is to analyze, design, and implement a computer-based solution to support and manage critical operations related to Logistics in Railway Networks. The project is a proof-of-concept developed using an agile SCRUM approach over three sprints .
-
-This project integrates knowledge from the following courses:
-* ARQCP: Computer Architecture
-* BDDAD: Databases
-* ESINF: Information Structures
-* FSIAP: Applied Physics
-* LAPR3: Laboratory-Project III
-
-## Technology Stack
-
-The project will be developed using the following technologies :
-* **Main Application**: Java
-* **Database**: Oracle (PL/SQL)
-* **Low-Level Interaction**: C/Assembly
-
-## Team Members
-
-| Name           | Role                               |
-|----------------|------------------------------------|
-| Gabriel Gomes  | Developer                          |
-| Joana Braga    | Developer                          |
-| Joao Marques   | Developer                          |
-| Marcos Menezes | Developer, Scrum Master (Sprint 1) |
+| Layer | Technology |
+|-------|-----------|
+| Backend | Java |
+| Frontend | TypeScript, JavaScript, HTML5, CSS3 |
+| Database | Oracle Database, PL/SQL |
+| Systems | C, C++, Assembly (x86) |
+| Methodology | Agile SCRUM (3 sprints) |
 
 ---
+
+## My Contributions
+
+- **Scrum Master (Sprint 1)** — led sprint planning, standups, and delivery for a 4-person team
+- Designed and implemented Oracle PL/SQL stored procedures and triggers
+- Built core Java domain model (entities, repositories, application services)
+- Integrated low-level C components with the Java application layer
+
+---
+
+## Build & Run
+
+```bash
+# Backend
+mvn clean install && mvn exec:java
+
+# Database — run scripts in /database/scripts/ against Oracle instance
+
+# C/Assembly components
+cd scomp && make
+```
+
+---
+
+*Group project — ISEP · Licenciatura em Engenharia Informatica · 2025-26*
+*Team: Gabriel Gomes, Joana Braga, Joao Marques, Marcos Menezes*
